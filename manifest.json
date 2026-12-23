@@ -1,0 +1,30 @@
+{
+  "name": "Bar Hoppr",
+  "short_name": "Bar Hoppr",
+  "description": "Curated bar crawl routes, live group radar, and one-tap Uber & Lyft rides.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#060911",
+  "theme_color": "#090d16",
+  "categories": [
+    "navigation",
+    "social",
+    "lifestyle"
+  ],
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
