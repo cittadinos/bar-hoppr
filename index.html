@@ -281,8 +281,6 @@
           <path d="M86 102C102 114 142 112 160 95" stroke="#052e16" stroke-width="5" stroke-linecap="round"/>
           <!-- Gold Tooth -->
           <path d="M138 105L144 103L143 111L137 112Z" fill="#fbbf24" stroke="#78350f" stroke-width="1"/>
-          <!-- Bent Toothpick / Matchstick -->
-          <line x1="88" y1="103" x2="66" y2="112" stroke="#fde68a" stroke-width="2.5" stroke-linecap="round"/>
 
           <!-- Left Leather Sleeve Throwing Rock/Horns Sign -->
           <path d="M66 144C46 138 38 122 44 106" stroke="#18181b" stroke-width="16" stroke-linecap="round"/>
@@ -317,7 +315,7 @@
         Bar <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-lime-300 to-amber-400">Hoppr</span>
       </h1>
       <p class="mt-3 text-slate-300 text-sm leading-relaxed max-w-xs">
-        lock in a curated bar crawl, track every stop on radar, and summon an <span class="text-white font-semibold">Uber</span> or <span class="text-pink-400 font-semibold">Lyft</span> to the next stop
+        Lock in a curated bar crawl, track every stop, and summon a ride to the next stop.
       </p>
     </div>
 
@@ -511,13 +509,13 @@
         <!-- Keyless Route Radar Badge -->
         <div class="absolute top-3 left-3 z-[400] px-2.5 py-1 rounded-lg bg-night-900/90 backdrop-blur border border-slate-700/80 text-[10px] font-bold text-slate-300 flex items-center gap-1.5 pointer-events-none">
           <span class="w-1.5 h-1.5 rounded-full bg-hopper-neon"></span>
-          <span>GPS Route Radar (No API Key Needed)</span>
+          <span>GPS Route Radar</span>
         </div>
 
         <!-- Open Full Turn-by-Turn Maps Route Button -->
         <button id="openFullGoogleMapsBtn" type="button" class="absolute bottom-3 left-3 z-[400] px-3 py-2 rounded-xl bg-night-900/90 hover:bg-night-800 backdrop-blur border border-slate-700 text-xs font-bold text-sky-300 shadow-lg flex items-center gap-1.5 active:scale-95 transition">
           <i class="ph-bold ph-navigation-arrow"></i>
-          <span id="openMapsBtnLabel">Open Maps</span>
+          <span id="openMapsBtnLabel">Open In Map</span>
         </button>
 
         <!-- Floating Map Recenter Button -->
@@ -1278,7 +1276,7 @@
         }
       });
       const label = document.getElementById('openMapsBtnLabel');
-      if (label) label.textContent = `Open in ${getNavAppDisplayName()}`;
+      if (label) label.textContent = 'Open In Map';
     }
 
     function switchTab(tab) {
@@ -1404,7 +1402,7 @@
       document.getElementById('crawlProgressBar').style.width = `${pct}%`;
 
       const navLabel = document.getElementById('openMapsBtnLabel');
-      if (navLabel) navLabel.textContent = `Open in ${getNavAppDisplayName()}`;
+      if (navLabel) navLabel.textContent = 'Open In Map';
 
       const nextItem = getNextFilteredStop(displayedStops);
       const nextBanner = document.getElementById('nextStopBanner');
