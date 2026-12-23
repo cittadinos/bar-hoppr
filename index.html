@@ -1118,6 +1118,38 @@
     let allTimeCheckIns = new Set(JSON.parse(localStorage.getItem('barHopprAllTimeCheckIns') || '[]'));
     let waterCheckIns = new Set(JSON.parse(localStorage.getItem('barHopprWaterCheckIns') || '[]'));
     let upvotedSuggestionIds = new Set(JSON.parse(localStorage.getItem('barHopprUpvotedSuggestions') || '[]'));
+    let badgeStats = JSON.parse(localStorage.getItem('barHopprBadgeStats') || '{}');
+    let cashOnlyCheckIns = new Set(badgeStats.cashOnlyCheckIns || []);
+    let countiesVisited = new Set(badgeStats.countiesVisited || []);
+    let trainStopsVisited = new Set(badgeStats.trainStopsVisited || []);
+    let completedCrawlIds = new Set(badgeStats.completedCrawlIds || []);
+    let completedTrainCrawlIds = new Set(badgeStats.completedTrainCrawlIds || []);
+    let waucondaStopsVisited = new Set(badgeStats.waucondaStopsVisited || []);
+    let bathroomRatingsCount = badgeStats.bathroomRatingsCount || 0;
+    let diveyCount = badgeStats.diveyCount || 0;
+    let bougieCount = badgeStats.bougieCount || 0;
+    let suggestedCount = badgeStats.suggestedCount || 0;
+    let createdSquad = !!badgeStats.createdSquad;
+    let createdCustomCrawl = !!badgeStats.createdCustomCrawl;
+    let usedFoodFinder = !!badgeStats.usedFoodFinder;
+
+    function persistBadgeStats() {
+      localStorage.setItem('barHopprBadgeStats', JSON.stringify({
+        cashOnlyCheckIns: [...cashOnlyCheckIns],
+        countiesVisited: [...countiesVisited],
+        trainStopsVisited: [...trainStopsVisited],
+        completedCrawlIds: [...completedCrawlIds],
+        completedTrainCrawlIds: [...completedTrainCrawlIds],
+        waucondaStopsVisited: [...waucondaStopsVisited],
+        bathroomRatingsCount,
+        diveyCount,
+        bougieCount,
+        suggestedCount,
+        createdSquad,
+        createdCustomCrawl,
+        usedFoodFinder
+      }));
+    }
 
     let savedHomeAddress = localStorage.getItem('barHopprHomeAddress') || '';
     let savedEmergencyPhone = localStorage.getItem('barHopprEmergencyPhone') || '';
@@ -1482,6 +1514,15 @@
               waterCheckIns.add(stopObj.name);
               localStorage.setItem('barHopprWaterCheckIns', JSON.stringify([...waterCheckIns]));
             }
+            if (stopObj.payment === 'Cash Only') cashOnlyCheckIns.add(stopObj.name);
+            if (stopObj.county) countiesVisited.add(stopObj.county);
+            if (activeCrawl.category === 'train') trainStopsVisited.add(stopObj.name);
+            if (activeCrawl.id === 'wauconda-crawl') waucondaStopsVisited.add(stopObj.name);
+            if (visitedStops.size >= activeCrawl.stops.length && activeCrawl.stops.length > 0) {
+              completedCrawlIds.add(activeCrawl.id);
+              if (activeCrawl.category === 'train') completedTrainCrawlIds.add(activeCrawl.id);
+            }
+            persistBadgeStats();
             renderBadgesStats();
             showToast(`Checked into ${stopObj.name}! 🍻`);
           }
@@ -1670,21 +1711,46 @@
     function renderBadgesStats() {
       const count = allTimeCheckIns.size;
       const waterCount = waterCheckIns.size;
-      document.getElementById('totalCheckinsBadge').textContent = `${count} Check-In${count === 1 ? '' : 's'}`;
       const badges = [
+        // Check-In Milestones
         { icon: '🍺', title: 'First Hop', desc: 'Check in at 1 bar', unlocked: count >= 1 },
         { icon: '🔥', title: '5-Stop Survivor', desc: 'Hit 5 different bars', unlocked: count >= 5 },
-        { icon: '🚤', title: 'Waterfront Captain', desc: 'Visit 2 water-access bars', unlocked: waterCount >= 2 },
-        { icon: '🦉', title: 'Late-Night Hero', desc: 'Hit 10+ bars total', unlocked: count >= 10 }
+        { icon: '🌙', title: 'Double-Digit Degenerate', desc: 'Hit 10+ bars total', unlocked: count >= 10 },
+        { icon: '👑', title: 'Local Legend', desc: 'Hit 25+ different bars', unlocked: count >= 25 },
+        { icon: '🏁', title: 'Town Completionist', desc: 'Finish a full crawl', unlocked: completedCrawlIds.size >= 1 },
+        // Water, Payment & Local Legends
+        { icon: '🚤', title: 'Waterfront Captain', desc: '2 water-access bars', unlocked: waterCount >= 2 },
+        { icon: '⚓', title: "Chain o' Lakes Royalty", desc: '5+ water-access bars', unlocked: waterCount >= 5 },
+        { icon: '💵', title: 'Cash Is King', desc: '3 Cash Only dive bars', unlocked: cashOnlyCheckIns.size >= 3 },
+        { icon: '🗺️', title: 'Border Crosser', desc: 'Lake & McHenry County', unlocked: countiesVisited.has('Lake') && countiesVisited.has('McHenry') },
+        { icon: '🐸', title: 'Wauconda Original', desc: 'Hit Wauconda Crawl', unlocked: waucondaStopsVisited.size >= 1 },
+        // Train Crawl Badges
+        { icon: '🚆', title: 'All Aboard', desc: '1 Metra Train stop', unlocked: trainStopsVisited.size >= 1 },
+        { icon: '🎫', title: "Conductor's Club", desc: '3+ Metra Train stops', unlocked: trainStopsVisited.size >= 3 },
+        { icon: '🛤️', title: 'Railroaded', desc: 'Finish a Metra Crawl', unlocked: completedTrainCrawlIds.size >= 1 },
+        // Vibe & Community Reviewer Badges
+        { icon: '🚽', title: 'Bathroom Critic', desc: '3 bathroom ratings', unlocked: bathroomRatingsCount >= 3 },
+        { icon: '🍻', title: 'Dive Bar Connoisseur', desc: 'Rate 3 Divey bars', unlocked: diveyCount >= 3 },
+        { icon: '🥂', title: 'Bougie Night Out', desc: 'Rate 2 Bougie bars', unlocked: bougieCount >= 2 },
+        { icon: '📍', title: 'Scout Master', desc: 'Suggest a new bar', unlocked: suggestedCount >= 1 },
+        // Squad, Custom Crawls & Late-Night Badges
+        { icon: '👥', title: 'Squad Leader', desc: 'Create a Squad Code', unlocked: createdSquad },
+        { icon: '✂️', title: 'Route Architect', desc: 'Save a custom crawl', unlocked: createdCustomCrawl },
+        { icon: '🍔', title: 'Midnight Munchies', desc: 'Use Fast Food finder', unlocked: usedFoodFinder }
       ];
+      const unlockedCount = badges.filter(b => b.unlocked).length;
+      document.getElementById('totalCheckinsBadge').textContent = `${unlockedCount}/20 Badges • ${count} Check-In${count === 1 ? '' : 's'}`;
       document.getElementById('badgesGrid').innerHTML = badges.map(b => `
         <div class="p-2.5 rounded-xl border flex items-center gap-2.5 ${b.unlocked ? 'bg-emerald-950/40 border-emerald-500/40 text-white' : 'bg-night-950/70 border-slate-800/80 opacity-55 text-slate-400'}">
-          <span class="text-xl">${b.icon}</span>
-          <div class="min-w-0"><div class="text-[11px] font-extrabold truncate">${b.title}</div><div class="text-[9px] text-slate-400 truncate">${b.unlocked ? 'Unlocked!' : b.desc}</div></div>
+          <span class="text-xl shrink-0">${b.icon}</span>
+          <div class="min-w-0"><div class="text-[11px] font-extrabold truncate">${b.title}</div><div class="text-[9px] text-slate-400 truncate">${b.unlocked ? 'Unlocked! ✓' : b.desc}</div></div>
         </div>`).join('');
     }
 
     function openFoodFinderUrl(query) {
+      usedFoodFinder = true;
+      persistBadgeStats();
+      renderBadgesStats();
       const lat = lastKnownCoords ? lastKnownCoords.lat : (activeCrawl?.stops[0]?.lat ?? null);
       const lng = lastKnownCoords ? lastKnownCoords.lng : (activeCrawl?.stops[0]?.lng ?? null);
       let url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
@@ -1915,6 +1981,9 @@
         };
         customCrawls.unshift(newCrawl);
         localStorage.setItem('barHopprCustomCrawls', JSON.stringify(customCrawls));
+        createdCustomCrawl = true;
+        persistBadgeStats();
+        renderBadgesStats();
         rebuildCrawlsList();
         if (shareWithSquad && db && currentUser) { try { await setDoc(doc(db, 'artifacts', appId, 'public', 'data', `squad_${currentSquadCode}_crawls`, newCrawl.id), newCrawl); } catch (err) {} }
         customizeCrawlModal.classList.add('hidden');
@@ -1940,6 +2009,9 @@
       document.getElementById('createSquadBtn').addEventListener('click', () => {
         myNickname = document.getElementById('squadNicknameInput').value.trim() || 'FrogHopper';
         currentSquadCode = generateSquadCode();
+        createdSquad = true;
+        persistBadgeStats();
+        renderBadgesStats();
         localStorage.setItem('barHopprNickname', myNickname); localStorage.setItem('barHopprSquadCode', currentSquadCode);
         subscribeToSquad(currentSquadCode); startLocationTracking(); renderSquadUI();
         showToast(`Created Squad ${currentSquadCode}!`);
@@ -1994,6 +2066,11 @@
       document.getElementById('submitRatingBtn').addEventListener('click', () => {
         if (!activeRatingStop || selectedBathroomScore === 0) { showToast('Please select a Bathroom Quality rating'); return; }
         barReviews.unshift({ barName: activeRatingStop.name, crawlTitle: activeCrawl.title, bathroomRating: selectedBathroomScore, foodAvailable: selectedFoodAvailable, foodRating: selectedFoodAvailable ? selectedFoodScore : 0, vibe: selectedVibe, note: document.getElementById('ratingNoteInput').value.trim(), createdAt: Date.now() });
+        bathroomRatingsCount += 1;
+        if (selectedVibe === 'Divey') diveyCount += 1;
+        if (selectedVibe === 'Bougie') bougieCount += 1;
+        persistBadgeStats();
+        renderBadgesStats();
         renderActiveCrawlDetails(); renderBarReviewsList(activeRatingStop.name); ratingModal.classList.add('hidden'); showToast(`Saved rating for ${activeRatingStop.name}!`);
       });
 
@@ -2005,6 +2082,9 @@
         const barName = document.getElementById('suggestBarName').value.trim();
         if (!barName) { showToast('Please enter a bar name'); return; }
         suggestedBars.unshift({ crawlTitle: suggestSelect.value, barName, address: document.getElementById('suggestBarAddress').value.trim(), reason: document.getElementById('suggestBarReason').value.trim(), upvotes: 0, createdAt: Date.now() });
+        suggestedCount += 1;
+        persistBadgeStats();
+        renderBadgesStats();
         renderSuggestionsList(); document.getElementById('suggestBarName').value = ''; document.getElementById('suggestBarAddress').value = ''; document.getElementById('suggestBarReason').value = '';
         showToast(`Submitted "${barName}"! 🍻`);
       });
