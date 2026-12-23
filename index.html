@@ -347,7 +347,6 @@
         </div>
         <div>
           <div class="font-display font-extrabold text-base leading-none text-white tracking-tight">Bar Hoppr</div>
-          <div id="headerSubtitle" class="text-[11px] text-emerald-400 font-semibold mt-0.5 truncate max-w-[165px]">Select a Bar Crawl</div>
         </div>
       </div>
 
@@ -515,14 +514,14 @@
           <span>GPS Route Radar (No API Key Needed)</span>
         </div>
 
-        <!-- Open Full Turn-by-Turn Google Maps Route Button -->
+        <!-- Open Full Turn-by-Turn Maps Route Button -->
         <button id="openFullGoogleMapsBtn" type="button" class="absolute bottom-3 left-3 z-[400] px-3 py-2 rounded-xl bg-night-900/90 hover:bg-night-800 backdrop-blur border border-slate-700 text-xs font-bold text-sky-300 shadow-lg flex items-center gap-1.5 active:scale-95 transition">
           <i class="ph-bold ph-navigation-arrow"></i>
           <span id="openMapsBtnLabel">Open Maps</span>
         </button>
 
         <!-- Floating Map Recenter Button -->
-        <button id="recenterMapBtn" class="absolute bottom-3 right-3 z-[400] px-3 py-2 rounded-xl bg-night-900/90 backdrop-blur border border-slate-700 text-xs font-bold text-white shadow-lg flex items-center gap-1.5 active:scale-95 transition">
+        <button id="recenterMapBtn" type="button" class="absolute bottom-3 right-3 z-[400] px-3 py-2 rounded-xl bg-night-900/90 backdrop-blur border border-slate-700 text-xs font-bold text-white shadow-lg flex items-center gap-1.5 active:scale-95 transition">
           <i class="ph-bold ph-crosshair text-hopper-neon"></i>
           <span>Fit Route</span>
         </button>
@@ -596,9 +595,16 @@
     </nav>
   </div>
 
+  <!-- Toast Notification Banner -->
+  <div id="toastBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] opacity-0 pointer-events-none transition-opacity duration-300 px-4 py-2.5 rounded-2xl bg-night-900/95 border border-emerald-400/50 text-xs font-extrabold text-white shadow-2xl">
+    <span id="toastMessage">Notification</span>
+  </div>
+
   <!-- ===================================================================== -->
-  <!-- 4F. CHOOSE NAVIGATION APP MODAL (Google, Apple, Waze, Default)        -->
+  <!-- MODALS (Squad, Store, Fast Food, Rating, Suggest, Nav App, Customize) -->
   <!-- ===================================================================== -->
+
+  <!-- Choose Navigation App Modal -->
   <div id="navAppModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
     <div class="w-full max-w-md bg-gradient-to-b from-night-900 to-night-950 border border-sky-500/40 rounded-3xl p-5 space-y-4 shadow-[0_0_40px_rgba(14,165,233,0.2)]">
       <div class="flex items-center justify-between">
@@ -627,7 +633,6 @@
           </div>
           <span class="nav-check hidden text-emerald-400 font-black text-xs">Active ✓</span>
         </button>
-
         <button type="button" data-nav-app="apple" class="p-3.5 rounded-2xl bg-night-800 hover:bg-night-700 border border-slate-700 flex items-center justify-between transition active:scale-95">
           <div class="flex items-center gap-3">
             <span class="text-xl">🍎</span>
@@ -638,7 +643,6 @@
           </div>
           <span class="nav-check hidden text-emerald-400 font-black text-xs">Active ✓</span>
         </button>
-
         <button type="button" data-nav-app="waze" class="p-3.5 rounded-2xl bg-night-800 hover:bg-night-700 border border-slate-700 flex items-center justify-between transition active:scale-95">
           <div class="flex items-center gap-3">
             <span class="text-xl">🚗</span>
@@ -649,7 +653,6 @@
           </div>
           <span class="nav-check hidden text-emerald-400 font-black text-xs">Active ✓</span>
         </button>
-
         <button type="button" data-nav-app="default" class="p-3.5 rounded-2xl bg-night-800 hover:bg-night-700 border border-slate-700 flex items-center justify-between transition active:scale-95">
           <div class="flex items-center gap-3">
             <span class="text-xl">📍</span>
@@ -668,9 +671,7 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- 4G. CUSTOMIZE & SHORTEN CRAWL MODAL (Save & Share with Squad Only)    -->
-  <!-- ===================================================================== -->
+  <!-- Customize & Shorten Crawl Modal -->
   <div id="customizeCrawlModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
     <div class="w-full max-w-md max-h-[88vh] flex flex-col bg-gradient-to-b from-night-900 to-night-950 border border-purple-500/40 rounded-3xl p-5 space-y-3.5 shadow-[0_0_40px_rgba(168,85,247,0.2)]">
       <div class="flex items-center justify-between shrink-0">
@@ -693,9 +694,7 @@
         <input id="customCrawlNameInput" type="text" placeholder="e.g., Short Saturday Hop" class="w-full px-3.5 py-2.5 rounded-xl bg-night-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-400" />
       </div>
 
-      <div class="flex-1 overflow-y-auto space-y-2 pr-1" id="customizeStopsChecklist">
-        <!-- Populated dynamically with checkboxes -->
-      </div>
+      <div class="flex-1 overflow-y-auto space-y-2 pr-1" id="customizeStopsChecklist"></div>
 
       <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-purple-950/40 border border-purple-500/30 cursor-pointer shrink-0">
         <input id="shareWithSquadCheckbox" type="checkbox" checked class="w-4 h-4 accent-purple-500 rounded" />
@@ -708,14 +707,170 @@
     </div>
   </div>
 
+  <!-- Live Squad Radar Modal -->
+  <div id="squadModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-md max-h-[88vh] overflow-y-auto bg-gradient-to-b from-night-900 to-night-950 border border-purple-500/40 rounded-3xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-base text-white flex items-center gap-2">
+          <i class="ph-fill ph-users-three text-purple-400"></i> Live Crawl Squad
+        </h3>
+        <button id="closeSquadModalBtn" class="p-1.5 rounded-lg bg-night-800 text-slate-400 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
+      </div>
+
+      <div id="squadJoinSection" class="space-y-3">
+        <input id="squadNicknameInput" type="text" placeholder="Your Nickname (e.g., FrogHopper)" class="w-full px-3.5 py-2.5 rounded-xl bg-night-950 border border-slate-700 text-sm text-white" />
+        <button id="createSquadBtn" class="w-full py-3 rounded-xl bg-purple-500 hover:bg-purple-400 text-white font-extrabold text-sm">Create New Squad</button>
+        <div class="flex gap-2">
+          <input id="joinCodeInput" type="text" placeholder="Squad Code" class="flex-1 px-3.5 py-2.5 rounded-xl bg-night-950 border border-slate-700 text-sm text-white uppercase" />
+          <button id="joinSquadBtn" class="px-4 py-2.5 rounded-xl bg-emerald-500 text-night-950 font-extrabold text-sm">Join</button>
+        </div>
+      </div>
+
+      <div id="squadActiveSection" class="hidden space-y-3">
+        <div class="p-3 rounded-xl bg-purple-950/40 border border-purple-500/40 flex items-center justify-between">
+          <div>
+            <div class="text-[10px] text-purple-300 font-bold uppercase">Squad Code</div>
+            <div id="activeSquadCodeDisplay" class="text-lg font-black text-white tracking-widest">------</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="squadMemberCount" class="text-xs font-bold text-emerald-300">1 Online</span>
+            <button id="copySquadCodeBtn" class="px-3 py-1.5 rounded-lg bg-purple-500 text-white text-xs font-bold">Copy</button>
+          </div>
+        </div>
+        <div id="gpsStatusTitle" class="text-[11px] text-slate-400">Live GPS Sharing Ready</div>
+        <div id="squadMembersList" class="space-y-2"></div>
+        <div class="flex gap-2">
+          <button id="pingMyLocationBtn" class="flex-1 py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold text-xs">Ping Location</button>
+          <button id="leaveSquadBtn" class="px-4 py-2.5 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 font-bold text-xs">Leave</button>
+        </div>
+      </div>
+
+      <!-- Get Home Safe -->
+      <div class="pt-3 border-t border-slate-800 space-y-2">
+        <h4 class="text-xs font-extrabold text-amber-300">🏠 Get Home Safe</h4>
+        <input id="safeHomeAddressInput" type="text" placeholder="Saved Home Address" class="w-full px-3 py-2 rounded-xl bg-night-950 border border-slate-700 text-xs text-white" />
+        <input id="safeEmergencyPhoneInput" type="tel" placeholder="Trusted Contact Phone" class="w-full px-3 py-2 rounded-xl bg-night-950 border border-slate-700 text-xs text-white" />
+        <div class="grid grid-cols-2 gap-2">
+          <button id="uberHomeBtn" class="py-2 rounded-xl bg-black border border-zinc-700 text-white text-xs font-bold">Uber Home</button>
+          <button id="textEmergencyBtn" class="py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Text Check-In</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Route Store Modal -->
+  <div id="storeModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-md max-h-[85vh] overflow-y-auto bg-gradient-to-b from-night-900 to-night-950 border border-amber-500/40 rounded-3xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-base text-white">⭐ Route Store</h3>
+        <button id="closeStoreModalBtn" class="p-1.5 rounded-lg bg-night-800 text-slate-400 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
+      </div>
+      <div id="storePacksContainer" class="space-y-3"></div>
+      <button id="restorePurchasesBtn" class="w-full py-2.5 rounded-xl bg-night-800 border border-slate-700 text-xs font-bold text-slate-300">Restore Purchases</button>
+    </div>
+  </div>
+
+  <!-- Nearby Fast Food Modal -->
+  <div id="foodModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-md bg-gradient-to-b from-night-900 to-night-950 border border-amber-500/40 rounded-3xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-base text-white">🍔 Nearby Late-Night Eats</h3>
+        <button id="closeFoodModalBtn" class="p-1.5 rounded-lg bg-night-800 text-slate-400 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
+      </div>
+      <div id="foodQuickButtons" class="grid grid-cols-2 gap-2">
+        <button data-food-query="fast food open now" class="py-3 rounded-xl bg-night-800 border border-slate-700 text-xs font-bold text-white">🍔 Fast Food</button>
+        <button data-food-query="pizza open late" class="py-3 rounded-xl bg-night-800 border border-slate-700 text-xs font-bold text-white">🍕 Pizza</button>
+        <button data-food-query="tacos open late" class="py-3 rounded-xl bg-night-800 border border-slate-700 text-xs font-bold text-white">🌮 Tacos</button>
+        <button data-food-query="diner open 24 hours" class="py-3 rounded-xl bg-night-800 border border-slate-700 text-xs font-bold text-white">🥞 24h Diner</button>
+      </div>
+      <div class="flex gap-2">
+        <input id="customFoodInput" type="text" placeholder="Search food (e.g., burgers)..." class="flex-1 px-3 py-2 rounded-xl bg-night-950 border border-slate-700 text-xs text-white" />
+        <button id="customFoodSearchBtn" class="px-4 py-2 rounded-xl bg-amber-400 text-night-950 font-extrabold text-xs">Go</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rate a Bar Modal -->
+  <div id="ratingModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-md max-h-[88vh] overflow-y-auto bg-gradient-to-b from-night-900 to-night-950 border border-emerald-500/40 rounded-3xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="ratingBarName" class="font-extrabold text-base text-white">Bar Name</h3>
+          <p id="ratingBarAddress" class="text-[11px] text-slate-400"></p>
+        </div>
+        <button id="closeRatingModalBtn" class="p-1.5 rounded-lg bg-night-800 text-slate-400 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="flex justify-between text-xs"><span class="font-bold text-slate-300">🚽 Bathroom Quality</span><span id="bathroomScoreLabel" class="text-amber-300">Select rating</span></div>
+        <div id="bathroomStars" class="flex gap-1.5">
+          <button type="button" data-star="1" class="star-btn flex-1 py-2 rounded-xl bg-night-950 border border-slate-700 text-slate-400 font-bold text-sm">1</button>
+          <button type="button" data-star="2" class="star-btn flex-1 py-2 rounded-xl bg-night-950 border border-slate-700 text-slate-400 font-bold text-sm">2</button>
+          <button type="button" data-star="3" class="star-btn flex-1 py-2 rounded-xl bg-night-950 border border-slate-700 text-slate-400 font-bold text-sm">3</button>
+          <button type="button" data-star="4" class="star-btn flex-1 py-2 rounded-xl bg-night-950 border border-slate-700 text-slate-400 font-bold text-sm">4</button>
+          <button type="button" data-star="5" class="star-btn flex-1 py-2 rounded-xl bg-night-950 border border-slate-700 text-slate-400 font-bold text-sm">5</button>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-300">🍔 Food Available?</span>
+          <div class="flex gap-1.5">
+            <button type="button" id="foodAvailYesBtn" class="px-3 py-1 rounded-lg bg-emerald-500 border border-emerald-400 text-night-950 text-xs font-extrabold">Yes</button>
+            <button type="button" id="foodAvailNoBtn" class="px-3 py-1 rounded-lg bg-night-950 border border-slate-700 text-slate-400 text-xs font-bold">No</button>
+          </div>
+        </div>
+        <div id="foodQualitySection" class="space-y-1.5">
+          <div class="flex justify-between text-xs"><span class="text-slate-400">Food Rating</span><span id="foodScoreLabel" class="text-orange-300">Select rating</span></div>
+          <div id="foodStars" class="flex gap-1.5">
+            <button type="button" data-star="1" class="fstar-btn flex-1 py-2 rounded-xl bg-night-950 border border-slate-700 text-slate-400 font-bold text-sm">1</button>
+            <button type="button" data-star="2" class="fstar-btn flex-1 py-2 rounded-xl bg-night-950 border border-slate-700 text-slate-400 font-bold text-sm">2</button>
+            <button type="button" data-star="3" class="fstar-btn flex-1 py-2 rounded-xl bg-night-950 border border-slate-700 text-slate-400 font-bold text-sm">3</button>
+            <button type="button" data-star="4" class="fstar-btn flex-1 py-2 rounded-xl bg-night-950 border border-slate-700 text-slate-400 font-bold text-sm">4</button>
+            <button type="button" data-star="5" class="fstar-btn flex-1 py-2 rounded-xl bg-night-950 border border-slate-700 text-slate-400 font-bold text-sm">5</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="flex justify-between text-xs"><span class="font-bold text-slate-300">🏷️ Vibe</span><span id="vibeLabelStatus" class="text-fuchsia-300">Optional</span></div>
+        <div id="vibeButtons" class="grid grid-cols-2 gap-1.5">
+          <button type="button" data-vibe="Divey" class="vibe-btn py-2 px-3 rounded-xl bg-night-950 border border-slate-700 text-slate-300 font-bold text-xs">🍺 Divey</button>
+          <button type="button" data-vibe="Bougie" class="vibe-btn py-2 px-3 rounded-xl bg-night-950 border border-slate-700 text-slate-300 font-bold text-xs">🥂 Bougie</button>
+          <button type="button" data-vibe="Cozy" class="vibe-btn py-2 px-3 rounded-xl bg-night-950 border border-slate-700 text-slate-300 font-bold text-xs">🔥 Cozy</button>
+          <button type="button" data-vibe="Dirty" class="vibe-btn py-2 px-3 rounded-xl bg-night-950 border border-slate-700 text-slate-300 font-bold text-xs">🧼 Dirty</button>
+        </div>
+      </div>
+
+      <input id="ratingNoteInput" type="text" placeholder="Quick tip (optional)..." class="w-full px-3 py-2 rounded-xl bg-night-950 border border-slate-700 text-xs text-white" />
+      <button id="submitRatingBtn" type="button" class="w-full py-3 rounded-xl bg-emerald-500 text-night-950 font-black text-sm">Submit Rating</button>
+      <div id="barReviewsList" class="space-y-2 pt-2 border-t border-slate-800"></div>
+    </div>
+  </div>
+
+  <!-- Suggest a Bar Modal -->
+  <div id="suggestModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-md max-h-[88vh] overflow-y-auto bg-gradient-to-b from-night-900 to-night-950 border border-cyan-500/40 rounded-3xl p-5 space-y-3.5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-base text-white">➕ Suggest a Bar</h3>
+          <p id="suggestionsCountLabel" class="text-[11px] text-cyan-300">0 submitted</p>
+        </div>
+        <button id="closeSuggestModalBtn" class="p-1.5 rounded-lg bg-night-800 text-slate-400 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
+      </div>
+      <select id="suggestCrawlSelect" class="w-full px-3 py-2.5 rounded-xl bg-night-950 border border-slate-700 text-xs text-white"></select>
+      <input id="suggestBarName" type="text" placeholder="Bar Name" class="w-full px-3 py-2.5 rounded-xl bg-night-950 border border-slate-700 text-xs text-white" />
+      <input id="suggestBarAddress" type="text" placeholder="Address / Town (optional)" class="w-full px-3 py-2.5 rounded-xl bg-night-950 border border-slate-700 text-xs text-white" />
+      <input id="suggestBarReason" type="text" placeholder="Why add it? (optional)" class="w-full px-3 py-2.5 rounded-xl bg-night-950 border border-slate-700 text-xs text-white" />
+      <button id="submitSuggestionBtn" type="button" class="w-full py-3 rounded-xl bg-cyan-400 text-night-950 font-black text-sm">Submit Suggestion</button>
+      <div id="suggestionsList" class="space-y-2 pt-2 border-t border-slate-800"></div>
+    </div>
+  </div>
+
   <!-- ===================================================================== -->
   <!-- 6. APPLICATION LOGIC & DATA                                           -->
   <!-- ===================================================================== -->
   <script>
-    /**
-     * Register static Service Worker (./sw.js) for offline/PWA readiness
-     * and full compatibility with GitHub Pages & PWABuilder.com
-     */
     if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch((err) => {
@@ -729,10 +884,24 @@
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    /**
-     * All 7 Official Included Bar Crawls
-     * Tabs: Antioch, Fox Lake, Ingleside, Island Lake, Johnsburg, McHenry, and Wauconda
-     */
+    const EXPANSION_PACKS = [
+      {
+        id: 'lake-zurich-pack',
+        title: 'Lake Zurich Lakeside Pack',
+        primaryCounty: 'Lake',
+        isPurchasedPack: true,
+        price: '$2.99',
+        badge: '⭐ Bonus Pack',
+        description: 'A sunset hop around Lake Zurich with craft cocktails and waterfront patios.',
+        estimatedTime: '2.5–3.5 hrs',
+        stops: [
+          { name: 'Copper Fiddle Distillery', address: '532 W IL-22, Lake Zurich, IL 60047', county: 'Lake', waterAccess: false, hours: 'Wed–Sun Hours Vary', payment: 'Cards & Cash', lat: 42.1965, lng: -88.1055 },
+          { name: 'Vault 232', address: '35 W Main St, Lake Zurich, IL 60047', county: 'Lake', waterAccess: true, hours: 'Tue–Sun 11 AM–11 PM', payment: 'Cards & Cash', lat: 42.1960, lng: -88.0938 },
+          { name: 'Scoreboard Bar & Grill', address: '390 N Rand Rd, Lake Zurich, IL 60047', county: 'Lake', waterAccess: false, hours: 'Daily 11 AM–1 AM', payment: 'Cards & Cash', lat: 42.2015, lng: -88.1021 }
+        ]
+      }
+    ];
+
     const DEFAULT_CRAWLS = [
       {
         id: 'antioch-crawl',
@@ -742,116 +911,17 @@
         description: '11-stop lakeside & tavern route spanning Lake Villa, Antioch, Grass Lake, Fox Lake, and Spring Grove.',
         estimatedTime: '5–6 hrs',
         stops: [
-          {
-            name: 'Fairmont Shores',
-            address: '37641 N Lake Shore Dr, Lake Villa, IL 60046',
-            county: 'Lake',
-            waterAccess: true,
-            hours: 'Tue–Fri 4 PM–10 PM • Sat 11 AM–11 PM • Sun 11 AM–8 PM (Mon Closed)',
-            payment: 'Cards & Cash',
-            lat: 42.4357,
-            lng: -88.1173
-          },
-          {
-            name: 'PMO Club',
-            address: '37476 IL-59, Lake Villa, IL 60046',
-            county: 'Lake',
-            waterAccess: false,
-            hours: 'Sun–Thu 12 PM–1 AM • Fri–Sat 12 PM–2 AM',
-            payment: 'Cash Only',
-            lat: 42.4328,
-            lng: -88.1270
-          },
-          {
-            name: 'Electric Harbor',
-            address: '38470 N Columbia Bay Rd, Lake Villa, IL 60046',
-            county: 'Lake',
-            waterAccess: true,
-            hours: 'Sun–Thu 11 AM–1 AM • Fri–Sat 11 AM–2 AM',
-            payment: 'Cards & Cash',
-            lat: 42.4488,
-            lng: -88.1189
-          },
-          {
-            name: "Lucky Bernie's",
-            address: '420 E IL-173, Antioch, IL 60002',
-            county: 'Lake',
-            waterAccess: false,
-            hours: 'Sun–Thu 7 AM–2 AM • Fri–Sat 7 AM–3 AM',
-            payment: 'Cards & Cash',
-            lat: 42.4773,
-            lng: -88.0867
-          },
-          {
-            name: 'Sunset Grill',
-            address: '25276 W Grass Lake Rd, Antioch, IL 60002',
-            county: 'Lake',
-            waterAccess: true,
-            hours: 'Wed–Thu 3 PM–9 PM • Fri 11:30 AM–10 PM • Sat–Sun 11 AM–9 PM',
-            payment: 'Cards & Cash',
-            lat: 42.4414,
-            lng: -88.1492
-          },
-          {
-            name: 'Bootleggers Bar',
-            address: '25491 W Old Grass Lake Rd, Antioch, IL 60002',
-            county: 'Lake',
-            waterAccess: false,
-            hours: 'Sun–Thu 11 AM–1 AM • Fri–Sat 11 AM–2 AM',
-            payment: 'Cards & Cash',
-            lat: 42.4439,
-            lng: -88.1544
-          },
-          {
-            name: "Cuda's Bar",
-            address: '27045 W Grass Lake Rd, Antioch, IL 60002',
-            county: 'Lake',
-            waterAccess: false,
-            hours: 'Tue–Fri 4 PM–12 AM • Sat–Sun 4 PM–3 AM (Mon Closed)',
-            payment: 'Cards & Cash',
-            lat: 42.4435,
-            lng: -88.1872
-          },
-          {
-            name: 'HoneyBee Lounge',
-            address: '30 S Route 12, Fox Lake, IL 60020',
-            county: 'Lake',
-            waterAccess: false,
-            hours: 'Sun–Thu 11 AM–1 AM • Fri–Sat 11 AM–2 AM',
-            payment: 'Cash Only',
-            lat: 42.3958,
-            lng: -88.1834
-          },
-          {
-            name: 'Mutiny',
-            address: '32 W Grand Ave, Fox Lake, IL 60020',
-            county: 'Lake',
-            waterAccess: false,
-            hours: 'Wed–Thu 3 PM–10 PM • Fri–Sun 12 PM–10 PM (Mon–Tue Closed)',
-            payment: 'Cards & Cash',
-            lat: 42.3976,
-            lng: -88.1856
-          },
-          {
-            name: "Captain's Quarters",
-            address: '38283 N Bolton Pl, Antioch, IL 60002',
-            county: 'Lake',
-            waterAccess: true,
-            hours: 'Sun–Thu 11 AM–1 AM • Fri–Sat 11 AM–2 AM',
-            payment: 'Cards & Cash',
-            lat: 42.4452,
-            lng: -88.1656
-          },
-          {
-            name: 'Sams Sip N Go',
-            address: '27970 Greenwood Ave, Spring Grove, IL 60081',
-            county: 'McHenry',
-            waterAccess: false,
-            hours: 'Sun–Thu 11 AM–1 AM • Fri–Sat 11 AM–2 AM',
-            payment: 'Cash Only',
-            lat: 42.4437,
-            lng: -88.2087
-          }
+          { name: 'Fairmont Shores', address: '37641 N Lake Shore Dr, Lake Villa, IL 60046', county: 'Lake', waterAccess: true, hours: 'Tue–Fri 4 PM–10 PM • Sat 11 AM–11 PM • Sun 11 AM–8 PM (Mon Closed)', payment: 'Cards & Cash', lat: 42.4357, lng: -88.1173 },
+          { name: 'PMO Club', address: '37476 IL-59, Lake Villa, IL 60046', county: 'Lake', waterAccess: false, hours: 'Sun–Thu 12 PM–1 AM • Fri–Sat 12 PM–2 AM', payment: 'Cash Only', lat: 42.4328, lng: -88.1270 },
+          { name: 'Electric Harbor', address: '38470 N Columbia Bay Rd, Lake Villa, IL 60046', county: 'Lake', waterAccess: true, hours: 'Sun–Thu 11 AM–1 AM • Fri–Sat 11 AM–2 AM', payment: 'Cards & Cash', lat: 42.4488, lng: -88.1189 },
+          { name: "Lucky Bernie's", address: '420 E IL-173, Antioch, IL 60002', county: 'Lake', waterAccess: false, hours: 'Sun–Thu 7 AM–2 AM • Fri–Sat 7 AM–3 AM', payment: 'Cards & Cash', lat: 42.4773, lng: -88.0867 },
+          { name: 'Sunset Grill', address: '25276 W Grass Lake Rd, Antioch, IL 60002', county: 'Lake', waterAccess: true, hours: 'Wed–Thu 3 PM–9 PM • Fri 11:30 AM–10 PM • Sat–Sun 11 AM–9 PM', payment: 'Cards & Cash', lat: 42.4414, lng: -88.1492 },
+          { name: 'Bootleggers Bar', address: '25491 W Old Grass Lake Rd, Antioch, IL 60002', county: 'Lake', waterAccess: false, hours: 'Sun–Thu 11 AM–1 AM • Fri–Sat 11 AM–2 AM', payment: 'Cards & Cash', lat: 42.4439, lng: -88.1544 },
+          { name: "Cuda's Bar", address: '27045 W Grass Lake Rd, Antioch, IL 60002', county: 'Lake', waterAccess: false, hours: 'Tue–Fri 4 PM–12 AM • Sat–Sun 4 PM–3 AM (Mon Closed)', payment: 'Cards & Cash', lat: 42.4435, lng: -88.1872 },
+          { name: 'HoneyBee Lounge', address: '30 S Route 12, Fox Lake, IL 60020', county: 'Lake', waterAccess: false, hours: 'Sun–Thu 11 AM–1 AM • Fri–Sat 11 AM–2 AM', payment: 'Cash Only', lat: 42.3958, lng: -88.1834 },
+          { name: 'Mutiny', address: '32 W Grand Ave, Fox Lake, IL 60020', county: 'Lake', waterAccess: false, hours: 'Wed–Thu 3 PM–10 PM • Fri–Sun 12 PM–10 PM (Mon–Tue Closed)', payment: 'Cards & Cash', lat: 42.3976, lng: -88.1856 },
+          { name: "Captain's Quarters", address: '38283 N Bolton Pl, Antioch, IL 60002', county: 'Lake', waterAccess: true, hours: 'Sun–Thu 11 AM–1 AM • Fri–Sat 11 AM–2 AM', payment: 'Cards & Cash', lat: 42.4452, lng: -88.1656 },
+          { name: 'Sams Sip N Go', address: '27970 Greenwood Ave, Spring Grove, IL 60081', county: 'McHenry', waterAccess: false, hours: 'Sun–Thu 11 AM–1 AM • Fri–Sat 11 AM–2 AM', payment: 'Cash Only', lat: 42.4437, lng: -88.2087 }
         ]
       },
       {
@@ -862,96 +932,15 @@
         description: '9-stop tour hitting Fox Lake, Cedar Lake Rd, Volo, and Lake Villa neighborhood favorites.',
         estimatedTime: '4.5–5 hrs',
         stops: [
-          {
-            name: 'The Kross',
-            address: '26250 W Heart O Lakes Blvd, Ingleside, IL 60041',
-            county: 'Lake',
-            waterAccess: false,
-            hours: 'Mon–Thu 10 AM–1 AM • Fri 8 AM–1 AM • Sat 7 AM–2 AM • Sun 7 AM–1 AM',
-            payment: 'Cards & Cash',
-            lat: 42.3826,
-            lng: -88.1695
-          },
-          {
-            name: 'Beach House',
-            address: '25258 W Cedar Lake Rd, Ingleside, IL 60041',
-            county: 'Lake',
-            waterAccess: false,
-            hours: 'Tue–Thu 2 PM–12 AM • Fri–Sat 11 AM–1 AM • Sun 11 AM–10 PM (Mon Closed)',
-            payment: 'Cards & Cash',
-            lat: 42.3712,
-            lng: -88.1481
-          },
-          {
-            name: 'Skate on Grand',
-            address: '31910 N US Highway 12, Volo, IL 60073',
-            county: 'Lake',
-            waterAccess: false,
-            hours: 'Wed–Thu 4 PM–9 PM • Fri 4 PM–11 PM • Sat 12 PM–11 PM • Sun 12 PM–7 PM',
-            payment: 'Cards & Cash',
-            lat: 42.3292,
-            lng: -88.1662
-          },
-          {
-            name: "J's Sports Grill",
-            address: '816 Grand Ave, Fox Lake, IL 60020',
-            county: 'Lake',
-            waterAccess: false,
-            hours: 'Sun–Thu 11 AM–2 AM • Fri–Sat 11 AM–3 AM',
-            payment: 'Cards & Cash',
-            lat: 42.3969,
-            lng: -88.1706
-          },
-          {
-            name: "Pug Mahone's",
-            address: '282 E Grand Ave, Fox Lake, IL 60020',
-            county: 'Lake',
-            waterAccess: false,
-            hours: 'Sun–Thu 11:30 AM–2 AM • Fri–Sat 11:30 AM–3 AM',
-            payment: 'Cards & Cash',
-            lat: 42.3967,
-            lng: -88.1795
-          },
-          {
-            name: 'National Athletic Club',
-            address: '26415 W Cedar Lake Rd, Ingleside, IL 60041',
-            county: 'Lake',
-            waterAccess: false,
-            hours: 'Wed–Thu 12 PM–1 AM • Fri–Sat 12 PM–2 AM • Sun 12 PM–12 AM (Mon–Tue Closed)',
-            payment: 'Cash Only',
-            lat: 42.3739,
-            lng: -88.1731
-          },
-          {
-            name: "J's Clubhouse",
-            address: '35222 N US Highway 45, Lake Villa, IL 60046',
-            county: 'Lake',
-            waterAccess: false,
-            hours: 'Mon–Wed 3 PM–2 AM • Thu–Sun 11 AM–2 AM',
-            payment: 'Cards & Cash',
-            lat: 42.3917,
-            lng: -88.0370
-          },
-          {
-            name: 'Hello Folks',
-            address: '25526 W Cedar Lake Rd, Ingleside, IL 60041',
-            county: 'Lake',
-            waterAccess: false,
-            hours: 'Sun–Thu 12 PM–1 AM • Fri–Sat 12 PM–2 AM',
-            payment: 'Cash Only',
-            lat: 42.3725,
-            lng: -88.1539
-          },
-          {
-            name: 'Fifty K Sports Pub',
-            address: '1021 US Highway 12, Fox Lake, IL 60020',
-            county: 'Lake',
-            waterAccess: false,
-            hours: 'Tue–Thu 3 PM–1 AM • Fri–Sat 3 PM–2 AM • Sun 3 PM–12 AM (Mon Closed)',
-            payment: 'Cards & Cash',
-            lat: 42.3854,
-            lng: -88.1765
-          }
+          { name: 'The Kross', address: '26250 W Heart O Lakes Blvd, Ingleside, IL 60041', county: 'Lake', waterAccess: false, hours: 'Mon–Thu 10 AM–1 AM • Fri 8 AM–1 AM • Sat 7 AM–2 AM • Sun 7 AM–1 AM', payment: 'Cards & Cash', lat: 42.3826, lng: -88.1695 },
+          { name: 'Beach House', address: '25258 W Cedar Lake Rd, Ingleside, IL 60041', county: 'Lake', waterAccess: false, hours: 'Tue–Thu 2 PM–12 AM • Fri–Sat 11 AM–1 AM • Sun 11 AM–10 PM (Mon Closed)', payment: 'Cards & Cash', lat: 42.3712, lng: -88.1481 },
+          { name: 'Skate on Grand', address: '31910 N US Highway 12, Volo, IL 60073', county: 'Lake', waterAccess: false, hours: 'Wed–Thu 4 PM–9 PM • Fri 4 PM–11 PM • Sat 12 PM–11 PM • Sun 12 PM–7 PM', payment: 'Cards & Cash', lat: 42.3292, lng: -88.1662 },
+          { name: "J's Sports Grill", address: '816 Grand Ave, Fox Lake, IL 60020', county: 'Lake', waterAccess: false, hours: 'Sun–Thu 11 AM–2 AM • Fri–Sat 11 AM–3 AM', payment: 'Cards & Cash', lat: 42.3969, lng: -88.1706 },
+          { name: "Pug Mahone's", address: '282 E Grand Ave, Fox Lake, IL 60020', county: 'Lake', waterAccess: false, hours: 'Sun–Thu 11:30 AM–2 AM • Fri–Sat 11:30 AM–3 AM', payment: 'Cards & Cash', lat: 42.3967, lng: -88.1795 },
+          { name: 'National Athletic Club', address: '26415 W Cedar Lake Rd, Ingleside, IL 60041', county: 'Lake', waterAccess: false, hours: 'Wed–Thu 12 PM–1 AM • Fri–Sat 12 PM–2 AM • Sun 12 PM–12 AM (Mon–Tue Closed)', payment: 'Cash Only', lat: 42.3739, lng: -88.1731 },
+          { name: "J's Clubhouse", address: '35222 N US Highway 45, Lake Villa, IL 60046', county: 'Lake', waterAccess: false, hours: 'Mon–Wed 3 PM–2 AM • Thu–Sun 11 AM–2 AM', payment: 'Cards & Cash', lat: 42.3917, lng: -88.0370 },
+          { name: 'Hello Folks', address: '25526 W Cedar Lake Rd, Ingleside, IL 60041', county: 'Lake', waterAccess: false, hours: 'Sun–Thu 12 PM–1 AM • Fri–Sat 12 PM–2 AM', payment: 'Cash Only', lat: 42.3725, lng: -88.1539 },
+          { name: 'Fifty K Sports Pub', address: '1021 US Highway 12, Fox Lake, IL 60020', county: 'Lake', waterAccess: false, hours: 'Tue–Thu 3 PM–1 AM • Fri–Sat 3 PM–2 AM • Sun 3 PM–12 AM (Mon Closed)', payment: 'Cards & Cash', lat: 42.3854, lng: -88.1765 }
         ]
       },
       {
@@ -962,96 +951,15 @@
         description: '9-stop local tavern & lakefront circuit around Cedar Lake Rd, Round Lake, and Long Lake.',
         estimatedTime: '4.5–5 hrs',
         stops: [
-          {
-            name: 'Fairfield Tap',
-            address: '25330 W IL-60, Round Lake, IL 60073',
-            county: 'Lake',
-            waterAccess: false,
-            hours: 'Mon–Thu & Sun 11 AM–1 AM • Fri 11 AM–2 AM • Sat 10 AM–2 AM',
-            payment: 'Cards & Cash',
-            lat: 42.3452,
-            lng: -88.1497
-          },
-          {
-            name: 'The Tank',
-            address: '25380 W Cedar Lake Rd, Ingleside, IL 60041',
-            county: 'Lake',
-            waterAccess: false,
-            hours: 'Mon–Thu 3 PM–1 AM • Fri–Sat 12 PM–2 AM • Sun 11 AM–1 AM',
-            payment: 'Cards & Cash',
-            lat: 42.3718,
-            lng: -88.1508
-          },
-          {
-            name: 'Hilltop Lounge',
-            address: '25316 W Cedar Lake Rd, Ingleside, IL 60041',
-            county: 'Lake',
-            waterAccess: false,
-            hours: 'Mon–Thu 12 PM–1 AM • Fri 12 PM–2 AM • Sat 11 AM–2 AM • Sun 11 AM–1 AM',
-            payment: 'Cards & Cash',
-            lat: 42.3714,
-            lng: -88.1494
-          },
-          {
-            name: 'Squaw Bar',
-            address: '35835 N Fairfield Rd, Ingleside, IL 60041',
-            county: 'Lake',
-            waterAccess: true,
-            hours: 'Sun–Thu 10 AM–1 AM • Fri–Sat 10 AM–2 AM',
-            payment: 'Cards & Cash',
-            lat: 42.4017,
-            lng: -88.1499
-          },
-          {
-            name: 'Dwight House',
-            address: '25442 W Cedar Lake Rd, Ingleside, IL 60041',
-            county: 'Lake',
-            waterAccess: false,
-            hours: 'Sun–Thu 11 AM–2 AM • Fri–Sat 11 AM–3 AM',
-            payment: 'Cash Only',
-            lat: 42.3721,
-            lng: -88.1522
-          },
-          {
-            name: "Fanella's",
-            address: '25350 W Railroad Ave, Ingleside, IL 60041',
-            county: 'Lake',
-            waterAccess: false,
-            hours: 'Sun–Thu 3 PM–9 PM • Fri–Sat 3 PM–10 PM',
-            payment: 'Cards & Cash',
-            lat: 42.3732,
-            lng: -88.1502
-          },
-          {
-            name: "Rookie's",
-            address: '25413 W Cedar Lake Rd, Ingleside, IL 60041',
-            county: 'Lake',
-            waterAccess: false,
-            hours: 'Tue–Sun 11 AM–12 AM (Mon Closed)',
-            payment: 'Cards & Cash',
-            lat: 42.3718,
-            lng: -88.1516
-          },
-          {
-            name: "Yvonne's The Other Place",
-            address: '25400 W Cedar Lake Rd, Ingleside, IL 60041',
-            county: 'Lake',
-            waterAccess: false,
-            hours: 'Sun–Thu 6 AM–1 AM • Fri–Sat 6 AM–2 AM',
-            payment: 'Cards & Cash',
-            lat: 42.3719,
-            lng: -88.1513
-          },
-          {
-            name: "Roy's Long Lake Inn",
-            address: '24801 N Sunset Ave, Ingleside, IL 60041',
-            county: 'Lake',
-            waterAccess: true,
-            hours: 'Sun–Thu 11 AM–1 AM • Fri–Sat 11 AM–2 AM',
-            payment: 'Cash Only',
-            lat: 42.3792,
-            lng: -88.1367
-          }
+          { name: 'Fairfield Tap', address: '25330 W IL-60, Round Lake, IL 60073', county: 'Lake', waterAccess: false, hours: 'Mon–Thu & Sun 11 AM–1 AM • Fri 11 AM–2 AM • Sat 10 AM–2 AM', payment: 'Cards & Cash', lat: 42.3452, lng: -88.1497 },
+          { name: 'The Tank', address: '25380 W Cedar Lake Rd, Ingleside, IL 60041', county: 'Lake', waterAccess: false, hours: 'Mon–Thu 3 PM–1 AM • Fri–Sat 12 PM–2 AM • Sun 11 AM–1 AM', payment: 'Cards & Cash', lat: 42.3718, lng: -88.1508 },
+          { name: 'Hilltop Lounge', address: '25316 W Cedar Lake Rd, Ingleside, IL 60041', county: 'Lake', waterAccess: false, hours: 'Mon–Thu 12 PM–1 AM • Fri 12 PM–2 AM • Sat 11 AM–2 AM • Sun 11 AM–1 AM', payment: 'Cards & Cash', lat: 42.3714, lng: -88.1494 },
+          { name: 'Squaw Bar', address: '35835 N Fairfield Rd, Ingleside, IL 60041', county: 'Lake', waterAccess: true, hours: 'Sun–Thu 10 AM–1 AM • Fri–Sat 10 AM–2 AM', payment: 'Cards & Cash', lat: 42.4017, lng: -88.1499 },
+          { name: 'Dwight House', address: '25442 W Cedar Lake Rd, Ingleside, IL 60041', county: 'Lake', waterAccess: false, hours: 'Sun–Thu 11 AM–2 AM • Fri–Sat 11 AM–3 AM', payment: 'Cash Only', lat: 42.3721, lng: -88.1522 },
+          { name: "Fanella's", address: '25350 W Railroad Ave, Ingleside, IL 60041', county: 'Lake', waterAccess: false, hours: 'Sun–Thu 3 PM–9 PM • Fri–Sat 3 PM–10 PM', payment: 'Cards & Cash', lat: 42.3732, lng: -88.1502 },
+          { name: "Rookie's", address: '25413 W Cedar Lake Rd, Ingleside, IL 60041', county: 'Lake', waterAccess: false, hours: 'Tue–Sun 11 AM–12 AM (Mon Closed)', payment: 'Cards & Cash', lat: 42.3718, lng: -88.1516 },
+          { name: "Yvonne's The Other Place", address: '25400 W Cedar Lake Rd, Ingleside, IL 60041', county: 'Lake', waterAccess: false, hours: 'Sun–Thu 6 AM–1 AM • Fri–Sat 6 AM–2 AM', payment: 'Cards & Cash', lat: 42.3719, lng: -88.1513 },
+          { name: "Roy's Long Lake Inn", address: '24801 N Sunset Ave, Ingleside, IL 60041', county: 'Lake', waterAccess: true, hours: 'Sun–Thu 11 AM–1 AM • Fri–Sat 11 AM–2 AM', payment: 'Cash Only', lat: 42.3792, lng: -88.1367 }
         ]
       },
       {
@@ -1062,86 +970,14 @@
         description: '8-stop river & lake hop stretching from McHenry & Holiday Hills through Island Lake & Port Barrington.',
         estimatedTime: '4–5 hrs',
         stops: [
-          {
-            name: 'Bolt On Inn',
-            address: '1728 W Wright Rd, McHenry, IL 60050',
-            county: 'McHenry',
-            waterAccess: false,
-            hours: 'Mon–Fri 12 PM–2 AM • Sat–Sun 11 AM–2 AM',
-            payment: 'Cash Only',
-            lat: 42.2965,
-            lng: -88.2486
-          },
-          {
-            name: "Kief's Reef",
-            address: '3505 S Wright Rd, McHenry, IL 60050',
-            county: 'McHenry',
-            waterAccess: true,
-            hours: 'Sun–Thu 10:30 AM–1 AM • Fri–Sat 10:30 AM–2 AM',
-            payment: 'Cards & Cash',
-            lat: 42.2979,
-            lng: -88.2341
-          },
-          {
-            name: 'Riverside Pub',
-            address: '1625 Route 176, Crystal Lake, IL 60014',
-            county: 'McHenry',
-            waterAccess: true,
-            hours: 'Mon–Thu 11 AM–10 PM • Fri–Sat 8 AM–2 AM • Sun 8 AM–10 PM',
-            payment: 'Cards & Cash',
-            lat: 42.2669,
-            lng: -88.2255
-          },
-          {
-            name: 'All Inn Pub & Grub',
-            address: '1502 W Jones Ave, Holiday Hills, IL 60051',
-            county: 'McHenry',
-            waterAccess: false,
-            hours: 'Sun–Thu 11 AM–1 AM • Fri–Sat 11 AM–2 AM',
-            payment: 'Cards & Cash',
-            lat: 42.2951,
-            lng: -88.2279
-          },
-          {
-            name: 'Buck Wild Tavern',
-            address: '151 W Station St, St. Anne, IL 60964',
-            county: 'Kankakee',
-            waterAccess: false,
-            hours: 'Mon–Thu 11 AM–1 AM • Fri–Sat 11 AM–2 AM • Sun 12 PM–1 AM',
-            payment: 'Cards & Cash',
-            lat: 41.0236,
-            lng: -87.7176
-          },
-          {
-            name: "Maverick's Brew Pub",
-            address: '4500 Roberts Rd, Island Lake, IL 60042',
-            county: 'Lake',
-            waterAccess: false,
-            hours: 'Daily 3 PM–2 AM',
-            payment: 'Cards & Cash',
-            lat: 42.2756,
-            lng: -88.2039
-          },
-          {
-            name: 'Meg’s Den',
-            address: '906 Porten Rd, McHenry, IL 60051',
-            county: 'McHenry',
-            waterAccess: false,
-            hours: 'Sun–Thu 11 AM–1 AM • Fri–Sat 11 AM–2 AM',
-            payment: 'Cash Only',
-            lat: 42.3095,
-            lng: -88.2202
-          },
-          {
-            name: "Hermann's Rest-A-While",
-            address: '300 Center St, Port Barrington, IL 60010',
-            county: 'Lake',
-            waterAccess: true,
-            hours: 'Mon–Thu 12 PM–2 AM • Fri 12 PM–3 AM • Sat 11 AM–3 AM • Sun 11 AM–12 AM',
-            payment: 'Cards & Cash',
-            lat: 42.2564,
-            lng: -88.2198
-          }
+          { name: 'Bolt On Inn', address: '1728 W Wright Rd, McHenry, IL 60050', county: 'McHenry', waterAccess: false, hours: 'Mon–Fri 12 PM–2 AM • Sat–Sun 11 AM–2 AM', payment: 'Cash Only', lat: 42.2965, lng: -88.2486 },
+          { name: "Kief's Reef", address: '3505 S Wright Rd, McHenry, IL 60050', county: 'McHenry', waterAccess: true, hours: 'Sun–Thu 10:30 AM–1 AM • Fri–Sat 10:30 AM–2 AM', payment: 'Cards & Cash', lat: 42.2979, lng: -88.2341 },
+          { name: 'Riverside Pub', address: '1625 Route 176, Crystal Lake, IL 60014', county: 'McHenry', waterAccess: true, hours: 'Mon–Thu 11 AM–10 PM • Fri–Sat 8 AM–2 AM • Sun 8 AM–10 PM', payment: 'Cards & Cash', lat: 42.2669, lng: -88.2255 },
+          { name: 'All Inn Pub & Grub', address: '1502 W Jones Ave, Holiday Hills, IL 60051', county: 'McHenry', waterAccess: false, hours: 'Sun–Thu 11 AM–1 AM • Fri–Sat 11 AM–2 AM', payment: 'Cards & Cash', lat: 42.2951, lng: -88.2279 },
+          { name: 'Buck Wild Tavern', address: '151 W Station St, St. Anne, IL 60964', county: 'Kankakee', waterAccess: false, hours: 'Mon–Thu 11 AM–1 AM • Fri–Sat 11 AM–2 AM • Sun 12 PM–1 AM', payment: 'Cards & Cash', lat: 41.0236, lng: -87.7176 },
+          { name: "Maverick's Brew Pub", address: '4500 Roberts Rd, Island Lake, IL 60042', county: 'Lake', waterAccess: false, hours: 'Daily 3 PM–2 AM', payment: 'Cards & Cash', lat: 42.2756, lng: -88.2039 },
+          { name: 'Meg’s Den', address: '906 Porten Rd, McHenry, IL 60051', county: 'McHenry', waterAccess: false, hours: 'Sun–Thu 11 AM–1 AM • Fri–Sat 11 AM–2 AM', payment: 'Cash Only', lat: 42.3095, lng: -88.2202 },
+          { name: "Hermann's Rest-A-While", address: '300 Center St, Port Barrington, IL 60010', county: 'Lake', waterAccess: true, hours: 'Mon–Thu 12 PM–2 AM • Fri 12 PM–3 AM • Sat 11 AM–3 AM • Sun 11 AM–12 AM', payment: 'Cards & Cash', lat: 42.2564, lng: -88.2198 }
         ]
       },
       {
@@ -1152,86 +988,14 @@
         description: '8-stop McHenry County crawl featuring Johnsburg Road taverns, waterfront stops, and Ringwood.',
         estimatedTime: '4–5 hrs',
         stops: [
-          {
-            name: 'Sunnyside Tavern',
-            address: '4206 N Johnsburg Rd, Johnsburg, IL 60051',
-            county: 'McHenry',
-            waterAccess: false,
-            hours: 'Mon–Sat 11 AM–2 AM • Sun 9 AM–2 AM',
-            payment: 'Cash Only',
-            lat: 42.3788,
-            lng: -88.2435
-          },
-          {
-            name: "Mary's Hideaway",
-            address: '4000 N Johnsburg Rd, Johnsburg, IL 60051',
-            county: 'McHenry',
-            waterAccess: false,
-            hours: 'Tue 3 PM–11 PM • Wed 3 PM–12 AM • Thu 3 PM–2 AM • Fri–Sat 12 PM–2 AM • Sun 12 PM–12 AM (Mon Closed)',
-            payment: 'Cards & Cash',
-            lat: 42.3752,
-            lng: -88.2431
-          },
-          {
-            name: "Grandma's Kitchen",
-            address: '3312 N Chapel Hill Rd, Johnsburg, IL 60051',
-            county: 'McHenry',
-            waterAccess: true,
-            hours: 'Mon–Fri 8 AM–10 PM • Sat 8 AM–11 PM • Sun 7 AM–9 PM',
-            payment: 'Cards & Cash',
-            lat: 42.3621,
-            lng: -88.2278
-          },
-          {
-            name: 'Oak Park Lounge',
-            address: '801 Oak Grove Rd, Johnsburg, IL 60050',
-            county: 'McHenry',
-            waterAccess: true,
-            hours: 'Mon–Fri 12 PM–2 AM • Sat–Sun 11 AM–2 AM',
-            payment: 'Cash Only',
-            lat: 42.3853,
-            lng: -88.2348
-          },
-          {
-            name: "O'Leary's Pub",
-            address: '4402 N Johnsburg Rd, Johnsburg, IL 60051',
-            county: 'McHenry',
-            waterAccess: false,
-            hours: 'Sun–Thu 11 AM–1 AM • Fri–Sat 11 AM–2 AM',
-            payment: 'Cards & Cash',
-            lat: 42.3824,
-            lng: -88.2439
-          },
-          {
-            name: 'Halftime Bar & Grill',
-            address: '2405 Johnsburg Rd, Johnsburg, IL 60051',
-            county: 'McHenry',
-            waterAccess: false,
-            hours: 'Daily 11 AM–2 AM',
-            payment: 'Cards & Cash',
-            lat: 42.3653,
-            lng: -88.2442
-          },
-          {
-            name: 'The Backyard',
-            address: '614 W Bald Knob Rd, Johnsburg, IL 60051',
-            county: 'McHenry',
-            waterAccess: true,
-            hours: 'Tue–Thu 12 PM–11 PM • Fri–Sat 11 AM–1 AM • Sun 11 AM–10 PM',
-            payment: 'Cards & Cash',
-            lat: 42.3894,
-            lng: -88.2372
-          },
-          {
-            name: 'Rusty Nail Saloon',
-            address: '4520 Ringwood Rd, Ringwood, IL 60072',
-            county: 'McHenry',
-            waterAccess: false,
-            hours: 'Mon–Fri 11 AM–10 PM • Sat–Sun 8 AM–10 PM',
-            payment: 'Cards & Cash',
-            lat: 42.3924,
-            lng: -88.2708
-          }
+          { name: 'Sunnyside Tavern', address: '4206 N Johnsburg Rd, Johnsburg, IL 60051', county: 'McHenry', waterAccess: false, hours: 'Mon–Sat 11 AM–2 AM • Sun 9 AM–2 AM', payment: 'Cash Only', lat: 42.3788, lng: -88.2435 },
+          { name: "Mary's Hideaway", address: '4000 N Johnsburg Rd, Johnsburg, IL 60051', county: 'McHenry', waterAccess: false, hours: 'Tue 3 PM–11 PM • Wed 3 PM–12 AM • Thu 3 PM–2 AM • Fri–Sat 12 PM–2 AM • Sun 12 PM–12 AM (Mon Closed)', payment: 'Cards & Cash', lat: 42.3752, lng: -88.2431 },
+          { name: "Grandma's Kitchen", address: '3312 N Chapel Hill Rd, Johnsburg, IL 60051', county: 'McHenry', waterAccess: true, hours: 'Mon–Fri 8 AM–10 PM • Sat 8 AM–11 PM • Sun 7 AM–9 PM', payment: 'Cards & Cash', lat: 42.3621, lng: -88.2278 },
+          { name: 'Oak Park Lounge', address: '801 Oak Grove Rd, Johnsburg, IL 60050', county: 'McHenry', waterAccess: true, hours: 'Mon–Fri 12 PM–2 AM • Sat–Sun 11 AM–2 AM', payment: 'Cash Only', lat: 42.3853, lng: -88.2348 },
+          { name: "O'Leary's Pub", address: '4402 N Johnsburg Rd, Johnsburg, IL 60051', county: 'McHenry', waterAccess: false, hours: 'Sun–Thu 11 AM–1 AM • Fri–Sat 11 AM–2 AM', payment: 'Cards & Cash', lat: 42.3824, lng: -88.2439 },
+          { name: 'Halftime Bar & Grill', address: '2405 Johnsburg Rd, Johnsburg, IL 60051', county: 'McHenry', waterAccess: false, hours: 'Daily 11 AM–2 AM', payment: 'Cards & Cash', lat: 42.3653, lng: -88.2442 },
+          { name: 'The Backyard', address: '614 W Bald Knob Rd, Johnsburg, IL 60051', county: 'McHenry', waterAccess: true, hours: 'Tue–Thu 12 PM–11 PM • Fri–Sat 11 AM–1 AM • Sun 11 AM–10 PM', payment: 'Cards & Cash', lat: 42.3894, lng: -88.2372 },
+          { name: 'Rusty Nail Saloon', address: '4520 Ringwood Rd, Ringwood, IL 60072', county: 'McHenry', waterAccess: false, hours: 'Mon–Fri 11 AM–10 PM • Sat–Sun 8 AM–10 PM', payment: 'Cards & Cash', lat: 42.3924, lng: -88.2708 }
         ]
       },
       {
@@ -1242,106 +1006,16 @@
         description: '10-stop Fox River & Downtown McHenry crawl along Riverside Drive, Green Street, and Main Street.',
         estimatedTime: '5–6 hrs',
         stops: [
-          {
-            name: "Vickie's Place",
-            address: '1211 N River Rd, McHenry, IL 60051',
-            county: 'McHenry',
-            waterAccess: true,
-            hours: 'Tue–Thu 11 AM–10 PM • Fri–Sat 11 AM–12 AM • Sun 11 AM–9 PM (Mon Closed)',
-            payment: 'Cards & Cash',
-            lat: 42.3450,
-            lng: -88.2586
-          },
-          {
-            name: 'Fox Hole Pizza & Pub',
-            address: '3308 W Elm St, McHenry, IL 60050',
-            county: 'McHenry',
-            waterAccess: false,
-            hours: 'Mon 4 PM–12 AM • Tue–Thu & Sun 11 AM–12 AM • Fri–Sat 11 AM–2 AM',
-            payment: 'Cards & Cash',
-            lat: 42.3461,
-            lng: -88.2618
-          },
-          {
-            name: 'American Legion Post 491',
-            address: '1331 N Riverside Dr, McHenry, IL 60050',
-            county: 'McHenry',
-            waterAccess: true,
-            hours: 'Wed 3 PM–10 PM • Thu 3 PM–12 AM • Fri–Sat 12 PM–2 AM • Sun 12 PM–8 PM (Mon–Tue Closed)',
-            payment: 'Cards & Cash',
-            lat: 42.3469,
-            lng: -88.2608
-          },
-          {
-            name: 'Old Bridge Tavern',
-            address: '1334 N Riverside Dr, McHenry, IL 60050',
-            county: 'McHenry',
-            waterAccess: true,
-            hours: 'Mon–Thu 7 AM–1 AM • Fri–Sat 7 AM–2 AM • Sun 7 AM–1 AM',
-            payment: 'Cash Only',
-            lat: 42.3471,
-            lng: -88.2612
-          },
-          {
-            name: 'After the Fox',
-            address: '1406 N Riverside Dr, McHenry, IL 60050',
-            county: 'McHenry',
-            waterAccess: true,
-            hours: 'Sun–Thu 11 AM–1 AM • Fri–Sat 11 AM–2 AM',
-            payment: 'Cards & Cash',
-            lat: 42.3482,
-            lng: -88.2615
-          },
-          {
-            name: 'Polish Legion (PLAV 188)',
-            address: '1304 Park St, McHenry, IL 60050',
-            county: 'McHenry',
-            waterAccess: false,
-            hours: 'Daily 11 AM–1 AM',
-            payment: 'Cards & Cash',
-            lat: 42.3465,
-            lng: -88.2647
-          },
-          {
-            name: 'The Gamblur',
-            address: '1232 N Green St, McHenry, IL 60050',
-            county: 'McHenry',
-            waterAccess: false,
-            hours: 'Sun–Thu 11 AM–1 AM • Fri–Sat 11 AM–2 AM',
-            payment: 'Cards & Cash',
-            lat: 42.3458,
-            lng: -88.2671
-          },
-          {
-            name: 'The Vixen',
-            address: '1208 N Green St, McHenry, IL 60050',
-            county: 'McHenry',
-            waterAccess: false,
-            hours: 'Wed–Thu 4 PM–1 AM • Fri–Sat 4 PM–2 AM (Event Hours Vary)',
-            payment: 'Cards & Cash',
-            lat: 42.3452,
-            lng: -88.2671
-          },
-          {
-            name: 'Ye Olde Corner Tap',
-            address: '3901 W Main St, McHenry, IL 60050',
-            county: 'McHenry',
-            waterAccess: false,
-            hours: 'Tue–Thu 3 PM–10 PM • Fri 12 PM–12 AM • Sat 10 AM–12 AM • Sun 10 AM–10 PM (Mon Closed)',
-            payment: 'Cards & Cash',
-            lat: 42.3422,
-            lng: -88.2782
-          },
-          {
-            name: "Moe's on Main",
-            address: '3914 W Main St, McHenry, IL 60050',
-            county: 'McHenry',
-            waterAccess: false,
-            hours: 'Mon–Thu 7 AM–1 AM • Fri–Sat 7 AM–2 AM • Sun 10 AM–1 AM',
-            payment: 'Cards & Cash',
-            lat: 42.3424,
-            lng: -88.2786
-          }
+          { name: "Vickie's Place", address: '1211 N River Rd, McHenry, IL 60051', county: 'McHenry', waterAccess: true, hours: 'Tue–Thu 11 AM–10 PM • Fri–Sat 11 AM–12 AM • Sun 11 AM–9 PM (Mon Closed)', payment: 'Cards & Cash', lat: 42.3450, lng: -88.2586 },
+          { name: 'Fox Hole Pizza & Pub', address: '3308 W Elm St, McHenry, IL 60050', county: 'McHenry', waterAccess: false, hours: 'Mon 4 PM–12 AM • Tue–Thu & Sun 11 AM–12 AM • Fri–Sat 11 AM–2 AM', payment: 'Cards & Cash', lat: 42.3461, lng: -88.2618 },
+          { name: 'American Legion Post 491', address: '1331 N Riverside Dr, McHenry, IL 60050', county: 'McHenry', waterAccess: true, hours: 'Wed 3 PM–10 PM • Thu 3 PM–12 AM • Fri–Sat 12 PM–2 AM • Sun 12 PM–8 PM (Mon–Tue Closed)', payment: 'Cards & Cash', lat: 42.3469, lng: -88.2608 },
+          { name: 'Old Bridge Tavern', address: '1334 N Riverside Dr, McHenry, IL 60050', county: 'McHenry', waterAccess: true, hours: 'Mon–Thu 7 AM–1 AM • Fri–Sat 7 AM–2 AM • Sun 7 AM–1 AM', payment: 'Cash Only', lat: 42.3471, lng: -88.2612 },
+          { name: 'After the Fox', address: '1406 N Riverside Dr, McHenry, IL 60050', county: 'McHenry', waterAccess: true, hours: 'Sun–Thu 11 AM–1 AM • Fri–Sat 11 AM–2 AM', payment: 'Cards & Cash', lat: 42.3482, lng: -88.2615 },
+          { name: 'Polish Legion (PLAV 188)', address: '1304 Park St, McHenry, IL 60050', county: 'McHenry', waterAccess: false, hours: 'Daily 11 AM–1 AM', payment: 'Cards & Cash', lat: 42.3465, lng: -88.2647 },
+          { name: 'The Gamblur', address: '1232 N Green St, McHenry, IL 60050', county: 'McHenry', waterAccess: false, hours: 'Sun–Thu 11 AM–1 AM • Fri–Sat 11 AM–2 AM', payment: 'Cards & Cash', lat: 42.3458, lng: -88.2671 },
+          { name: 'The Vixen', address: '1208 N Green St, McHenry, IL 60050', county: 'McHenry', waterAccess: false, hours: 'Wed–Thu 4 PM–1 AM • Fri–Sat 4 PM–2 AM (Event Hours Vary)', payment: 'Cards & Cash', lat: 42.3452, lng: -88.2671 },
+          { name: 'Ye Olde Corner Tap', address: '3901 W Main St, McHenry, IL 60050', county: 'McHenry', waterAccess: false, hours: 'Tue–Thu 3 PM–10 PM • Fri 12 PM–12 AM • Sat 10 AM–12 AM • Sun 10 AM–10 PM (Mon Closed)', payment: 'Cards & Cash', lat: 42.3422, lng: -88.2782 },
+          { name: "Moe's on Main", address: '3914 W Main St, McHenry, IL 60050', county: 'McHenry', waterAccess: false, hours: 'Mon–Thu 7 AM–1 AM • Fri–Sat 7 AM–2 AM • Sun 10 AM–1 AM', payment: 'Cards & Cash', lat: 42.3424, lng: -88.2786 }
         ]
       },
       {
@@ -1352,66 +1026,12 @@
         description: '6-stop hometown Wauconda route from Bonner Rd & Liberty St down to Main Street and Bangs Lake.',
         estimatedTime: '3–4 hrs',
         stops: [
-          {
-            name: 'Bonner Rd Inn',
-            address: '505 W Bonner Rd, Wauconda, IL 60084',
-            county: 'Lake',
-            waterAccess: false,
-            hours: 'Tue–Thu & Sun 11 AM–12 AM • Fri–Sat 11 AM–2 AM (Mon Closed)',
-            payment: 'Cards & Cash',
-            lat: 42.2471,
-            lng: -88.1491
-          },
-          {
-            name: 'Village Inn',
-            address: '407 W Liberty St, Wauconda, IL 60084',
-            county: 'Lake',
-            waterAccess: false,
-            hours: 'Mon–Fri 2 PM–1 AM • Sat–Sun 11 AM–3 AM',
-            payment: 'Cards & Cash',
-            lat: 42.2623,
-            lng: -88.1465
-          },
-          {
-            name: 'Moose Lodge #1969',
-            address: '200 S Maple Ave, Wauconda, IL 60084',
-            county: 'Lake',
-            waterAccess: true,
-            hours: 'Mon–Thu 4 PM–9 PM • Fri 4 PM–10 PM • Sat 12 PM–10 PM • Sun 12 PM–5 PM',
-            payment: 'Cards & Cash',
-            lat: 42.2572,
-            lng: -88.1458
-          },
-          {
-            name: 'Wauconda Bowl',
-            address: '381 W Liberty St, Wauconda, IL 60084',
-            county: 'Lake',
-            waterAccess: false,
-            hours: 'Mon–Thu 12 PM–11 PM • Fri 12 PM–12 AM • Sat 5 PM–12 AM • Sun 10 AM–10 PM',
-            payment: 'Cards & Cash',
-            lat: 42.2621,
-            lng: -88.1458
-          },
-          {
-            name: "Uncle D's Bar",
-            address: '108 Main St, Wauconda, IL 60084',
-            county: 'Lake',
-            waterAccess: false,
-            hours: 'Mon–Thu 11 AM–2 AM • Fri–Sat 7 AM–3 AM • Sun 7 AM–2 AM',
-            payment: 'Cards & Cash',
-            lat: 42.2589,
-            lng: -88.1404
-          },
-          {
-            name: 'American Legion',
-            address: '515 S Main St, Wauconda, IL 60084',
-            county: 'Lake',
-            waterAccess: true,
-            hours: 'Sun–Thu 10 AM–2 AM • Fri–Sat 10 AM–3 AM',
-            payment: 'Cash Only',
-            lat: 42.2528,
-            lng: -88.1388
-          }
+          { name: 'Bonner Rd Inn', address: '505 W Bonner Rd, Wauconda, IL 60084', county: 'Lake', waterAccess: false, hours: 'Tue–Thu & Sun 11 AM–12 AM • Fri–Sat 11 AM–2 AM (Mon Closed)', payment: 'Cards & Cash', lat: 42.2471, lng: -88.1491 },
+          { name: 'Village Inn', address: '407 W Liberty St, Wauconda, IL 60084', county: 'Lake', waterAccess: false, hours: 'Mon–Fri 2 PM–1 AM • Sat–Sun 11 AM–3 AM', payment: 'Cards & Cash', lat: 42.2623, lng: -88.1465 },
+          { name: 'Moose Lodge #1969', address: '200 S Maple Ave, Wauconda, IL 60084', county: 'Lake', waterAccess: true, hours: 'Mon–Thu 4 PM–9 PM • Fri 4 PM–10 PM • Sat 12 PM–10 PM • Sun 12 PM–5 PM', payment: 'Cards & Cash', lat: 42.2572, lng: -88.1458 },
+          { name: 'Wauconda Bowl', address: '381 W Liberty St, Wauconda, IL 60084', county: 'Lake', waterAccess: false, hours: 'Mon–Thu 12 PM–11 PM • Fri 12 PM–12 AM • Sat 5 PM–12 AM • Sun 10 AM–10 PM', payment: 'Cards & Cash', lat: 42.2621, lng: -88.1458 },
+          { name: "Uncle D's Bar", address: '108 Main St, Wauconda, IL 60084', county: 'Lake', waterAccess: false, hours: 'Mon–Thu 11 AM–2 AM • Fri–Sat 7 AM–3 AM • Sun 7 AM–2 AM', payment: 'Cards & Cash', lat: 42.2589, lng: -88.1404 },
+          { name: 'American Legion', address: '515 S Main St, Wauconda, IL 60084', county: 'Lake', waterAccess: true, hours: 'Sun–Thu 10 AM–2 AM • Fri–Sat 10 AM–3 AM', payment: 'Cash Only', lat: 42.2528, lng: -88.1388 }
         ]
       },
       {
@@ -1452,7 +1072,7 @@
         ]
       }
     ];
-    // App State (persists unlocked expansion packs & custom squad crawls locally)
+
     let purchasedPackIds = new Set(JSON.parse(localStorage.getItem('barHopperUnlockedPacks') || '[]'));
     let customCrawls = JSON.parse(localStorage.getItem('barHopprCustomCrawls') || '[]');
     let sharedSquadCrawls = [];
@@ -1461,7 +1081,7 @@
       ...EXPANSION_PACKS.filter(p => purchasedPackIds.has(p.id)),
       ...customCrawls
     ];
-    let activeCrawl = crawls[6]; // Default to Wauconda Crawl
+    let activeCrawl = crawls[6];
     let visitedStops = new Set();
     let currentFilter = 'all';
     let waterAccessOnly = false;
@@ -1474,7 +1094,6 @@
     let mapLabels = [];
     let squadMarkers = [];
 
-    // Real-Time Squad / Group State
     let db = null;
     let auth = null;
     let currentUser = null;
@@ -1488,7 +1107,6 @@
     let geoWatchId = null;
     let lastKnownCoords = null;
 
-    // Public Community Reviews & Suggested Bars State
     let barReviews = [];
     let suggestedBars = [];
     let activeRatingStop = null;
@@ -1497,20 +1115,17 @@
     let selectedFoodScore = 0;
     let selectedVibe = '';
 
-    // Check-In Badges & Stats (Persisted Locally)
     let allTimeCheckIns = new Set(JSON.parse(localStorage.getItem('barHopprAllTimeCheckIns') || '[]'));
     let waterCheckIns = new Set(JSON.parse(localStorage.getItem('barHopprWaterCheckIns') || '[]'));
     let upvotedSuggestionIds = new Set(JSON.parse(localStorage.getItem('barHopprUpvotedSuggestions') || '[]'));
 
-    // Get Home Safe Preferences
     let savedHomeAddress = localStorage.getItem('barHopprHomeAddress') || '';
     let savedEmergencyPhone = localStorage.getItem('barHopprEmergencyPhone') || '';
     let preferredNavApp = localStorage.getItem('barHopprNavApp') || 'google';
-    // Core DOM References
+
     const splashScreen = document.getElementById('splashScreen');
     const enterAppBtn = document.getElementById('enterAppBtn');
     const reopenSplashBtn = document.getElementById('reopenSplashBtn');
-    const headerSubtitle = document.getElementById('headerSubtitle');
     const viewCrawls = document.getElementById('viewCrawls');
     const viewActiveCrawl = document.getElementById('viewActiveCrawl');
     const crawlListContainer = document.getElementById('crawlListContainer');
@@ -1519,7 +1134,6 @@
     const navFoodBtn = document.getElementById('navFoodBtn');
     const navSuggestBtn = document.getElementById('navSuggestBtn');
     const navSquadBtn = document.getElementById('navSquadBtn');
-    const navStoreBtn = document.getElementById('navStoreBtn');
     const squadModal = document.getElementById('squadModal');
     const storeModal = document.getElementById('storeModal');
     const foodModal = document.getElementById('foodModal');
@@ -1531,28 +1145,82 @@
     const toastMessage = document.getElementById('toastMessage');
     let toastTimeout = null;
 
-    /**
-     * Build multi-stop or destination navigation URL for Google Maps, Apple Maps, Waze, or device default
-     */
+    function showToast(msg) {
+      if (!toastBanner || !toastMessage) return;
+      toastMessage.textContent = msg;
+      toastBanner.classList.remove('opacity-0', 'pointer-events-none');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toastBanner.classList.add('opacity-0', 'pointer-events-none');
+      }, 2600);
+    }
+
+    function getFilteredActiveStops() {
+      if (!activeCrawl || !Array.isArray(activeCrawl.stops)) return [];
+      return activeCrawl.stops
+        .map((s, originalIndex) => ({ ...s, originalIndex }))
+        .filter(s => {
+          if (waterAccessOnly && !s.waterAccess) return false;
+          if (cardsAcceptedOnly && s.payment === 'Cash Only') return false;
+          if (activeVibeFilter) {
+            const stats = getBarReviewStats(s.name);
+            if (stats.topVibe !== activeVibeFilter) return false;
+          }
+          return true;
+        });
+    }
+
+    function buildUberDeepLink(stop) {
+      if (!stop) return 'https://m.uber.com/ul/?action=setPickup&pickup=my_location';
+      return `https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[latitude]=${stop.lat}&dropoff[longitude]=${stop.lng}&dropoff[nickname]=${encodeURIComponent(stop.name)}`;
+    }
+
+    function buildLyftDeepLink(stop) {
+      if (!stop) return 'https://lyft.com/ride?id=lyft';
+      return `https://lyft.com/ride?id=lyft&destination[latitude]=${stop.lat}&destination[longitude]=${stop.lng}`;
+    }
+
+    function openRouteStore() {
+      renderStorePacks();
+      if (storeModal) storeModal.classList.remove('hidden');
+    }
+
+    window.openSquadModal = function() {
+      renderSquadUI();
+      if (squadModal) squadModal.classList.remove('hidden');
+    };
+
+    async function initFirebaseSquadBackend() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+        if (currentSquadCode) {
+          subscribeToSquad(currentSquadCode);
+          startLocationTracking();
+        }
+      } catch (err) {
+        console.warn('Firebase backend unavailable (running in local mode):', err);
+      }
+    }
+
     function buildNavDirectionsUrl(stops, app = preferredNavApp) {
       if (!stops || stops.length === 0) return 'https://www.google.com/maps';
       const destStop = stops[stops.length - 1];
       const destAddr = encodeURIComponent(destStop.address);
-
-      if (app === 'apple') {
-        return `https://maps.apple.com/?daddr=${destStop.lat},${destStop.lng}&dirflg=d`;
-      }
-      if (app === 'waze') {
-        return `https://waze.com/ul?ll=${destStop.lat},${destStop.lng}&navigate=yes`;
-      }
-      if (app === 'default') {
-        return `geo:${destStop.lat},${destStop.lng}?q=${destStop.lat},${destStop.lng}(${encodeURIComponent(destStop.name)})`;
-      }
-      // Default: Google Maps (supports multi-stop waypoints)
-      const waypoints = stops
-        .slice(0, -1)
-        .map(s => encodeURIComponent(s.address))
-        .join('|');
+      if (app === 'apple') return `https://maps.apple.com/?daddr=${destStop.lat},${destStop.lng}&dirflg=d`;
+      if (app === 'waze') return `https://waze.com/ul?ll=${destStop.lat},${destStop.lng}&navigate=yes`;
+      if (app === 'default') return `geo:${destStop.lat},${destStop.lng}?q=${destStop.lat},${destStop.lng}(${encodeURIComponent(destStop.name)})`;
+      const waypoints = stops.slice(0, -1).map(s => encodeURIComponent(s.address)).join('|');
       return `https://www.google.com/maps/dir/?api=1&destination=${destAddr}${waypoints ? `&waypoints=${waypoints}` : ''}&travelmode=driving`;
     }
 
@@ -1581,26 +1249,18 @@
       if (label) label.textContent = `Open in ${getNavAppDisplayName()}`;
     }
 
-    /**
-     * Switch active view between Crawls directory and Interactive Map
-     */
     function switchTab(tab) {
       if (tab === 'map') {
         viewCrawls.classList.add('hidden');
         viewActiveCrawl.classList.remove('hidden');
-
         navMapBtn.classList.add('text-hopper-neon', 'font-bold');
         navMapBtn.classList.remove('text-slate-400', 'font-semibold');
         navCrawlsBtn.classList.remove('text-hopper-neon', 'font-bold');
         navCrawlsBtn.classList.add('text-slate-400', 'font-semibold');
-
-        setTimeout(() => {
-          initOrUpdateMap();
-        }, 60);
+        setTimeout(() => { initOrUpdateMap(); }, 60);
       } else {
         viewActiveCrawl.classList.add('hidden');
         viewCrawls.classList.remove('hidden');
-
         navCrawlsBtn.classList.add('text-hopper-neon', 'font-bold');
         navCrawlsBtn.classList.remove('text-slate-400', 'font-semibold');
         navMapBtn.classList.remove('text-hopper-neon', 'font-bold');
@@ -1609,12 +1269,8 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    /**
-     * Render list of available bar crawls (Official Included + Unlocked Expansion Packs)
-     */
     function renderCrawlList() {
       crawlListContainer.innerHTML = '';
-
       const filtered = crawls.filter(c => {
         const matchesWater = !waterAccessOnly || c.stops.some(s => s.waterAccess);
         if (!matchesWater) return false;
@@ -1632,8 +1288,7 @@
             <p class="text-sm font-bold text-white">${currentFilter === 'purchased' ? 'No Bonus Packs Unlocked Yet' : 'No crawls match this filter'}</p>
             <p class="text-xs text-slate-400">${currentFilter === 'purchased' ? 'Open the Route Store to unlock additional official bar crawls.' : 'Toggle off "Water Access Only" or switch filters above.'}</p>
             ${currentFilter === 'purchased' ? `<button onclick="openRouteStore()" class="mt-2 px-4 py-2 rounded-xl bg-amber-400 text-night-950 font-extrabold text-xs">Browse Route Store</button>` : ''}
-          </div>
-        `;
+          </div>`;
         return;
       }
 
@@ -1643,97 +1298,58 @@
         const waterCount = crawl.stops.filter(s => s.waterAccess).length;
         const card = document.createElement('div');
         card.className = `rounded-2xl p-4 bg-gradient-to-br from-night-900/95 via-night-900/90 to-slate-900/95 border ${
-          isSelected
-            ? 'border-emerald-400/80 shadow-[0_0_24px_rgba(52,211,153,0.18)]'
-            : crawl.isPurchasedPack
-            ? 'border-amber-500/40'
-            : 'border-slate-800'
+          isSelected ? 'border-emerald-400/80 shadow-[0_0_24px_rgba(52,211,153,0.18)]' : crawl.isPurchasedPack ? 'border-amber-500/40' : 'border-slate-800'
         } hover:border-slate-700 transition cursor-pointer space-y-3`;
-
-        const stopNamesPreview = visibleStops.map(s => s.name).join(' → ');
 
         card.innerHTML = `
           <div class="flex items-start justify-between gap-2">
             <div>
               <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
                 <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-                  crawl.isPurchasedPack
-                    ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                    : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                }">
-                  ${crawl.badge || '🍻 Bar Crawl'}
-                </span>
+                  crawl.isPurchasedPack ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                }">${crawl.badge || '🍻 Bar Crawl'}</span>
                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800/90 text-slate-300 border border-slate-700">
-                  <i class="ph-bold ph-map-trifold text-hopper-gold"></i>
-                  ${crawl.primaryCounty} County
+                  <i class="ph-bold ph-map-trifold text-hopper-gold"></i> ${crawl.primaryCounty} County
                 </span>
-                ${waterCount > 0 ? `
-                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-                    <i class="ph-bold ph-waves"></i>
-                    ${waterCount} Water Access
-                  </span>
-                ` : ''}
+                ${waterCount > 0 ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30"><i class="ph-bold ph-waves"></i> ${waterCount} Water Access</span>` : ''}
               </div>
               <h3 class="text-base font-extrabold text-white leading-snug">${crawl.title}</h3>
             </div>
             <div class="shrink-0 text-right">
               <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-night-800 border border-slate-700/70 text-xs font-bold text-slate-200">
-                <i class="ph-fill ph-map-pin text-hopper-gold"></i>
-                ${visibleStops.length} Stops
+                <i class="ph-fill ph-map-pin text-hopper-gold"></i> ${visibleStops.length} Stops
               </span>
             </div>
           </div>
-
           <p class="text-xs text-slate-400 leading-relaxed">${crawl.description}</p>
-
           <div class="p-2.5 rounded-xl bg-night-950/90 border border-slate-800/80 text-[11px] text-slate-300 truncate">
-            <span class="text-hopper-gold font-bold">Route:</span> ${stopNamesPreview}
+            <span class="text-hopper-gold font-bold">Route:</span> ${visibleStops.map(s => s.name).join(' → ')}
           </div>
-
           <div class="flex items-center justify-between pt-1">
             <div class="flex items-center gap-2">
-              <span class="text-[11px] text-slate-400 flex items-center gap-1">
-                <i class="ph-bold ph-clock"></i> Est. ${crawl.estimatedTime || '3–4 hrs'}
-              </span>
-              ${crawl.metraScheduleUrl ? `
-                <a href="${crawl.metraScheduleUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-400/40 text-[10px] font-bold text-sky-300 hover:bg-sky-500/30">
-                  Metra Times ↗
-                </a>
-              ` : ''}
+              <span class="text-[11px] text-slate-400 flex items-center gap-1"><i class="ph-bold ph-clock"></i> Est. ${crawl.estimatedTime || '3–4 hrs'}</span>
+              ${crawl.metraScheduleUrl ? `<a href="${crawl.metraScheduleUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-400/40 text-[10px] font-bold text-sky-300 hover:bg-sky-500/30">Metra Times ↗</a>` : ''}
             </div>
             <button class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-green-500 hover:brightness-110 text-night-950 font-extrabold text-xs flex items-center gap-1.5 shadow transition">
-              <span>Open Map & Ride</span>
-              <i class="ph-bold ph-arrow-right"></i>
+              <span>Open Map & Ride</span><i class="ph-bold ph-arrow-right"></i>
             </button>
-          </div>
-        `;
-
-        card.addEventListener('click', () => {
-          selectCrawl(crawl.id);
-        });
-
+          </div>`;
+        card.addEventListener('click', () => selectCrawl(crawl.id));
         crawlListContainer.appendChild(card);
       });
     }
 
-    /**
-     * Select a specific crawl, reset progress, and open the interactive map view
-     */
     function selectCrawl(crawlId) {
       const found = crawls.find(c => c.id === crawlId);
       if (!found) return;
       activeCrawl = found;
       visitedStops = new Set();
-      headerSubtitle.textContent = activeCrawl.title;
       renderCrawlList();
       renderActiveCrawlDetails();
       syncMySquadPresence();
       switchTab('map');
     }
 
-    /**
-     * Find the next unvisited stop among currently displayed stops
-     */
     function getNextFilteredStop(filteredStops) {
       for (let i = 0; i < filteredStops.length; i++) {
         if (!visitedStops.has(filteredStops[i].originalIndex)) {
@@ -1743,12 +1359,8 @@
       return null;
     }
 
-    /**
-     * Render Active Crawl Header, Next Stop Ride-Hail Card, and Stop List
-     */
     function renderActiveCrawlDetails() {
       if (!activeCrawl) return;
-
       const displayedStops = getFilteredActiveStops();
       const total = displayedStops.length;
       const done = displayedStops.filter(s => visitedStops.has(s.originalIndex)).length;
@@ -1759,13 +1371,9 @@
       document.getElementById('crawlProgressText').textContent = `${done} of ${total}`;
       document.getElementById('crawlProgressBar').style.width = `${pct}%`;
 
-      // Update external maps button label to reflect user's chosen navigation app
       const navLabel = document.getElementById('openMapsBtnLabel');
-      if (navLabel) {
-        navLabel.textContent = `Open in ${getNavAppDisplayName()}`;
-      }
+      if (navLabel) navLabel.textContent = `Open in ${getNavAppDisplayName()}`;
 
-      // Update Next Stop Ride-Hail Banner
       const nextItem = getNextFilteredStop(displayedStops);
       const nextBanner = document.getElementById('nextStopBanner');
 
@@ -1785,7 +1393,6 @@
         document.getElementById('nextStopUberBtn').href = buildUberDeepLink(nextStop);
         document.getElementById('nextStopLyftBtn').href = buildLyftDeepLink(nextStop);
       } else {
-        // Crawl Finished Celebration State
         nextBanner.classList.remove('hidden');
         document.getElementById('nextStopNumber').textContent = 'Completed! 🎉';
         document.getElementById('nextStopName').textContent = 'Crawl Complete — Get Home Safe!';
@@ -1794,7 +1401,6 @@
         document.getElementById('nextStopLyftBtn').href = 'https://lyft.com/ride?id=lyft';
       }
 
-      // Render Each Stop Card
       const stopsContainer = document.getElementById('stopsListContainer');
       stopsContainer.innerHTML = '';
 
@@ -1803,9 +1409,8 @@
           <div class="p-6 text-center rounded-2xl bg-night-900 border border-slate-800 space-y-2">
             <div class="text-2xl">🚤</div>
             <p class="text-sm font-bold text-white">No stops match your active filters in ${activeCrawl.title}</p>
-            <p class="text-xs text-slate-400">Toggle off "Water Access" or "Cards OK" above to see all ${activeCrawl.stops.length} stops.</p>
-          </div>
-        `;
+            <p class="text-xs text-slate-400">Toggle off filters above to see all ${activeCrawl.stops.length} stops.</p>
+          </div>`;
         return;
       }
 
@@ -1815,125 +1420,53 @@
         const isNext = nextItem && nextItem.stop.originalIndex === origIdx;
         const isCashOnly = stop.payment === 'Cash Only';
         const stats = getBarReviewStats(stop.name);
-
-        const uberUrl = buildUberDeepLink(stop);
-        const lyftUrl = buildLyftDeepLink(stop);
-
         const stopCard = document.createElement('div');
-        stopCard.className = `rounded-2xl p-4 border transition ${
-          isNext
-            ? 'bg-night-800/90 border-hopper-amber/60 shadow-lg'
-            : isVisited
-            ? 'bg-night-900/50 border-slate-800/70 opacity-75'
-            : 'bg-night-900 border-slate-800'
-        }`;
+        stopCard.className = `rounded-2xl p-4 border transition ${isNext ? 'bg-night-800/90 border-hopper-amber/60 shadow-lg' : isVisited ? 'bg-night-900/50 border-slate-800/70 opacity-75' : 'bg-night-900 border-slate-800'}`;
 
         stopCard.innerHTML = `
           <div class="flex items-start gap-3">
-            <!-- Number Badge / Check-in Toggle -->
             <button data-toggle-idx="${origIdx}" class="mt-0.5 w-8 h-8 rounded-full shrink-0 flex items-center justify-center font-extrabold text-xs transition ${
-              isVisited
-                ? 'bg-hopper-green text-night-950'
-                : isNext
-                ? 'bg-hopper-amber text-night-950 ring-4 ring-hopper-amber/20'
-                : 'bg-night-800 text-slate-200 border border-slate-700'
-            }" title="Mark as visited">
-              ${isVisited ? '<i class="ph-bold ph-check text-base"></i>' : displayIndex + 1}
-            </button>
-
-            <!-- Stop Info (Tapping centers map on this bar) -->
+              isVisited ? 'bg-hopper-green text-night-950' : isNext ? 'bg-hopper-amber text-night-950 ring-4 ring-hopper-amber/20' : 'bg-night-800 text-slate-200 border border-slate-700'
+            }" title="Mark as visited">${isVisited ? '<i class="ph-bold ph-check text-base"></i>' : displayIndex + 1}</button>
             <div class="flex-1 min-w-0 cursor-pointer" data-focus-idx="${displayIndex}">
               <div class="flex items-center gap-2">
-                <h4 class="font-extrabold text-sm text-white truncate ${isVisited ? 'line-through text-slate-400' : ''}">
-                  ${stop.name}
-                </h4>
+                <h4 class="font-extrabold text-sm text-white truncate ${isVisited ? 'line-through text-slate-400' : ''}">${stop.name}</h4>
                 ${isNext ? '<span class="px-2 py-0.5 rounded-full bg-hopper-amber/20 text-hopper-gold text-[10px] font-bold shrink-0">NEXT</span>' : ''}
               </div>
               <p class="text-xs text-slate-400 truncate mt-0.5">${stop.address}</p>
-
-              <!-- Hours of Operation -->
               <div class="mt-2 flex items-start gap-1.5 text-[11px] text-slate-300 bg-night-950/75 border border-slate-800/90 rounded-lg px-2.5 py-1.5">
                 <i class="ph-bold ph-clock text-amber-400 mt-0.5 shrink-0"></i>
                 <span class="leading-snug">${stop.hours || 'Hours vary'}</span>
               </div>
-
-              <!-- Payment Policy, County & Water Access Badges -->
               <div class="mt-2 flex flex-wrap items-center gap-1.5">
-                ${isCashOnly ? `
-                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/40 text-[10px] font-extrabold text-amber-300">
-                    <i class="ph-bold ph-money"></i>
-                    Cash Only
-                  </span>
-                ` : `
-                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/40 text-[10px] font-extrabold text-emerald-300">
-                    <i class="ph-bold ph-credit-card"></i>
-                    Cards & Cash
-                  </span>
-                `}
-
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-night-800 border border-slate-700 text-[10px] font-bold text-slate-300">
-                  <i class="ph-bold ph-map-pin text-hopper-gold"></i>
-                  ${stop.county} County
-                </span>
-
-                ${stop.waterAccess ? `
-                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-500/40 text-[10px] font-bold text-cyan-300">
-                    <i class="ph-bold ph-waves"></i>
-                    Water Access
-                  </span>
-                ` : ''}
-
-                ${stats.count > 0 ? `
-                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-purple-500/15 border border-purple-500/40 text-[10px] font-bold text-purple-200">
-                    🚽 ${stats.avgBathroom}★
-                  </span>
-                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-orange-500/15 border border-orange-500/40 text-[10px] font-bold text-orange-200">
-                    🍔 ${stats.hasFoodPct >= 50 ? `${stats.avgFood ? stats.avgFood + '★' : 'Yes'}` : 'No Food'}
-                  </span>
-                  ${stats.topVibe ? `
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-fuchsia-500/15 border border-fuchsia-500/40 text-[10px] font-bold text-fuchsia-200">
-                      🏷️ ${stats.topVibe}
-                    </span>
-                  ` : ''}
-                ` : ''}
+                ${isCashOnly
+                  ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/40 text-[10px] font-extrabold text-amber-300"><i class="ph-bold ph-money"></i> Cash Only</span>`
+                  : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/40 text-[10px] font-extrabold text-emerald-300"><i class="ph-bold ph-credit-card"></i> Cards & Cash</span>`}
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-night-800 border border-slate-700 text-[10px] font-bold text-slate-300"><i class="ph-bold ph-map-pin text-hopper-gold"></i> ${stop.county} County</span>
+                ${stop.waterAccess ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-500/40 text-[10px] font-bold text-cyan-300"><i class="ph-bold ph-waves"></i> Water Access</span>` : ''}
+                ${stats.count > 0 ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-purple-500/15 border border-purple-500/40 text-[10px] font-bold text-purple-200">🚽 ${stats.avgBathroom}★</span>` : ''}
+                ${stats.count > 0 ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-orange-500/15 border border-orange-500/40 text-[10px] font-bold text-orange-200">🍔 ${stats.hasFoodPct >= 50 ? `${stats.avgFood ? stats.avgFood + '★' : 'Yes'}` : 'No Food'}</span>` : ''}
+                ${stats.topVibe ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-fuchsia-500/15 border border-fuchsia-500/40 text-[10px] font-bold text-fuchsia-200">🏷️ ${stats.topVibe}</span>` : ''}
               </div>
             </div>
           </div>
-
-          <!-- Per-Stop Action Bar: Check-in + Rate + Uber + Lyft -->
           <div class="mt-3 pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2 flex-wrap">
             <div class="flex items-center gap-1.5">
-              <button data-toggle-idx="${origIdx}" class="px-2.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1 transition ${
-                isVisited
-                  ? 'bg-slate-800 text-hopper-neon'
-                  : 'bg-night-800 hover:bg-night-700 text-slate-200 border border-slate-700'
-              }">
-                <i class="ph-bold ${isVisited ? 'ph-check-circle' : 'ph-circle'}"></i>
-                <span>${isVisited ? 'Visited' : 'Check In'}</span>
+              <button data-toggle-idx="${origIdx}" class="px-2.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1 transition ${isVisited ? 'bg-slate-800 text-hopper-neon' : 'bg-night-800 hover:bg-night-700 text-slate-200 border border-slate-700'}">
+                <i class="ph-bold ${isVisited ? 'ph-check-circle' : 'ph-circle'}"></i><span>${isVisited ? 'Visited' : 'Check In'}</span>
               </button>
               <button data-rate-idx="${origIdx}" class="px-2.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-bold flex items-center gap-1 transition active:scale-95">
-                <i class="ph-bold ph-star"></i>
-                <span>Rate</span>
+                <i class="ph-bold ph-star"></i><span>Rate</span>
               </button>
             </div>
-
             <div class="flex items-center gap-2">
-              <a href="${uberUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-black hover:bg-zinc-900 border border-zinc-700 text-white text-xs font-extrabold flex items-center gap-1 transition active:scale-95" title="Open in Uber App">
-                <span>Uber</span>
-                <i class="ph-bold ph-car text-zinc-400"></i>
-              </a>
-              <a href="${lyftUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-[#FF00BF] hover:bg-[#e000a8] text-white text-xs font-extrabold flex items-center gap-1 transition active:scale-95" title="Open in Lyft App">
-                <span>Lyft</span>
-                <i class="ph-bold ph-car text-pink-100"></i>
-              </a>
+              <a href="${buildUberDeepLink(stop)}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-black hover:bg-zinc-900 border border-zinc-700 text-white text-xs font-extrabold flex items-center gap-1 transition active:scale-95"><span>Uber</span><i class="ph-bold ph-car text-zinc-400"></i></a>
+              <a href="${buildLyftDeepLink(stop)}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-[#FF00BF] hover:bg-[#e000a8] text-white text-xs font-extrabold flex items-center gap-1 transition active:scale-95"><span>Lyft</span><i class="ph-bold ph-car text-pink-100"></i></a>
             </div>
-          </div>
-        `;
-
+          </div>`;
         stopsContainer.appendChild(stopCard);
       });
 
-      // Attach event listeners for check-in toggles & map focusing
       stopsContainer.querySelectorAll('[data-toggle-idx]').forEach(btn => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -1959,43 +1492,31 @@
       });
 
       stopsContainer.querySelectorAll('[data-focus-idx]').forEach(el => {
-        el.addEventListener('click', () => {
-          const displayIdx = parseInt(el.getAttribute('data-focus-idx'), 10);
-          focusStopOnMap(displayIdx);
-        });
+        el.addEventListener('click', () => focusStopOnMap(parseInt(el.getAttribute('data-focus-idx'), 10)));
       });
 
       stopsContainer.querySelectorAll('[data-rate-idx]').forEach(btn => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
-          const idx = parseInt(btn.getAttribute('data-rate-idx'), 10);
-          openRatingModal(activeCrawl.stops[idx]);
+          openRatingModal(activeCrawl.stops[parseInt(btn.getAttribute('data-rate-idx'), 10)]);
         });
       });
     }
 
-    /**
-     * Unlock a purchased expansion pack and append it to the app's official crawls list
-     */
     function unlockExpansionPack(packId) {
       const pack = EXPANSION_PACKS.find(p => p.id === packId);
       if (!pack || purchasedPackIds.has(packId)) return;
-
       purchasedPackIds.add(packId);
       localStorage.setItem('barHopperUnlockedPacks', JSON.stringify([...purchasedPackIds]));
-      crawls = [
-        ...DEFAULT_CRAWLS,
-        ...EXPANSION_PACKS.filter(p => purchasedPackIds.has(p.id))
-      ];
-
+      rebuildCrawlsList();
       const countLabel = document.getElementById('includedCountLabel');
-      if (countLabel) {
-        countLabel.textContent = `${crawls.length} Official Routes Unlocked`;
-      }
-
+      if (countLabel) countLabel.textContent = `${crawls.length} Official Routes Unlocked`;
       updateFilterPills();
       renderCrawlList();
       renderStorePacks();
+      showToast(`Unlocked ${pack.title}!`);
+    }
+
     function rebuildCrawlsList() {
       const seenIds = new Set();
       const merged = [
@@ -2018,111 +1539,58 @@
       const shareCb = document.getElementById('shareWithSquadCheckbox');
       shareCb.checked = !!currentSquadCode;
       shareCb.disabled = !currentSquadCode;
-
-      const listEl = document.getElementById('customizeStopsChecklist');
-      listEl.innerHTML = activeCrawl.stops.map((s, idx) => `
+      document.getElementById('customizeStopsChecklist').innerHTML = activeCrawl.stops.map((s, idx) => `
         <label class="flex items-center gap-3 p-2.5 rounded-xl bg-night-950/90 border border-slate-800 hover:border-purple-500/40 cursor-pointer transition">
           <input type="checkbox" checked data-stop-idx="${idx}" class="w-4 h-4 accent-emerald-500 rounded shrink-0" />
           <div class="min-w-0">
             <div class="text-xs font-extrabold text-white truncate">${idx + 1}. ${s.name}</div>
             <div class="text-[10px] text-slate-400 truncate">${s.address}</div>
           </div>
-        </label>
-      `).join('');
-
+        </label>`).join('');
       customizeCrawlModal.classList.remove('hidden');
     }
 
-    /**
-     * Subscribe to real-time Firestore updates for everyone in the active Squad Code
-     */
     function subscribeToSquad(code) {
       if (!db || !currentUser || !code) return;
-      if (unsubscribeSquad) {
-        unsubscribeSquad();
-        unsubscribeSquad = null;
-      }
-
+      if (unsubscribeSquad) { unsubscribeSquad(); unsubscribeSquad = null; }
       const membersCol = collection(db, 'artifacts', appId, 'public', 'data', `squad_${code}`);
-      unsubscribeSquad = onSnapshot(
-        membersCol,
-        (snapshot) => {
-          const list = [];
-          snapshot.forEach((docSnap) => {
-            list.push({ uid: docSnap.id, ...docSnap.data() });
-          });
-          // Sort with current user first, then most recently updated
-          list.sort((a, b) => {
-            if (a.uid === currentUser.uid) return -1;
-            if (b.uid === currentUser.uid) return 1;
-            return (b.updatedAt || 0) - (a.updatedAt || 0);
-          });
-          squadMembers = list;
-          renderSquadUI();
-          renderSquadPinsOnMap();
-        },
-        (error) => {
-          console.error('Squad listener error:', error);
-        }
-      );
+      unsubscribeSquad = onSnapshot(membersCol, (snapshot) => {
+        const list = [];
+        snapshot.forEach(docSnap => list.push({ uid: docSnap.id, ...docSnap.data() }));
+        list.sort((a, b) => a.uid === currentUser.uid ? -1 : b.uid === currentUser.uid ? 1 : (b.updatedAt || 0) - (a.updatedAt || 0));
+        squadMembers = list;
+        renderSquadUI();
+        renderSquadPinsOnMap();
+      }, err => console.error('Squad listener error:', err));
 
-      // Subscribe to private custom crawls shared only with this Squad Code
       const squadCrawlsCol = collection(db, 'artifacts', appId, 'public', 'data', `squad_${code}_crawls`);
-      onSnapshot(
-        squadCrawlsCol,
-        (snapshot) => {
-          const list = [];
-          snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
-          sharedSquadCrawls = list;
-          rebuildCrawlsList();
-          renderCrawlList();
-        },
-        (err) => console.error('Squad custom crawls sync error:', err)
-      );
+      onSnapshot(squadCrawlsCol, (snapshot) => {
+        const list = [];
+        snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
+        sharedSquadCrawls = list;
+        rebuildCrawlsList();
+        renderCrawlList();
+      }, err => console.error('Squad custom crawls sync error:', err));
     }
 
     function getBarReviewStats(barName) {
       const matches = barReviews.filter(r => r.barName === barName);
       if (matches.length === 0) return { count: 0, avgBathroom: null, hasFoodPct: 0, avgFood: null, topVibe: null };
-
       const bathRatings = matches.filter(r => r.bathroomRating > 0).map(r => r.bathroomRating);
-      const avgBathroom = bathRatings.length > 0
-        ? (bathRatings.reduce((a, b) => a + b, 0) / bathRatings.length).toFixed(1)
-        : '-';
-
-      const foodYesCount = matches.filter(r => r.foodAvailable === true).length;
-      const hasFoodPct = Math.round((foodYesCount / matches.length) * 100);
-
+      const avgBathroom = bathRatings.length > 0 ? (bathRatings.reduce((a, b) => a + b, 0) / bathRatings.length).toFixed(1) : '-';
+      const hasFoodPct = Math.round((matches.filter(r => r.foodAvailable === true).length / matches.length) * 100);
       const foodRatings = matches.filter(r => r.foodAvailable && r.foodRating > 0).map(r => r.foodRating);
-      const avgFood = foodRatings.length > 0
-        ? (foodRatings.reduce((a, b) => a + b, 0) / foodRatings.length).toFixed(1)
-        : null;
-
+      const avgFood = foodRatings.length > 0 ? (foodRatings.reduce((a, b) => a + b, 0) / foodRatings.length).toFixed(1) : null;
       const vibeCounts = {};
-      matches.forEach(r => {
-        if (r.vibe) {
-          vibeCounts[r.vibe] = (vibeCounts[r.vibe] || 0) + 1;
-        }
-      });
-      let topVibe = null;
-      let maxVibeCount = 0;
-      Object.entries(vibeCounts).forEach(([vibe, count]) => {
-        if (count > maxVibeCount) {
-          maxVibeCount = count;
-          topVibe = vibe;
-        }
-      });
-
+      matches.forEach(r => { if (r.vibe) vibeCounts[r.vibe] = (vibeCounts[r.vibe] || 0) + 1; });
+      let topVibe = null, maxVibeCount = 0;
+      Object.entries(vibeCounts).forEach(([vibe, count]) => { if (count > maxVibeCount) { maxVibeCount = count; topVibe = vibe; } });
       return { count: matches.length, avgBathroom, hasFoodPct, avgFood, topVibe };
     }
 
     function openRatingModal(stop) {
       activeRatingStop = stop;
-      selectedBathroomScore = 0;
-      selectedFoodAvailable = true;
-      selectedFoodScore = 0;
-      selectedVibe = '';
-
+      selectedBathroomScore = 0; selectedFoodAvailable = true; selectedFoodScore = 0; selectedVibe = '';
       document.getElementById('ratingBarName').textContent = stop.name;
       document.getElementById('ratingBarAddress').textContent = stop.address;
       document.getElementById('ratingNoteInput').value = '';
@@ -2135,11 +1603,8 @@
       document.getElementById('bathroomScoreLabel').textContent = selectedBathroomScore > 0 ? `${selectedBathroomScore} / 5 Stars` : 'Select rating';
       document.querySelectorAll('#bathroomStars .star-btn').forEach(btn => {
         const val = parseInt(btn.getAttribute('data-star'), 10);
-        btn.className = val <= selectedBathroomScore
-          ? 'star-btn flex-1 py-2 rounded-xl bg-amber-400 border border-amber-300 text-night-950 font-black text-sm'
-          : 'star-btn flex-1 py-2 rounded-xl bg-night-950 border border-slate-700 text-slate-400 font-bold text-sm';
+        btn.className = val <= selectedBathroomScore ? 'star-btn flex-1 py-2 rounded-xl bg-amber-400 border border-amber-300 text-night-950 font-black text-sm' : 'star-btn flex-1 py-2 rounded-xl bg-night-950 border border-slate-700 text-slate-400 font-bold text-sm';
       });
-
       const yesBtn = document.getElementById('foodAvailYesBtn');
       const noBtn = document.getElementById('foodAvailNoBtn');
       const foodSec = document.getElementById('foodQualitySection');
@@ -2152,22 +1617,14 @@
         yesBtn.className = 'px-3 py-1 rounded-lg bg-night-950 border border-slate-700 text-slate-400 text-xs font-bold';
         foodSec.classList.add('hidden');
       }
-
       document.getElementById('foodScoreLabel').textContent = selectedFoodScore > 0 ? `${selectedFoodScore} / 5 Stars` : 'Select rating';
       document.querySelectorAll('#foodStars .fstar-btn').forEach(btn => {
         const val = parseInt(btn.getAttribute('data-star'), 10);
-        btn.className = val <= selectedFoodScore
-          ? 'fstar-btn flex-1 py-2 rounded-xl bg-orange-400 border border-orange-300 text-night-950 font-black text-sm'
-          : 'fstar-btn flex-1 py-2 rounded-xl bg-night-950 border border-slate-700 text-slate-400 font-bold text-sm';
+        btn.className = val <= selectedFoodScore ? 'fstar-btn flex-1 py-2 rounded-xl bg-orange-400 border border-orange-300 text-night-950 font-black text-sm' : 'fstar-btn flex-1 py-2 rounded-xl bg-night-950 border border-slate-700 text-slate-400 font-bold text-sm';
       });
-
-      const vibeStatus = document.getElementById('vibeLabelStatus');
-      if (vibeStatus) vibeStatus.textContent = selectedVibe ? selectedVibe : 'Optional';
+      document.getElementById('vibeLabelStatus').textContent = selectedVibe || 'Optional';
       document.querySelectorAll('#vibeButtons .vibe-btn').forEach(btn => {
-        const vibe = btn.getAttribute('data-vibe');
-        btn.className = vibe === selectedVibe
-          ? 'vibe-btn py-2 px-3 rounded-xl bg-fuchsia-500 border border-fuchsia-300 text-white font-black text-xs transition active:scale-95'
-          : 'vibe-btn py-2 px-3 rounded-xl bg-night-950 border border-slate-700 text-slate-300 font-bold text-xs transition active:scale-95';
+        btn.className = btn.getAttribute('data-vibe') === selectedVibe ? 'vibe-btn py-2 px-3 rounded-xl bg-fuchsia-500 border border-fuchsia-300 text-white font-black text-xs transition active:scale-95' : 'vibe-btn py-2 px-3 rounded-xl bg-night-950 border border-slate-700 text-slate-300 font-bold text-xs transition active:scale-95';
       });
     }
 
@@ -2175,11 +1632,7 @@
       const container = document.getElementById('barReviewsList');
       if (!container) return;
       const matches = barReviews.filter(r => r.barName === barName);
-      if (matches.length === 0) {
-        container.innerHTML = `<div class="text-xs text-slate-500 italic">No ratings yet. Be the first to rate this spot!</div>`;
-        return;
-      }
-      container.innerHTML = matches.map(r => `
+      container.innerHTML = matches.length === 0 ? `<div class="text-xs text-slate-500 italic">No ratings yet. Be the first to rate this spot!</div>` : matches.map(r => `
         <div class="p-2.5 rounded-xl bg-night-900 border border-slate-800 text-[11px] space-y-1">
           <div class="flex items-center justify-between font-bold gap-2 flex-wrap">
             <span class="text-emerald-300">🚽 ${r.bathroomRating}★ Bathroom</span>
@@ -2187,14 +1640,12 @@
             ${r.vibe ? `<span class="px-1.5 py-0.5 rounded bg-fuchsia-500/20 text-fuchsia-200 text-[10px] font-bold">${r.vibe}</span>` : ''}
           </div>
           ${r.note ? `<div class="text-slate-300">"${r.note}"</div>` : ''}
-        </div>
-      `).join('');
+        </div>`).join('');
     }
 
     function renderSuggestionsList() {
       const container = document.getElementById('suggestionsList');
-      const countLabel = document.getElementById('suggestionsCountLabel');
-      if (countLabel) countLabel.textContent = `${suggestedBars.length} submitted`;
+      document.getElementById('suggestionsCountLabel').textContent = `${suggestedBars.length} submitted`;
       if (!container) return;
       if (suggestedBars.length === 0) {
         container.innerHTML = `<div class="text-xs text-slate-500 italic">No bar suggestions yet. Recommend one above!</div>`;
@@ -2205,212 +1656,99 @@
         const sid = s.id || `${s.barName}_${s.createdAt}`;
         const hasUpvoted = upvotedSuggestionIds.has(sid);
         return `
-          <div class="p-3 rounded-xl bg-night-900 border border-slate-800 space-y-1.5">
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-xs font-extrabold text-white">${s.barName}</span>
-                  <span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 text-[10px] font-bold">${s.crawlTitle}</span>
-                </div>
-                ${s.address ? `<div class="text-[11px] text-slate-400 mt-0.5">📍 ${s.address}</div>` : ''}
-                ${s.reason ? `<div class="text-[11px] text-slate-300 mt-0.5">${s.reason}</div>` : ''}
-              </div>
-              <button type="button" data-upvote-id="${sid}" class="shrink-0 px-2.5 py-1.5 rounded-lg border text-[11px] font-extrabold flex items-center gap-1 transition active:scale-95 ${
-                hasUpvoted
-                  ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
-                  : 'bg-night-800 hover:bg-night-700 border-slate-700 text-slate-300'
-              }">
-                <span>▲</span>
-                <span>${s.upvotes || 0}</span>
-              </button>
+          <div class="p-3 rounded-xl bg-night-900 border border-slate-800 flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap"><span class="text-xs font-extrabold text-white">${s.barName}</span><span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 text-[10px] font-bold">${s.crawlTitle}</span></div>
+              ${s.address ? `<div class="text-[11px] text-slate-400 mt-0.5">📍 ${s.address}</div>` : ''}
+              ${s.reason ? `<div class="text-[11px] text-slate-300 mt-0.5">${s.reason}</div>` : ''}
             </div>
-          </div>
-        `;
+            <button type="button" data-upvote-id="${sid}" class="shrink-0 px-2.5 py-1.5 rounded-lg border text-[11px] font-extrabold ${hasUpvoted ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300' : 'bg-night-800 border-slate-700 text-slate-300'}">▲ ${s.upvotes || 0}</button>
+          </div>`;
       }).join('');
-
-      container.querySelectorAll('[data-upvote-id]').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          const sid = btn.getAttribute('data-upvote-id');
-          if (upvotedSuggestionIds.has(sid)) {
-            showToast('You already upvoted this bar!');
-            return;
-          }
-          const target = suggestedBars.find(item => (item.id || `${item.barName}_${item.createdAt}`) === sid);
-          if (!target) return;
-          target.upvotes = (target.upvotes || 0) + 1;
-          upvotedSuggestionIds.add(sid);
-          localStorage.setItem('barHopprUpvotedSuggestions', JSON.stringify([...upvotedSuggestionIds]));
-          renderSuggestionsList();
-
-          if (db && currentUser && target.id) {
-            try {
-              await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'suggested_bars', target.id), { ...target });
-            } catch (e) {
-              console.error('Upvote sync error:', e);
-            }
-          }
-          showToast(`Upvoted ${target.barName}! ▲`);
-        });
-      });
     }
 
-    /**
-     * Render Check-In Badges & Stats panel on the main Crawls screen
-     */
     function renderBadgesStats() {
-      const totalLabel = document.getElementById('totalCheckinsBadge');
-      const grid = document.getElementById('badgesGrid');
       const count = allTimeCheckIns.size;
       const waterCount = waterCheckIns.size;
-
-      if (totalLabel) totalLabel.textContent = `${count} Check-In${count === 1 ? '' : 's'}`;
-      if (!grid) return;
-
+      document.getElementById('totalCheckinsBadge').textContent = `${count} Check-In${count === 1 ? '' : 's'}`;
       const badges = [
         { icon: '🍺', title: 'First Hop', desc: 'Check in at 1 bar', unlocked: count >= 1 },
         { icon: '🔥', title: '5-Stop Survivor', desc: 'Hit 5 different bars', unlocked: count >= 5 },
         { icon: '🚤', title: 'Waterfront Captain', desc: 'Visit 2 water-access bars', unlocked: waterCount >= 2 },
         { icon: '🦉', title: 'Late-Night Hero', desc: 'Hit 10+ bars total', unlocked: count >= 10 }
       ];
-
-      grid.innerHTML = badges.map(b => `
-        <div class="p-2.5 rounded-xl border flex items-center gap-2.5 transition ${
-          b.unlocked
-            ? 'bg-emerald-950/40 border-emerald-500/40 text-white'
-            : 'bg-night-950/70 border-slate-800/80 opacity-55 text-slate-400'
-        }">
+      document.getElementById('badgesGrid').innerHTML = badges.map(b => `
+        <div class="p-2.5 rounded-xl border flex items-center gap-2.5 ${b.unlocked ? 'bg-emerald-950/40 border-emerald-500/40 text-white' : 'bg-night-950/70 border-slate-800/80 opacity-55 text-slate-400'}">
           <span class="text-xl">${b.icon}</span>
-          <div class="min-w-0">
-            <div class="text-[11px] font-extrabold truncate">${b.title}</div>
-            <div class="text-[9px] text-slate-400 truncate">${b.unlocked ? 'Unlocked!' : b.desc}</div>
-          </div>
-        </div>
-      `).join('');
+          <div class="min-w-0"><div class="text-[11px] font-extrabold truncate">${b.title}</div><div class="text-[9px] text-slate-400 truncate">${b.unlocked ? 'Unlocked!' : b.desc}</div></div>
+        </div>`).join('');
     }
 
     function openFoodFinderUrl(query) {
-      let lat = lastKnownCoords ? lastKnownCoords.lat : (activeCrawl && activeCrawl.stops[0] ? activeCrawl.stops[0].lat : null);
-      let lng = lastKnownCoords ? lastKnownCoords.lng : (activeCrawl && activeCrawl.stops[0] ? activeCrawl.stops[0].lng : null);
+      const lat = lastKnownCoords ? lastKnownCoords.lat : (activeCrawl?.stops[0]?.lat ?? null);
+      const lng = lastKnownCoords ? lastKnownCoords.lng : (activeCrawl?.stops[0]?.lng ?? null);
       let url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
-
-      if (preferredNavApp === 'apple') {
-        url = `https://maps.apple.com/?q=${encodeURIComponent(query)}${lat && lng ? `&sll=${lat},${lng}` : ''}`;
-      } else if (preferredNavApp === 'waze') {
-        url = `https://waze.com/ul?q=${encodeURIComponent(query)}&navigate=yes`;
-      } else if (preferredNavApp === 'default' && lat && lng) {
-        url = `geo:${lat},${lng}?q=${encodeURIComponent(query)}`;
-      } else if (lat && lng) {
-        url = `https://www.google.com/maps/search/${encodeURIComponent(query)}/@${lat},${lng},13z`;
-      }
-
+      if (preferredNavApp === 'apple') url = `https://maps.apple.com/?q=${encodeURIComponent(query)}${lat && lng ? `&sll=${lat},${lng}` : ''}`;
+      else if (preferredNavApp === 'waze') url = `https://waze.com/ul?q=${encodeURIComponent(query)}&navigate=yes`;
+      else if (preferredNavApp === 'default' && lat && lng) url = `geo:${lat},${lng}?q=${encodeURIComponent(query)}`;
+      else if (lat && lng) url = `https://www.google.com/maps/search/${encodeURIComponent(query)}/@${lat},${lng},13z`;
       window.open(url, '_blank', 'noopener,noreferrer');
     }
 
-    /**
-     * Format a timestamp into a short relative string (e.g., "Just now", "2m ago")
-     */
     function formatTimeAgo(ts) {
       if (!ts) return 'Online';
       const diffSec = Math.floor((Date.now() - ts) / 1000);
       if (diffSec < 60) return 'Just now';
       const diffMin = Math.floor(diffSec / 60);
-      if (diffMin < 60) return `${diffMin}m ago`;
-      return `${Math.floor(diffMin / 60)}h ago`;
+      return diffMin < 60 ? `${diffMin}m ago` : `${Math.floor(diffMin / 60)}h ago`;
     }
 
-    /**
-     * Render purchasable expansion packs inside the Route Store modal
-     */
     function renderStorePacks() {
       const container = document.getElementById('storePacksContainer');
       if (!container) return;
       container.innerHTML = '';
-
       EXPANSION_PACKS.forEach(pack => {
         const unlocked = purchasedPackIds.has(pack.id);
         const card = document.createElement('div');
         card.className = `p-3.5 rounded-2xl border ${unlocked ? 'bg-emerald-950/30 border-emerald-500/40' : 'bg-night-800/80 border-slate-700/80'} space-y-2`;
         card.innerHTML = `
           <div class="flex items-start justify-between gap-2">
-            <div>
-              <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 mb-1">${pack.badge}</span>
-              <h4 class="text-sm font-extrabold text-white">${pack.title}</h4>
-              <p class="text-[11px] text-slate-400 mt-0.5">${pack.description}</p>
-            </div>
+            <div><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 mb-1">${pack.badge}</span><h4 class="text-sm font-extrabold text-white">${pack.title}</h4><p class="text-[11px] text-slate-400 mt-0.5">${pack.description}</p></div>
             <span class="text-xs font-black text-amber-300 shrink-0">${unlocked ? 'OWNED' : pack.price}</span>
           </div>
           <div class="flex items-center justify-between pt-1">
             <span class="text-[10px] text-slate-400">${pack.stops.length} stops • ${pack.estimatedTime}</span>
-            <button data-pack-id="${pack.id}" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition active:scale-95 ${
-              unlocked
-                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                : 'bg-gradient-to-r from-amber-400 to-amber-500 text-night-950 hover:brightness-110'
-            }">
-              ${unlocked ? 'Open Crawl' : `Unlock ${pack.price}`}
-            </button>
-          </div>
-        `;
+            <button class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold ${unlocked ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-gradient-to-r from-amber-400 to-amber-500 text-night-950'}">${unlocked ? 'Open Crawl' : `Unlock ${pack.price}`}</button>
+          </div>`;
         card.querySelector('button').addEventListener('click', () => {
-          if (unlocked) {
-            storeModal.classList.add('hidden');
-            selectCrawl(pack.id);
-          } else {
-            unlockExpansionPack(pack.id);
-          }
+          if (unlocked) { storeModal.classList.add('hidden'); selectCrawl(pack.id); } else { unlockExpansionPack(pack.id); }
         });
         container.appendChild(card);
       });
     }
 
-    /**
-     * Initialize or refresh the keyless Leaflet vector route map
-     */
     function initOrUpdateMap() {
       const mapEl = document.getElementById('crawlMap');
       if (!mapEl || !activeCrawl || typeof L === 'undefined') return;
-
-      if (!map) {
-        map = L.map('crawlMap', { zoomControl: true, attributionControl: false });
-      }
+      if (!map) map = L.map('crawlMap', { zoomControl: true, attributionControl: false });
       map.invalidateSize();
-
-      // Clear previous layers
-      mapMarkers.forEach(m => map.removeLayer(m));
-      mapMarkers = [];
-      mapLabels.forEach(l => map.removeLayer(l));
-      mapLabels = [];
+      mapMarkers.forEach(m => map.removeLayer(m)); mapMarkers = [];
       if (routePolyline) { map.removeLayer(routePolyline); routePolyline = null; }
       if (routeHaloPolyline) { map.removeLayer(routeHaloPolyline); routeHaloPolyline = null; }
-
       const displayedStops = getFilteredActiveStops();
       if (displayedStops.length === 0) return;
-
       const latLngs = displayedStops.map(s => [s.lat, s.lng]);
       routeHaloPolyline = L.polyline(latLngs, { color: '#22c55e', weight: 8, opacity: 0.18 }).addTo(map);
       routePolyline = L.polyline(latLngs, { color: '#4ade80', weight: 3, dashArray: '8 8', opacity: 0.9 }).addTo(map);
-
       const nextItem = getNextFilteredStop(displayedStops);
-
       displayedStops.forEach((stop, displayIdx) => {
         const isVisited = visitedStops.has(stop.originalIndex);
         const isNext = nextItem && nextItem.stop.originalIndex === stop.originalIndex;
-        const icon = L.divIcon({
-          className: '',
-          html: `<div class="custom-pin ${isVisited ? 'visited' : isNext ? 'next-stop' : ''}">${isVisited ? '✓' : displayIdx + 1}</div>`,
-          iconSize: [34, 34],
-          iconAnchor: [17, 17]
-        });
+        const icon = L.divIcon({ className: '', html: `<div class="custom-pin ${isVisited ? 'visited' : isNext ? 'next-stop' : ''}">${isVisited ? '✓' : displayIdx + 1}</div>`, iconSize: [34, 34], iconAnchor: [17, 17] });
         const marker = L.marker([stop.lat, stop.lng], { icon }).addTo(map);
-        marker.bindPopup(`
-          <div style="min-width:160px;">
-            <div style="font-weight:800;font-size:13px;margin-bottom:2px;">${displayIdx + 1}. ${stop.name}</div>
-            <div style="font-size:11px;color:#94a3b8;margin-bottom:4px;">${stop.address}</div>
-            <div style="font-size:10px;color:#fbbf24;">${stop.payment || 'Cards & Cash'} • ${stop.county} County</div>
-          </div>
-        `);
+        marker.bindPopup(`<div style="min-width:160px;"><div style="font-weight:800;font-size:13px;">${displayIdx + 1}. ${stop.name}</div><div style="font-size:11px;color:#94a3b8;">${stop.address}</div></div>`);
         mapMarkers.push(marker);
       });
-
       fitRouteBounds();
       renderSquadPinsOnMap();
     }
@@ -2419,29 +1757,21 @@
       if (!map) return;
       const displayedStops = getFilteredActiveStops();
       if (displayedStops.length === 0) return;
-      const bounds = L.latLngBounds(displayedStops.map(s => [s.lat, s.lng]));
-      map.fitBounds(bounds, { padding: [36, 36], maxZoom: 14 });
+      map.fitBounds(L.latLngBounds(displayedStops.map(s => [s.lat, s.lng])), { padding: [36, 36], maxZoom: 14 });
     }
 
     function focusStopOnMap(displayIdx) {
       if (!map || !mapMarkers[displayIdx]) return;
-      const marker = mapMarkers[displayIdx];
-      map.setView(marker.getLatLng(), 15, { animate: true });
-      marker.openPopup();
+      map.setView(mapMarkers[displayIdx].getLatLng(), 15, { animate: true });
+      mapMarkers[displayIdx].openPopup();
     }
 
     function renderSquadPinsOnMap() {
       if (!map) return;
-      squadMarkers.forEach(m => map.removeLayer(m));
-      squadMarkers = [];
+      squadMarkers.forEach(m => map.removeLayer(m)); squadMarkers = [];
       squadMembers.forEach(m => {
         if (typeof m.lat !== 'number' || typeof m.lng !== 'number') return;
-        const icon = L.divIcon({
-          className: '',
-          html: `<div class="squad-marker-pin" style="background:${m.color || '#a855f7'}">${(m.nickname || 'FR').slice(0, 2).toUpperCase()}</div>`,
-          iconSize: [30, 30],
-          iconAnchor: [15, 15]
-        });
+        const icon = L.divIcon({ className: '', html: `<div class="squad-marker-pin" style="background:${m.color || '#a855f7'}">${(m.nickname || 'FR').slice(0, 2).toUpperCase()}</div>`, iconSize: [30, 30], iconAnchor: [15, 15] });
         const marker = L.marker([m.lat, m.lng], { icon }).addTo(map);
         marker.bindPopup(`<b>${m.nickname}</b><br/><span style="font-size:11px;color:#4ade80;">${m.currentBar || 'On the crawl'}</span>`);
         squadMarkers.push(marker);
@@ -2450,492 +1780,191 @@
 
     function generateSquadCode() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let code = '';
-      for (let i = 0; i < 6; i++) {
-        code += chars.charAt(Math.floor(Math.random() * chars.length));
-      }
-      return code;
+      return Array.from({ length: 6 }, () => chars.charAt(Math.floor(Math.random() * chars.length))).join('');
     }
 
-    /**
-     * Subscribe to real-time Firestore updates for everyone in the active Squad Code
-     */
-    function subscribeToSquad(code) {
-      if (!db || !currentUser || !code) return;
-      if (unsubscribeSquad) {
-        unsubscribeSquad();
-        unsubscribeSquad = null;
-      }
-
-      const membersCol = collection(db, 'artifacts', appId, 'public', 'data', `squad_${code}`);
-      unsubscribeSquad = onSnapshot(
-        membersCol,
-        (snapshot) => {
-          const list = [];
-          snapshot.forEach((docSnap) => {
-            list.push({ uid: docSnap.id, ...docSnap.data() });
-          });
-          // Sort with current user first, then most recently updated
-          list.sort((a, b) => {
-            if (a.uid === currentUser.uid) return -1;
-            if (b.uid === currentUser.uid) return 1;
-            return (b.updatedAt || 0) - (a.updatedAt || 0);
-          });
-          squadMembers = list;
-          renderSquadUI();
-          renderSquadPinsOnMap();
-        },
-        (error) => {
-          console.error('Squad listener error:', error);
-        }
-      );
-    }
-
-    /**
-     * Broadcast user's live GPS coordinates (or last checked-in bar coordinates) to Squad
-     */
     async function syncMySquadPresence() {
       if (!db || !currentUser || !currentSquadCode || !myNickname) return;
-
-      // Determine latest checked-in bar on the active crawl
       const visitedIndices = [...visitedStops];
-      const latestStop = visitedIndices.length > 0
-        ? activeCrawl.stops[visitedIndices[visitedIndices.length - 1]]
-        : activeCrawl.stops[0];
-
-      const lat = lastKnownCoords ? lastKnownCoords.lat : (latestStop ? latestStop.lat : 42.2589);
-      const lng = lastKnownCoords ? lastKnownCoords.lng : (latestStop ? latestStop.lng : -88.1404);
-      const barStatus = visitedIndices.length > 0
-        ? `At ${latestStop.name}`
-        : `Heading to ${latestStop ? latestStop.name : activeCrawl.title}`;
-
+      const latestStop = visitedIndices.length > 0 ? activeCrawl.stops[visitedIndices[visitedIndices.length - 1]] : activeCrawl.stops[0];
       try {
-        const memberRef = doc(db, 'artifacts', appId, 'public', 'data', `squad_${currentSquadCode}`, currentUser.uid);
-        await setDoc(memberRef, {
-          nickname: myNickname,
-          color: myColor,
-          lat,
-          lng,
-          currentBar: barStatus,
-          crawlTitle: activeCrawl.title,
-          updatedAt: Date.now()
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', `squad_${currentSquadCode}`, currentUser.uid), {
+          nickname: myNickname, color: myColor,
+          lat: lastKnownCoords ? lastKnownCoords.lat : (latestStop ? latestStop.lat : 42.2589),
+          lng: lastKnownCoords ? lastKnownCoords.lng : (latestStop ? latestStop.lng : -88.1404),
+          currentBar: visitedIndices.length > 0 ? `At ${latestStop.name}` : `Heading to ${latestStop ? latestStop.name : activeCrawl.title}`,
+          crawlTitle: activeCrawl.title, updatedAt: Date.now()
         });
-      } catch (err) {
-        console.error('Error syncing squad presence:', err);
-      }
+      } catch (err) { console.error(err); }
     }
 
-    /**
-     * Watch device GPS position so friends see real-time movement between bars
-     */
     function startLocationTracking() {
       syncMySquadPresence();
       if (!('geolocation' in navigator)) return;
-
-      if (geoWatchId !== null) {
-        navigator.geolocation.clearWatch(geoWatchId);
-      }
-
+      if (geoWatchId !== null) navigator.geolocation.clearWatch(geoWatchId);
       geoWatchId = navigator.geolocation.watchPosition(
-        (pos) => {
-          lastKnownCoords = {
-            lat: pos.coords.latitude,
-            lng: pos.coords.longitude
-          };
-          const titleEl = document.getElementById('gpsStatusTitle');
-          if (titleEl) titleEl.textContent = 'Live GPS Sharing Active';
-          syncMySquadPresence();
-        },
-        () => {
-          const titleEl = document.getElementById('gpsStatusTitle');
-          if (titleEl) titleEl.textContent = 'Sharing Checked-In Bar Location';
-          syncMySquadPresence();
-        },
+        pos => { lastKnownCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude }; document.getElementById('gpsStatusTitle').textContent = 'Live GPS Sharing Active'; syncMySquadPresence(); },
+        () => { document.getElementById('gpsStatusTitle').textContent = 'Sharing Checked-In Bar Location'; syncMySquadPresence(); },
         { enableHighAccuracy: true, maximumAge: 15000, timeout: 10000 }
       );
     }
 
-    /**
-     * Render Squad UI inside Header, Active Map Strip, and Squad Modal
-     */
     function renderSquadUI() {
       const headerBadge = document.getElementById('headerSquadBadge');
       const navDot = document.getElementById('navSquadDot');
       const activeStrip = document.getElementById('activeSquadStrip');
-      const activeAvatars = document.getElementById('activeSquadAvatars');
       const joinSection = document.getElementById('squadJoinSection');
       const activeSection = document.getElementById('squadActiveSection');
-
       if (!currentSquadCode) {
-        if (headerBadge) headerBadge.textContent = 'Squad';
-        if (navDot) navDot.classList.add('hidden');
-        if (activeStrip) activeStrip.classList.add('hidden');
-        if (joinSection) joinSection.classList.remove('hidden');
-        if (activeSection) activeSection.classList.add('hidden');
-        return;
+        headerBadge.textContent = 'Squad'; navDot.classList.add('hidden'); activeStrip.classList.add('hidden');
+        joinSection.classList.remove('hidden'); activeSection.classList.add('hidden'); return;
       }
-
-      if (headerBadge) headerBadge.textContent = `${currentSquadCode} (${squadMembers.length || 1})`;
-      if (navDot) navDot.classList.remove('hidden');
-      if (joinSection) joinSection.classList.add('hidden');
-      if (activeSection) activeSection.classList.remove('hidden');
+      headerBadge.textContent = `${currentSquadCode} (${squadMembers.length || 1})`; navDot.classList.remove('hidden');
+      joinSection.classList.add('hidden'); activeSection.classList.remove('hidden');
       document.getElementById('activeSquadCodeDisplay').textContent = currentSquadCode;
       document.getElementById('squadMemberCount').textContent = `${squadMembers.length || 1} Online`;
-
-      // Update Active Map Top Strip
-      if (activeStrip && activeAvatars) {
-        activeStrip.classList.remove('hidden');
-        activeAvatars.innerHTML = '';
-        squadMembers.forEach((m) => {
-          const chip = document.createElement('button');
-          chip.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-night-800 hover:bg-night-700 border border-purple-500/40 text-[11px] font-bold text-white shrink-0 transition';
-          chip.innerHTML = `
-            <span class="w-2 h-2 rounded-full" style="background:${m.color || '#a855f7'}"></span>
-            <span>${m.nickname}</span>
-          `;
-          chip.title = `Locate ${m.nickname} on map`;
-          chip.addEventListener('click', () => {
-            if (map && typeof m.lat === 'number' && typeof m.lng === 'number') {
-              map.setView([m.lat, m.lng], 15, { animate: true });
-              showToast(`Centered on ${m.nickname} (${m.currentBar})`);
-            }
-          });
-          activeAvatars.appendChild(chip);
-        });
-      }
-
-      // Update Modal Roster List
-      const listEl = document.getElementById('squadMembersList');
-      if (listEl) {
-        listEl.innerHTML = '';
-        squadMembers.forEach((m) => {
-          const isMe = currentUser && m.uid === currentUser.uid;
-          const row = document.createElement('div');
-          row.className = 'p-3 rounded-xl bg-night-800/90 border border-slate-700/80 flex items-center justify-between gap-2';
-          row.innerHTML = `
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-8 h-8 rounded-full shrink-0 flex items-center justify-center font-black text-xs text-white" style="background:${m.color || '#a855f7'}">
-                ${(m.nickname || 'FR').slice(0, 2).toUpperCase()}
-              </div>
-              <div class="min-w-0">
-                <div class="text-xs font-extrabold text-white truncate">
-                  ${m.nickname} ${isMe ? '<span class="text-purple-300">(You)</span>' : ''}
-                </div>
-                <div class="text-[11px] text-emerald-300 truncate">${m.currentBar || 'On the crawl'}</div>
-              </div>
-            </div>
-            <div class="text-right shrink-0">
-              <div class="text-[10px] text-slate-400">${formatTimeAgo(m.updatedAt)}</div>
-              <button data-locate-uid="${m.uid}" class="mt-1 px-2 py-0.5 rounded bg-purple-500/20 text-purple-200 text-[10px] font-bold hover:bg-purple-500/30">
-                Find Pin
-              </button>
-            </div>
-          `;
-          row.querySelector('[data-locate-uid]').addEventListener('click', () => {
-            squadModal.classList.add('hidden');
-            switchTab('map');
-            setTimeout(() => {
-              if (map && typeof m.lat === 'number' && typeof m.lng === 'number') {
-                map.setView([m.lat, m.lng], 15, { animate: true });
-              }
-            }, 120);
-          });
-          listEl.appendChild(row);
-        });
-      }
+      activeStrip.classList.remove('hidden');
+      document.getElementById('activeSquadAvatars').innerHTML = squadMembers.map(m => `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-night-800 border border-purple-500/40 text-[11px] font-bold text-white shrink-0"><span class="w-2 h-2 rounded-full" style="background:${m.color || '#a855f7'}"></span>${m.nickname}</span>`).join('');
+      document.getElementById('squadMembersList').innerHTML = squadMembers.map(m => `<div class="p-3 rounded-xl bg-night-800/90 border border-slate-700/80 flex items-center justify-between"><div class="text-xs font-extrabold text-white">${m.nickname}</div><div class="text-[10px] text-slate-400">${formatTimeAgo(m.updatedAt)}</div></div>`).join('');
     }
 
     async function leaveCurrentSquad() {
-      if (db && currentUser && currentSquadCode) {
-        try {
-          const memberRef = doc(db, 'artifacts', appId, 'public', 'data', `squad_${currentSquadCode}`, currentUser.uid);
-          await deleteDoc(memberRef);
-        } catch (e) {
-          console.error(e);
-        }
-      }
-      if (unsubscribeSquad) {
-        unsubscribeSquad();
-        unsubscribeSquad = null;
-      }
-      if (geoWatchId !== null) {
-        navigator.geolocation.clearWatch(geoWatchId);
-        geoWatchId = null;
-      }
-      currentSquadCode = '';
-      squadMembers = [];
-      localStorage.removeItem('barHopprSquadCode');
-      renderSquadUI();
-      renderSquadPinsOnMap();
-      showToast('Left crawl squad');
+      if (db && currentUser && currentSquadCode) { try { await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', `squad_${currentSquadCode}`, currentUser.uid)); } catch (e) {} }
+      if (unsubscribeSquad) { unsubscribeSquad(); unsubscribeSquad = null; }
+      if (geoWatchId !== null) { navigator.geolocation.clearWatch(geoWatchId); geoWatchId = null; }
+      currentSquadCode = ''; squadMembers = []; localStorage.removeItem('barHopprSquadCode');
+      renderSquadUI(); renderSquadPinsOnMap(); showToast('Left crawl squad');
     }
 
-    /**
-     * Toggle "Water Access Only" filter across both Crawl Directory and Active Route Map
-     */
     function toggleWaterAccessFilter() {
       waterAccessOnly = !waterAccessOnly;
-
-      const homeBtn = document.getElementById('homeWaterToggleBtn');
-      const activeBtn = document.getElementById('activeWaterToggleBtn');
-
-      [homeBtn, activeBtn].forEach(btn => {
+      [document.getElementById('homeWaterToggleBtn'), document.getElementById('activeWaterToggleBtn')].forEach(btn => {
         if (!btn) return;
-        if (waterAccessOnly) {
-          btn.classList.remove('bg-night-800/90', 'bg-night-800', 'text-cyan-300', 'border-cyan-500/40', 'border-cyan-500/30', 'font-semibold');
-          btn.classList.add('bg-cyan-400', 'text-night-950', 'border-cyan-300', 'font-extrabold');
-        } else {
-          btn.classList.add('bg-night-800/90', 'text-cyan-300', 'border-cyan-500/40', 'font-semibold');
-          btn.classList.remove('bg-cyan-400', 'text-night-950', 'border-cyan-300', 'font-extrabold');
-        }
+        btn.classList.toggle('bg-cyan-400', waterAccessOnly);
+        btn.classList.toggle('text-night-950', waterAccessOnly);
+        btn.classList.toggle('bg-night-800', !waterAccessOnly);
+        btn.classList.toggle('text-cyan-300', !waterAccessOnly);
       });
-
-      renderCrawlList();
-      renderActiveCrawlDetails();
-      if (!viewActiveCrawl.classList.contains('hidden')) {
-        initOrUpdateMap();
-      }
-      showToast(waterAccessOnly ? 'Showing Water Access venues only 🚤' : 'Showing all venues');
+      renderCrawlList(); renderActiveCrawlDetails();
+      if (!viewActiveCrawl.classList.contains('hidden')) initOrUpdateMap();
     }
 
-    /**
-     * Toggle "Cards OK" filter to hide Cash Only venues on the active route and map
-     */
     function toggleCardsAcceptedFilter() {
       cardsAcceptedOnly = !cardsAcceptedOnly;
-      const cardBtn = document.getElementById('activeCardToggleBtn');
-
-      if (cardBtn) {
-        if (cardsAcceptedOnly) {
-          cardBtn.classList.remove('bg-night-800', 'text-emerald-300', 'border-emerald-500/30');
-          cardBtn.classList.add('bg-emerald-400', 'text-night-950', 'border-emerald-300');
-        } else {
-          cardBtn.classList.add('bg-night-800', 'text-emerald-300', 'border-emerald-500/30');
-          cardBtn.classList.remove('bg-emerald-400', 'text-night-950', 'border-emerald-300');
-        }
+      const btn = document.getElementById('activeCardToggleBtn');
+      if (btn) {
+        btn.classList.toggle('bg-emerald-400', cardsAcceptedOnly);
+        btn.classList.toggle('text-night-950', cardsAcceptedOnly);
+        btn.classList.toggle('bg-night-800', !cardsAcceptedOnly);
+        btn.classList.toggle('text-emerald-300', !cardsAcceptedOnly);
       }
-
       renderActiveCrawlDetails();
-      if (!viewActiveCrawl.classList.contains('hidden')) {
-        initOrUpdateMap();
-      }
-      showToast(cardsAcceptedOnly ? 'Showing card-accepting venues only 💳' : 'Showing all payment types');
+      if (!viewActiveCrawl.classList.contains('hidden')) initOrUpdateMap();
     }
 
-    /**
-     * Sync active styling on County / All / Bonus Packs filter pills
-     */
     function updateFilterPills() {
       document.querySelectorAll('.filter-pill').forEach(pill => {
-        const filterVal = pill.getAttribute('data-filter');
-        if (filterVal === currentFilter) {
-          pill.classList.add('active', 'bg-hopper-green', 'text-night-950', 'font-bold');
-          pill.classList.remove('bg-night-800/90', 'text-slate-300', 'text-amber-300', 'border', 'border-slate-700/80', 'border-amber-500/30', 'font-semibold');
-        } else {
-          pill.classList.remove('active', 'bg-hopper-green', 'text-night-950', 'font-bold');
-          pill.classList.add('bg-night-800/90', 'border', 'font-semibold');
-          if (filterVal === 'purchased') {
-            pill.classList.add('text-amber-300', 'border-amber-500/30');
-          } else {
-            pill.classList.add('text-slate-300', 'border-slate-700/80');
-          }
-        }
+        const isCurrent = pill.getAttribute('data-filter') === currentFilter;
+        pill.classList.toggle('bg-hopper-green', isCurrent);
+        pill.classList.toggle('text-night-950', isCurrent);
+        pill.classList.toggle('bg-night-800/90', !isCurrent);
       });
     }
 
-    // =====================================================================
-    // 7. EVENT LISTENERS & INITIALIZATION
-    // =====================================================================
     window.addEventListener('DOMContentLoaded', () => {
-      // Splash screen dismiss
-      enterAppBtn.addEventListener('click', () => {
-        splashScreen.classList.add('opacity-0', 'pointer-events-none');
-      });
-
-      // Tap logo in header to replay splash screen anytime
-      reopenSplashBtn.addEventListener('click', () => {
-        splashScreen.classList.remove('opacity-0', 'pointer-events-none');
-      });
-
-      // Bottom & Top Navigation
+      enterAppBtn.addEventListener('click', () => splashScreen.classList.add('opacity-0', 'pointer-events-none'));
+      reopenSplashBtn.addEventListener('click', () => splashScreen.classList.remove('opacity-0', 'pointer-events-none'));
       navCrawlsBtn.addEventListener('click', () => switchTab('crawls'));
       navMapBtn.addEventListener('click', () => switchTab('map'));
       document.getElementById('backToCrawlsBtn').addEventListener('click', () => switchTab('crawls'));
 
-      // Category Filter Pills
       document.querySelectorAll('.filter-pill').forEach(pill => {
-        pill.addEventListener('click', () => {
-          currentFilter = pill.getAttribute('data-filter');
-          updateFilterPills();
-          renderCrawlList();
-        });
+        pill.addEventListener('click', () => { currentFilter = pill.getAttribute('data-filter'); updateFilterPills(); renderCrawlList(); });
       });
-      // Water Access Only & Cards OK Toggle Buttons
       document.getElementById('homeWaterToggleBtn').addEventListener('click', toggleWaterAccessFilter);
       document.getElementById('activeWaterToggleBtn').addEventListener('click', toggleWaterAccessFilter);
       document.getElementById('activeCardToggleBtn').addEventListener('click', toggleCardsAcceptedFilter);
 
-      // Active Route Vibe Filter Pills
       document.querySelectorAll('#activeVibeFilterBar .vibe-filter-pill').forEach(pill => {
         pill.addEventListener('click', () => {
           activeVibeFilter = pill.getAttribute('data-vibe-filter');
           document.querySelectorAll('#activeVibeFilterBar .vibe-filter-pill').forEach(p => {
-            if (p.getAttribute('data-vibe-filter') === activeVibeFilter) {
-              p.className = 'vibe-filter-pill px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-fuchsia-500 text-white transition shrink-0';
-            } else {
-              p.className = 'vibe-filter-pill px-2.5 py-1 rounded-full text-[10px] font-bold bg-night-800 text-slate-300 border border-slate-700 transition shrink-0';
-            }
+            p.className = p.getAttribute('data-vibe-filter') === activeVibeFilter ? 'vibe-filter-pill px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-fuchsia-500 text-white transition shrink-0' : 'vibe-filter-pill px-2.5 py-1 rounded-full text-[10px] font-bold bg-night-800 text-slate-300 border border-slate-700 transition shrink-0';
           });
           renderActiveCrawlDetails();
           if (!viewActiveCrawl.classList.contains('hidden')) initOrUpdateMap();
-          showToast(activeVibeFilter ? `Filtering by ${activeVibeFilter} vibe` : 'Showing all vibes');
         });
       });
 
-      // Reset Crawl Progress
-      document.getElementById('resetProgressBtn').addEventListener('click', () => {
-        visitedStops.clear();
-        renderActiveCrawlDetails();
-        initOrUpdateMap();
-        showToast('Crawl progress reset');
-      });
-
-      // Customize & Shorten Crawl Modal Controls
+      document.getElementById('resetProgressBtn').addEventListener('click', () => { visitedStops.clear(); renderActiveCrawlDetails(); initOrUpdateMap(); showToast('Crawl progress reset'); });
       document.getElementById('openCustomizeCrawlBtn').addEventListener('click', openCustomizeCrawlModal);
-      document.getElementById('closeCustomizeModalBtn').addEventListener('click', () => {
-        customizeCrawlModal.classList.add('hidden');
-      });
+      document.getElementById('closeCustomizeModalBtn').addEventListener('click', () => customizeCrawlModal.classList.add('hidden'));
       document.getElementById('saveCustomCrawlBtn').addEventListener('click', async () => {
         const checkboxes = Array.from(document.querySelectorAll('#customizeStopsChecklist input[type="checkbox"]:checked'));
-        if (checkboxes.length < 2) {
-          showToast('Keep at least 2 bars for a crawl!');
-          return;
-        }
+        if (checkboxes.length < 2) { showToast('Keep at least 2 bars for a crawl!'); return; }
         const selectedStops = checkboxes.map(cb => activeCrawl.stops[parseInt(cb.getAttribute('data-stop-idx'), 10)]);
         const customName = document.getElementById('customCrawlNameInput').value.trim() || `${activeCrawl.title} (Custom)`;
         const shareWithSquad = document.getElementById('shareWithSquadCheckbox').checked && !!currentSquadCode;
-
         const newCrawl = {
-          id: `custom-${Date.now()}`,
-          title: customName,
-          primaryCounty: activeCrawl.primaryCounty,
-          category: activeCrawl.category || 'custom',
-          isCustom: true,
-          squadCode: shareWithSquad ? currentSquadCode : null,
+          id: `custom-${Date.now()}`, title: customName, primaryCounty: activeCrawl.primaryCounty, category: activeCrawl.category || 'custom',
+          isCustom: true, squadCode: shareWithSquad ? currentSquadCode : null,
           badge: shareWithSquad ? `✂️ Squad (${currentSquadCode})` : '✂️ My Custom Crawl',
           description: `Custom shortened route based on ${activeCrawl.title} (${selectedStops.length} stops).`,
           estimatedTime: `${Math.max(1, Math.round(selectedStops.length * 0.55))}–${Math.max(2, Math.round(selectedStops.length * 0.75))} hrs`,
           stops: selectedStops
         };
-
         customCrawls.unshift(newCrawl);
         localStorage.setItem('barHopprCustomCrawls', JSON.stringify(customCrawls));
         rebuildCrawlsList();
-
-        if (shareWithSquad && db && currentUser) {
-          try {
-            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', `squad_${currentSquadCode}_crawls`, newCrawl.id), newCrawl);
-          } catch (err) {
-            console.error('Error sharing custom crawl to squad:', err);
-          }
-        }
-
+        if (shareWithSquad && db && currentUser) { try { await setDoc(doc(db, 'artifacts', appId, 'public', 'data', `squad_${currentSquadCode}_crawls`, newCrawl.id), newCrawl); } catch (err) {} }
         customizeCrawlModal.classList.add('hidden');
-        renderCrawlList();
-        selectCrawl(newCrawl.id);
-        showToast(shareWithSquad ? `Saved & shared "${customName}" with Squad ${currentSquadCode}!` : `Saved "${customName}" to My Custom!`);
+        renderCrawlList(); selectCrawl(newCrawl.id);
+        showToast(shareWithSquad ? `Saved & shared "${customName}"!` : `Saved "${customName}"!`);
       });
-      document.getElementById('closeNavAppModalBtn').addEventListener('click', () => {
-        navAppModal.classList.add('hidden');
-      });
+
+      document.getElementById('openFullGoogleMapsBtn').addEventListener('click', () => { updateNavAppModalUI(); navAppModal.classList.remove('hidden'); });
+      document.getElementById('recenterMapBtn').addEventListener('click', fitRouteBounds);
+      document.getElementById('closeNavAppModalBtn').addEventListener('click', () => navAppModal.classList.add('hidden'));
       document.querySelectorAll('#navAppOptions [data-nav-app]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          preferredNavApp = btn.getAttribute('data-nav-app');
-          localStorage.setItem('barHopprNavApp', preferredNavApp);
-          updateNavAppModalUI();
-          showToast(`Navigation set to ${getNavAppDisplayName()}`);
-        });
+        btn.addEventListener('click', () => { preferredNavApp = btn.getAttribute('data-nav-app'); localStorage.setItem('barHopprNavApp', preferredNavApp); updateNavAppModalUI(); });
       });
       document.getElementById('launchSelectedNavBtn').addEventListener('click', () => {
-        const displayedStops = getFilteredActiveStops();
-        const url = buildNavDirectionsUrl(displayedStops, preferredNavApp);
+        const url = buildNavDirectionsUrl(getFilteredActiveStops(), preferredNavApp);
         navAppModal.classList.add('hidden');
-        if (preferredNavApp === 'default') {
-          window.location.href = url;
-        } else {
-          window.open(url, '_blank', 'noopener,noreferrer');
-        }
+        if (preferredNavApp === 'default') window.location.href = url; else window.open(url, '_blank', 'noopener,noreferrer');
       });
 
-      // Squad Modal & Real-Time Group Controls
       document.getElementById('openSquadModalBtn').addEventListener('click', window.openSquadModal);
       navSquadBtn.addEventListener('click', window.openSquadModal);
       document.getElementById('closeSquadModalBtn').addEventListener('click', () => squadModal.classList.add('hidden'));
-
       document.getElementById('createSquadBtn').addEventListener('click', () => {
-        const nick = document.getElementById('squadNicknameInput').value.trim() || 'FrogHopper';
-        myNickname = nick;
+        myNickname = document.getElementById('squadNicknameInput').value.trim() || 'FrogHopper';
         currentSquadCode = generateSquadCode();
-        localStorage.setItem('barHopprNickname', myNickname);
-        localStorage.setItem('barHopprSquadCode', currentSquadCode);
-        subscribeToSquad(currentSquadCode);
-        startLocationTracking();
-        renderSquadUI();
-        showToast(`Created Squad ${currentSquadCode}! Share code with friends.`);
+        localStorage.setItem('barHopprNickname', myNickname); localStorage.setItem('barHopprSquadCode', currentSquadCode);
+        subscribeToSquad(currentSquadCode); startLocationTracking(); renderSquadUI();
+        showToast(`Created Squad ${currentSquadCode}!`);
       });
-
       document.getElementById('joinSquadBtn').addEventListener('click', () => {
-        const nick = document.getElementById('squadNicknameInput').value.trim() || 'FrogHopper';
         const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
-        if (code.length < 4) {
-          showToast('Enter a valid Squad Code');
-          return;
-        }
-        myNickname = nick;
+        if (code.length < 4) { showToast('Enter a valid Squad Code'); return; }
+        myNickname = document.getElementById('squadNicknameInput').value.trim() || 'FrogHopper';
         currentSquadCode = code;
-        localStorage.setItem('barHopprNickname', myNickname);
-        localStorage.setItem('barHopprSquadCode', currentSquadCode);
-        subscribeToSquad(currentSquadCode);
-        startLocationTracking();
-        renderSquadUI();
+        localStorage.setItem('barHopprNickname', myNickname); localStorage.setItem('barHopprSquadCode', currentSquadCode);
+        subscribeToSquad(currentSquadCode); startLocationTracking(); renderSquadUI();
         showToast(`Joined Squad ${currentSquadCode}! 🍻`);
       });
-
       document.getElementById('copySquadCodeBtn').addEventListener('click', () => {
-        const inviteText = `Join my Bar Hoppr crawl squad! Code: ${currentSquadCode}`;
-        const tempInput = document.createElement('input');
-        tempInput.value = inviteText;
-        document.body.appendChild(tempInput);
-        tempInput.select();
-        document.execCommand('copy');
-        document.body.removeChild(tempInput);
-        showToast(`Copied invite code: ${currentSquadCode}`);
+        const tempInput = document.createElement('input'); tempInput.value = `Join my Bar Hoppr crawl squad! Code: ${currentSquadCode}`;
+        document.body.appendChild(tempInput); tempInput.select(); document.execCommand('copy'); document.body.removeChild(tempInput);
+        showToast(`Copied: ${currentSquadCode}`);
       });
-
-      document.getElementById('pingMyLocationBtn').addEventListener('click', () => {
-        startLocationTracking();
-        showToast('Broadcasted your live location to squad! 📍');
-      });
-
+      document.getElementById('pingMyLocationBtn').addEventListener('click', () => { startLocationTracking(); showToast('Broadcasted live location! 📍'); });
       document.getElementById('leaveSquadBtn').addEventListener('click', leaveCurrentSquad);
 
-      // Get Home Safe Inputs & Actions
-      const homeAddrInput = document.getElementById('safeHomeAddressInput');
-      const emergencyPhoneInput = document.getElementById('safeEmergencyPhoneInput');
-      if (homeAddrInput) {
-        homeAddrInput.value = savedHomeAddress;
-        homeAddrInput.addEventListener('input', () => {
-          savedHomeAddress = homeAddrInput.value.trim();
-          localStorage.setItem('barHopprHomeAddress', savedHomeAddress);
-        });
-      }
-      if (emergencyPhoneInput) {
-        emergencyPhoneInput.value = savedEmergencyPhone;
-        emergencyPhoneInput.addEventListener('input', () => {
-          savedEmergencyPhone = emergencyPhoneInput.value.trim();
-          localStorage.setItem('barHopprEmergencyPhone', savedEmergencyPhone);
-        });
-      }
+      document.getElementById('safeHomeAddressInput').value = savedHomeAddress;
+      document.getElementById('safeHomeAddressInput').addEventListener('input', e => { savedHomeAddress = e.target.value.trim(); localStorage.setItem('barHopprHomeAddress', savedHomeAddress); });
+      document.getElementById('safeEmergencyPhoneInput').value = savedEmergencyPhone;
+      document.getElementById('safeEmergencyPhoneInput').addEventListener('input', e => { savedEmergencyPhone = e.target.value.trim(); localStorage.setItem('barHopprEmergencyPhone', savedEmergencyPhone); });
       document.getElementById('uberHomeBtn').addEventListener('click', () => {
         const dest = savedHomeAddress ? `&dropoff[formatted_address]=${encodeURIComponent(savedHomeAddress)}` : '';
         window.open(`https://m.uber.com/ul/?action=setPickup&pickup=my_location${dest}`, '_blank', 'noopener,noreferrer');
@@ -2943,154 +1972,45 @@
       document.getElementById('textEmergencyBtn').addEventListener('click', () => {
         const visitedArr = [...visitedStops];
         const spotName = visitedArr.length > 0 ? activeCrawl.stops[visitedArr[visitedArr.length - 1]].name : activeCrawl.title;
-        const locPart = lastKnownCoords ? `https://maps.google.com/?q=${lastKnownCoords.lat},${lastKnownCoords.lng}` : spotName;
-        const msg = `Hey! Checking in from Bar Hoppr — I'm currently at ${spotName}. ${locPart}`;
-        const phone = savedEmergencyPhone.replace(/[^0-9+]/g, '');
-        window.location.href = `sms:${phone}?body=${encodeURIComponent(msg)}`;
+        window.location.href = `sms:${savedEmergencyPhone.replace(/[^0-9+]/g, '')}?body=${encodeURIComponent(`Checking in from Bar Hoppr — I'm at ${spotName}.`)}`;
       });
 
-      // Route Store Modal Controls
       document.getElementById('openStoreModalBtn').addEventListener('click', openRouteStore);
-      if (navStoreBtn) navStoreBtn.addEventListener('click', openRouteStore);
       document.getElementById('closeStoreModalBtn').addEventListener('click', () => storeModal.classList.add('hidden'));
-      document.getElementById('restorePurchasesBtn').addEventListener('click', () => {
-        showToast(purchasedPackIds.size > 0 ? `Restored ${purchasedPackIds.size} pack(s)` : 'No previous purchases found');
-      });
+      document.getElementById('restorePurchasesBtn').addEventListener('click', () => showToast(purchasedPackIds.size > 0 ? `Restored ${purchasedPackIds.size} pack(s)` : 'No previous purchases found'));
 
-      // Nearby Fast Food Modal Controls
       document.getElementById('openFoodModalBtn').addEventListener('click', () => foodModal.classList.remove('hidden'));
-      if (navFoodBtn) navFoodBtn.addEventListener('click', () => foodModal.classList.remove('hidden'));
+      navFoodBtn.addEventListener('click', () => foodModal.classList.remove('hidden'));
       document.getElementById('closeFoodModalBtn').addEventListener('click', () => foodModal.classList.add('hidden'));
-      document.querySelectorAll('#foodQuickButtons [data-food-query]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          openFoodFinderUrl(btn.getAttribute('data-food-query'));
-        });
-      });
-      document.getElementById('customFoodSearchBtn').addEventListener('click', () => {
-        const q = document.getElementById('customFoodInput').value.trim() || 'fast food';
-        openFoodFinderUrl(q);
-      });
+      document.querySelectorAll('#foodQuickButtons [data-food-query]').forEach(btn => btn.addEventListener('click', () => openFoodFinderUrl(btn.getAttribute('data-food-query'))));
+      document.getElementById('customFoodSearchBtn').addEventListener('click', () => openFoodFinderUrl(document.getElementById('customFoodInput').value.trim() || 'fast food'));
 
-      // Bar Rating Modal Controls
       document.getElementById('closeRatingModalBtn').addEventListener('click', () => ratingModal.classList.add('hidden'));
-      document.querySelectorAll('#bathroomStars .star-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          selectedBathroomScore = parseInt(btn.getAttribute('data-star'), 10);
-          updateRatingButtonsUI();
-        });
-      });
-      document.getElementById('foodAvailYesBtn').addEventListener('click', () => {
-        selectedFoodAvailable = true;
-        updateRatingButtonsUI();
-      });
-      document.getElementById('foodAvailNoBtn').addEventListener('click', () => {
-        selectedFoodAvailable = false;
-        selectedFoodScore = 0;
-        updateRatingButtonsUI();
-      });
-      document.querySelectorAll('#foodStars .fstar-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          selectedFoodScore = parseInt(btn.getAttribute('data-star'), 10);
-          updateRatingButtonsUI();
-        });
-      });
-      document.querySelectorAll('#vibeButtons .vibe-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const vibe = btn.getAttribute('data-vibe');
-          selectedVibe = selectedVibe === vibe ? '' : vibe;
-          updateRatingButtonsUI();
-        });
-      });
-      document.getElementById('submitRatingBtn').addEventListener('click', async () => {
-        if (!activeRatingStop) return;
-        if (selectedBathroomScore === 0) {
-          showToast('Please select a Bathroom Quality rating');
-          return;
-        }
-        const reviewPayload = {
-          barName: activeRatingStop.name,
-          crawlTitle: activeCrawl.title,
-          bathroomRating: selectedBathroomScore,
-          foodAvailable: selectedFoodAvailable,
-          foodRating: selectedFoodAvailable ? selectedFoodScore : 0,
-          vibe: selectedVibe,
-          note: document.getElementById('ratingNoteInput').value.trim(),
-          createdAt: Date.now()
-        };
-        if (db && currentUser) {
-          try {
-            const id = `${currentUser.uid}_${Date.now()}`;
-            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'bar_reviews', id), reviewPayload);
-            showToast(`Thanks for rating ${activeRatingStop.name}! ⭐`);
-            ratingModal.classList.add('hidden');
-          } catch (e) {
-            console.error(e);
-            showToast('Could not save rating');
-          }
-        } else {
-          barReviews.unshift(reviewPayload);
-          renderActiveCrawlDetails();
-          renderBarReviewsList(activeRatingStop.name);
-          showToast(`Saved rating for ${activeRatingStop.name}!`);
-          ratingModal.classList.add('hidden');
-        }
+      document.querySelectorAll('#bathroomStars .star-btn').forEach(btn => btn.addEventListener('click', () => { selectedBathroomScore = parseInt(btn.getAttribute('data-star'), 10); updateRatingButtonsUI(); }));
+      document.getElementById('foodAvailYesBtn').addEventListener('click', () => { selectedFoodAvailable = true; updateRatingButtonsUI(); });
+      document.getElementById('foodAvailNoBtn').addEventListener('click', () => { selectedFoodAvailable = false; selectedFoodScore = 0; updateRatingButtonsUI(); });
+      document.querySelectorAll('#foodStars .fstar-btn').forEach(btn => btn.addEventListener('click', () => { selectedFoodScore = parseInt(btn.getAttribute('data-star'), 10); updateRatingButtonsUI(); }));
+      document.querySelectorAll('#vibeButtons .vibe-btn').forEach(btn => btn.addEventListener('click', () => { const v = btn.getAttribute('data-vibe'); selectedVibe = selectedVibe === v ? '' : v; updateRatingButtonsUI(); }));
+      document.getElementById('submitRatingBtn').addEventListener('click', () => {
+        if (!activeRatingStop || selectedBathroomScore === 0) { showToast('Please select a Bathroom Quality rating'); return; }
+        barReviews.unshift({ barName: activeRatingStop.name, crawlTitle: activeCrawl.title, bathroomRating: selectedBathroomScore, foodAvailable: selectedFoodAvailable, foodRating: selectedFoodAvailable ? selectedFoodScore : 0, vibe: selectedVibe, note: document.getElementById('ratingNoteInput').value.trim(), createdAt: Date.now() });
+        renderActiveCrawlDetails(); renderBarReviewsList(activeRatingStop.name); ratingModal.classList.add('hidden'); showToast(`Saved rating for ${activeRatingStop.name}!`);
       });
 
-      // Suggest a Bar Modal Controls
       const suggestSelect = document.getElementById('suggestCrawlSelect');
-      DEFAULT_CRAWLS.forEach(c => {
-        const opt = document.createElement('option');
-        opt.value = c.title;
-        opt.textContent = c.title;
-        suggestSelect.appendChild(opt);
-      });
-      if (navSuggestBtn) {
-        navSuggestBtn.addEventListener('click', () => {
-          renderSuggestionsList();
-          suggestModal.classList.remove('hidden');
-        });
-      }
+      DEFAULT_CRAWLS.forEach(c => { const opt = document.createElement('option'); opt.value = c.title; opt.textContent = c.title; suggestSelect.appendChild(opt); });
+      navSuggestBtn.addEventListener('click', () => { renderSuggestionsList(); suggestModal.classList.remove('hidden'); });
       document.getElementById('closeSuggestModalBtn').addEventListener('click', () => suggestModal.classList.add('hidden'));
-      document.getElementById('submitSuggestionBtn').addEventListener('click', async () => {
+      document.getElementById('submitSuggestionBtn').addEventListener('click', () => {
         const barName = document.getElementById('suggestBarName').value.trim();
-        if (!barName) {
-          showToast('Please enter a bar name');
-          return;
-        }
-        const suggestionPayload = {
-          crawlTitle: document.getElementById('suggestCrawlSelect').value,
-          barName,
-          address: document.getElementById('suggestBarAddress').value.trim(),
-          reason: document.getElementById('suggestBarReason').value.trim(),
-          upvotes: 0,
-          createdAt: Date.now()
-        };
-        if (db && currentUser) {
-          try {
-            const id = `${currentUser.uid}_${Date.now()}`;
-            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'suggested_bars', id), suggestionPayload);
-          } catch (e) {
-            console.error(e);
-          }
-        } else {
-          suggestedBars.unshift(suggestionPayload);
-          renderSuggestionsList();
-        }
-        document.getElementById('suggestBarName').value = '';
-        document.getElementById('suggestBarAddress').value = '';
-        document.getElementById('suggestBarReason').value = '';
-        showToast(`Submitted "${barName}" for future crawls! 🍻`);
+        if (!barName) { showToast('Please enter a bar name'); return; }
+        suggestedBars.unshift({ crawlTitle: suggestSelect.value, barName, address: document.getElementById('suggestBarAddress').value.trim(), reason: document.getElementById('suggestBarReason').value.trim(), upvotes: 0, createdAt: Date.now() });
+        renderSuggestionsList(); document.getElementById('suggestBarName').value = ''; document.getElementById('suggestBarAddress').value = ''; document.getElementById('suggestBarReason').value = '';
+        showToast(`Submitted "${barName}"! 🍻`);
       });
 
-      // Initialize Real-Time Squad Backend
       initFirebaseSquadBackend();
-
-      // Initial Render
-      const countLabel = document.getElementById('includedCountLabel');
-      if (countLabel) {
-        countLabel.textContent = `${crawls.length} Official Routes ${purchasedPackIds.size > 0 ? 'Unlocked' : 'Included'}`;
-      }
-      headerSubtitle.textContent = activeCrawl.title;
+      document.getElementById('includedCountLabel').textContent = `${crawls.length} Official Routes ${purchasedPackIds.size > 0 ? 'Unlocked' : 'Included'}`;
       updateFilterPills();
       renderCrawlList();
       renderBadgesStats();
