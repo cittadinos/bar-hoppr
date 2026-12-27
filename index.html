@@ -202,9 +202,9 @@
   </div>
 
   <!-- 2. MAIN APP SHELL -->
-  <div id="appShell" class="w-full max-w-md min-h-screen flex flex-col bg-gradient-to-b from-night-900/90 via-night-950/95 to-black border-x border-slate-800/80 shadow-[0_0_50px_rgba(0,0,0,0.8)] relative pb-24">
+  <div id="appShell" class="w-full max-w-md min-h-screen flex flex-col bg-gradient-to-b from-slate-800 via-slate-900 to-slate-800 border-x border-slate-700/80 shadow-[0_0_50px_rgba(0,0,0,0.6)] relative pb-24">
 
-    <header class="sticky top-0 z-30 bg-night-950/85 backdrop-blur-md border-b border-emerald-500/20 px-4 py-3 flex items-center justify-between">
+    <header class="sticky top-0 z-30 bg-slate-800/95 backdrop-blur-md border-b border-emerald-400/30 px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-2.5" id="reopenSplashBtn" role="button" tabindex="0" title="View Splash Screen">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 via-green-800 to-zinc-900 border border-emerald-400/40 flex items-center justify-center shadow-[0_0_12px_rgba(34,197,94,0.3)]">
           <span class="text-xl" role="img" aria-label="Frog">🐸</span>
@@ -226,7 +226,7 @@
 
     <!-- VIEW A: CRAWLS LIST -->
     <main id="viewCrawls" class="flex-1 px-4 pt-4 space-y-5">
-      <div class="rounded-2xl bg-gradient-to-br from-emerald-950/80 via-night-800/90 to-purple-950/60 border border-emerald-500/30 p-4 flex items-center justify-between gap-3 shadow-lg">
+      <div class="rounded-2xl bg-gradient-to-br from-emerald-900/70 via-slate-800 to-purple-900/60 border border-emerald-400/40 p-4 flex items-center justify-between gap-3 shadow-lg">
         <div class="space-y-1">
           <div class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-amber-400">
             <i class="ph-fill ph-flame"></i>
@@ -248,8 +248,6 @@
         <button id="homeWaterToggleBtn" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-night-800/90 text-cyan-300 border border-cyan-500/40 transition shrink-0 flex items-center gap-1.5">
           <i class="ph-bold ph-waves"></i><span>Water Access Only</span>
         </button>
-        <button data-filter="Lake" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-night-800/90 text-slate-300 border border-slate-700/80 transition shrink-0">📍 Lake County</button>
-        <button data-filter="McHenry" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-night-800/90 text-slate-300 border border-slate-700/80 transition shrink-0">📍 McHenry County</button>
         <button data-filter="train" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-night-800/90 text-sky-300 border border-sky-500/40 transition shrink-0">🚆 Train Crawls</button>
         <button data-filter="custom" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-night-800/90 text-purple-300 border border-purple-500/40 transition shrink-0">✂️ My Custom</button>
         <button data-filter="purchased" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-night-800/90 text-amber-300 border border-amber-500/30 transition shrink-0">⭐ Bonus Packs</button>
@@ -258,7 +256,7 @@
       <div id="crawlListContainer" class="space-y-3.5"></div>
 
       <!-- 20 Badges Panel -->
-      <div id="badgesStatsPanel" class="rounded-2xl bg-gradient-to-br from-night-900 via-night-900 to-purple-950/30 border border-slate-800 p-4 space-y-3">
+      <div id="badgesStatsPanel" class="rounded-2xl bg-gradient-to-br from-slate-800 via-slate-800/95 to-purple-900/40 border border-slate-600/70 p-4 space-y-3">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2"><span class="text-base">🏆</span><h3 class="text-xs font-extrabold uppercase tracking-wider text-white">Your Crawl Badges & Stats</h3></div>
           <div class="flex items-center gap-1.5">
@@ -272,7 +270,7 @@
 
     <!-- VIEW B: ACTIVE CRAWL MAP -->
     <section id="viewActiveCrawl" class="hidden flex-1 flex flex-col">
-      <div class="px-4 pt-3 pb-3 bg-night-900/70 border-b border-slate-800/80 space-y-2.5">
+      <div class="px-4 pt-3 pb-3 bg-slate-800/90 border-b border-slate-700/80 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <button id="backToCrawlsBtn" class="inline-flex items-center gap-1 text-xs font-semibold text-slate-400 hover:text-white transition"><i class="ph-bold ph-caret-left"></i><span>All Crawls</span></button>
           <div class="flex items-center gap-2">
@@ -291,8 +289,8 @@
 
         <div class="flex items-start justify-between gap-2">
           <div>
-            <h2 id="activeCrawlTitle" class="text-lg font-extrabold text-white leading-tight">Crawl Title</h2>
-            <p id="activeCrawlMeta" class="text-xs text-slate-400 mt-0.5">Area • County • Stops</p>
+            <h2 id="activeCrawlTitle" class="text-2xl font-black text-white leading-tight tracking-tight drop-shadow-sm">Crawl Title</h2>
+            <p id="activeCrawlMeta" class="text-xs text-slate-400 mt-0.5">Stops • Est. Time</p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <span id="crawlProgressText" class="text-xs font-bold text-hopper-neon">0 of 6</span>
@@ -347,7 +345,7 @@
     </section>
 
     <!-- BOTTOM NAV -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-night-900/95 backdrop-blur-lg border-t border-emerald-500/20 px-2 py-2.5 flex items-center justify-around">
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-slate-800/95 backdrop-blur-lg border-t border-emerald-400/30 px-2 py-2.5 flex items-center justify-around">
       <button id="navCrawlsBtn" class="nav-tab flex flex-col items-center gap-1 text-hopper-neon font-bold text-[11px] transition"><i class="ph-fill ph-list-dashes text-xl"></i><span>Crawls</span></button>
       <button id="navMapBtn" class="nav-tab flex flex-col items-center gap-1 text-slate-400 hover:text-white font-semibold text-[11px] transition"><i class="ph-bold ph-map-pin-line text-xl"></i><span>Map</span></button>
       <button id="navFoodBtn" class="nav-tab flex flex-col items-center gap-1 text-amber-300 hover:text-amber-200 font-semibold text-[11px] transition"><i class="ph-bold ph-hamburger text-xl"></i><span>Munchies</span></button>
@@ -856,10 +854,9 @@
             <div>
               <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
                 <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${crawl.badge || '🍻 Bar Crawl'}</span>
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800/90 text-slate-300 border border-slate-700">${crawl.primaryCounty} County</span>
                 ${waterCount > 0 ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">${waterCount} Water Access</span>` : ''}
               </div>
-              <h3 class="text-base font-extrabold text-white">${crawl.title}</h3>
+              <h3 class="text-xl font-black text-white tracking-tight leading-snug drop-shadow-sm">${crawl.title}</h3>
             </div>
             <span class="px-2.5 py-1 rounded-xl bg-night-800 border border-slate-700/70 text-xs font-bold text-slate-200">${visibleStops.length} Stops</span>
           </div>
@@ -869,9 +866,17 @@
             <div class="flex items-center gap-2">
               <span class="text-[11px] text-slate-400">Est. ${crawl.estimatedTime || '3–4 hrs'}</span>
               ${crawl.metraScheduleUrl ? `<a href="${crawl.metraScheduleUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-400/40 text-[10px] font-bold text-sky-300">Metra Times ↗</a>` : ''}
+              ${crawl.isCustom ? `<button type="button" data-share-custom-id="${crawl.id}" class="px-2 py-0.5 rounded-md bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/40 text-[10px] font-bold text-purple-200 transition">Share w/ Squad</button>` : ''}
             </div>
             <button class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-green-500 text-night-950 font-extrabold text-xs">Open Map & Ride →</button>
           </div>`;
+        const shareBtn = card.querySelector('[data-share-custom-id]');
+        if (shareBtn) {
+          shareBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            shareCustomCrawlWithSquad(crawl);
+          });
+        }
         card.addEventListener('click', () => selectCrawl(crawl.id));
         crawlListContainer.appendChild(card);
       });
@@ -901,7 +906,7 @@
       const total = displayedStops.length;
       const done = displayedStops.filter(s => visitedStops.has(s.originalIndex)).length;
       document.getElementById('activeCrawlTitle').textContent = activeCrawl.title;
-      document.getElementById('activeCrawlMeta').textContent = `${activeCrawl.primaryCounty} County • ${total} Stops • Est. ${activeCrawl.estimatedTime}`;
+      document.getElementById('activeCrawlMeta').textContent = `${total} Stops • Est. ${activeCrawl.estimatedTime}`;
       document.getElementById('crawlProgressText').textContent = `${done} of ${total}`;
       document.getElementById('crawlProgressBar').style.width = `${total > 0 ? Math.round((done / total) * 100) : 0}%`;
 
@@ -1008,25 +1013,34 @@
       customizeCrawlModal.classList.remove('hidden');
     }
 
-    function subscribeToSquad(code) {
-      if (!db || !currentUser || !code) return;
-      if (unsubscribeSquad) unsubscribeSquad();
-      const membersCol = collection(db, 'artifacts', appId, 'public', 'data', `squad_${code}`);
-      unsubscribeSquad = onSnapshot(membersCol, (snapshot) => {
-        const list = [];
-        snapshot.forEach(d => list.push({ uid: d.id, ...d.data() }));
-        squadMembers = list;
-        renderSquadUI();
-        renderSquadPinsOnMap();
-      });
-      const crawlsCol = collection(db, 'artifacts', appId, 'public', 'data', `squad_${code}_crawls`);
-      onSnapshot(crawlsCol, (snapshot) => {
-        const list = [];
-        snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
-        sharedSquadCrawls = list;
-        rebuildCrawlsList();
-        renderCrawlList();
-      });
+    async function shareCustomCrawlWithSquad(crawl) {
+      if (!currentSquadCode) {
+        showToast('Join or create a Squad first to share!');
+        window.openSquadModal();
+        return;
+      }
+      const payload = {
+        ...crawl,
+        squadCode: currentSquadCode,
+        badge: `✂️ Squad (${currentSquadCode})`
+      };
+      if (db && currentUser) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', `squad_${currentSquadCode}_crawls`, payload.id), payload);
+          showToast(`Shared "${payload.title}" with Squad ${currentSquadCode}! 🎉`);
+        } catch (err) {
+          console.error('Error sharing custom crawl:', err);
+          showToast('Could not sync to squad right now');
+        }
+      } else {
+        const tempInput = document.createElement('input');
+        tempInput.value = `Bar Hoppr Custom Route (${currentSquadCode}): ${payload.title} — ${payload.stops.map(s => s.name).join(' → ')}`;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        showToast(`Copied "${payload.title}" to share with Squad ${currentSquadCode}!`);
+      }
     }
 
     function getBarReviewStats(barName) {
@@ -1098,7 +1112,7 @@
         { icon: '🚤', title: 'Waterfront Captain', desc: '2 water-access bars', unlocked: waterCount >= 2 },
         { icon: '⚓', title: "Chain o' Lakes Royalty", desc: '5 water-access bars', unlocked: waterCount >= 5 },
         { icon: '💵', title: 'Cash Is King', desc: '3 Cash Only dives', unlocked: cashCount >= 3 },
-        { icon: '🗺️', title: 'Border Crosser', desc: 'Lake & McHenry counties', unlocked: countyCheckIns.has('Lake') && countyCheckIns.has('McHenry') },
+        { icon: '🗺️', title: 'Border Crosser', desc: 'Check in across 2 areas', unlocked: countyCheckIns.size >= 2 },
         { icon: '🐸', title: 'Wauconda Original', desc: 'Finish Wauconda Crawl', unlocked: completedCrawlIds.has('wauconda-crawl') },
         { icon: '🚆', title: 'All Aboard', desc: '1 Metra crawl stop', unlocked: trainCount >= 1 },
         { icon: '🎫', title: "Conductor's Club", desc: '3+ Metra stops', unlocked: trainCount >= 3 },
@@ -1224,12 +1238,35 @@
 
       document.getElementById('openCustomizeCrawlBtn').addEventListener('click', openCustomizeCrawlModal);
       document.getElementById('closeCustomizeModalBtn').addEventListener('click', () => customizeCrawlModal.classList.add('hidden'));
-      document.getElementById('saveCustomCrawlBtn').addEventListener('click', () => {
+      document.getElementById('saveCustomCrawlBtn').addEventListener('click', async () => {
         const checked = Array.from(document.querySelectorAll('#customizeStopsChecklist input[type="checkbox"]:checked'));
         if (checked.length < 2) { showToast('Keep at least 2 bars!'); return; }
-        const newCrawl = { id: `custom-${Date.now()}`, title: document.getElementById('customCrawlNameInput').value.trim() || `${activeCrawl.title} (Custom)`, primaryCounty: activeCrawl.primaryCounty, isCustom: true, badge: '✂️ My Custom Crawl', description: `Shortened route (${checked.length} stops).`, estimatedTime: `${checked.length} hrs`, stops: checked.map(cb => activeCrawl.stops[parseInt(cb.getAttribute('data-stop-idx'), 10)]) };
-        customCrawls.unshift(newCrawl); localStorage.setItem('barHopprCustomCrawls', JSON.stringify(customCrawls)); badgeCounters.customCreated = true; saveBadgeCounters();
-        rebuildCrawlsList(); customizeCrawlModal.classList.add('hidden'); renderCrawlList(); selectCrawl(newCrawl.id);
+        const shareWithSquad = document.getElementById('shareWithSquadCheckbox').checked && !!currentSquadCode;
+        const newCrawl = {
+          id: `custom-${Date.now()}`,
+          title: document.getElementById('customCrawlNameInput').value.trim() || `${activeCrawl.title} (Custom)`,
+          primaryCounty: activeCrawl.primaryCounty,
+          category: activeCrawl.category || 'custom',
+          isCustom: true,
+          squadCode: shareWithSquad ? currentSquadCode : null,
+          badge: shareWithSquad ? `✂️ Squad (${currentSquadCode})` : '✂️ My Custom Crawl',
+          description: `Shortened route (${checked.length} stops).`,
+          estimatedTime: `${checked.length} hrs`,
+          stops: checked.map(cb => activeCrawl.stops[parseInt(cb.getAttribute('data-stop-idx'), 10)])
+        };
+        customCrawls.unshift(newCrawl);
+        localStorage.setItem('barHopprCustomCrawls', JSON.stringify(customCrawls));
+        badgeCounters.customCreated = true;
+        saveBadgeCounters();
+        if (shareWithSquad) {
+          await shareCustomCrawlWithSquad(newCrawl);
+        } else {
+          showToast(`Saved "${newCrawl.title}" to My Custom!`);
+        }
+        rebuildCrawlsList();
+        customizeCrawlModal.classList.add('hidden');
+        renderCrawlList();
+        selectCrawl(newCrawl.id);
       });
       const openSquadBtn = document.getElementById('openSquadModalBtn');
       if (openSquadBtn) openSquadBtn.addEventListener('click', window.openSquadModal);
