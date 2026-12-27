@@ -245,11 +245,11 @@
 
       <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="categoryFilterBar">
         <button data-filter="all" class="filter-pill active px-3.5 py-1.5 rounded-full text-xs font-bold bg-hopper-green text-night-950 transition shrink-0">All Crawls</button>
+        <button data-filter="custom" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-night-800/90 text-purple-300 border border-purple-500/40 transition shrink-0">✂️ My Custom</button>
         <button id="homeWaterToggleBtn" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-night-800/90 text-cyan-300 border border-cyan-500/40 transition shrink-0 flex items-center gap-1.5">
           <i class="ph-bold ph-waves"></i><span>Water Access Only</span>
         </button>
         <button data-filter="train" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-night-800/90 text-sky-300 border border-sky-500/40 transition shrink-0">🚆 Train Crawls</button>
-        <button data-filter="custom" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-night-800/90 text-purple-300 border border-purple-500/40 transition shrink-0">✂️ My Custom</button>
         <button data-filter="purchased" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-night-800/90 text-amber-300 border border-amber-500/30 transition shrink-0">⭐ Bonus Packs</button>
       </div>
 
@@ -458,9 +458,16 @@
         </div>
       </div>
       <div id="squadActiveSection" class="hidden space-y-3">
-        <div class="p-3 rounded-2xl bg-purple-950/40 border border-purple-500/30 flex items-center justify-between">
-          <div><div class="text-[10px] text-purple-300 uppercase font-bold">Squad Code</div><div id="activeSquadCodeDisplay" class="text-xl font-black text-white tracking-widest">------</div></div>
-          <button id="copySquadCodeBtn" type="button" class="px-3 py-2 rounded-xl bg-purple-500 text-white font-bold text-xs">Copy</button>
+        <div class="p-3 rounded-2xl bg-purple-950/40 border border-purple-500/30 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[10px] text-purple-300 uppercase font-bold">Squad Code</div>
+            <div id="activeSquadCodeDisplay" class="text-xl font-black text-white tracking-widest">------</div>
+            <div id="activeSquadCreatorDisplay" class="text-[10px] text-emerald-300 font-semibold truncate">Created by: You</div>
+          </div>
+          <div class="flex flex-col gap-1.5 shrink-0">
+            <button id="copySquadCodeBtn" type="button" class="px-3 py-1.5 rounded-xl bg-purple-500 hover:bg-purple-400 text-white font-bold text-xs transition">Copy Code</button>
+            <button id="shareSquadInviteBtn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-night-950 font-black text-xs transition">Share Invite</button>
+          </div>
         </div>
         <div class="flex items-center justify-between text-xs"><span id="gpsStatusTitle" class="text-emerald-300 font-bold">GPS Ready</span><span id="squadMemberCount" class="text-slate-400">1 Online</span></div>
         <div id="squadMembersList" class="space-y-2"></div>
@@ -774,11 +781,13 @@
     let db = null, auth = null, currentUser = null;
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'bar-hoppr-app';
     let currentSquadCode = localStorage.getItem('barHopprSquadCode') || '';
+    let squadCreatorName = localStorage.getItem('barHopprSquadCreator') || '';
+    let isSquadCreator = localStorage.getItem('barHopprIsSquadCreator') === 'true';
     let myNickname = localStorage.getItem('barHopprNickname') || '';
     let myColor = localStorage.getItem('barHopprColor') || ['#a855f7', '#ec4899', '#3b82f6', '#f97316', '#14b8a6'][Math.floor(Math.random() * 5)];
     localStorage.setItem('barHopprColor', myColor);
     let squadMembers = [], unsubscribeSquad = null, geoWatchId = null, lastKnownCoords = null;
-
+    let squadLocalMembers = JSON.parse(localStorage.getItem('barHopprSquadMembers') || '[]');
     let barReviews = [], suggestedBars = [];
     let activeRatingStop = null, selectedBathroomScore = 0, selectedFoodAvailable = true, selectedFoodScore = 0, selectedVibe = '';
 
@@ -1353,9 +1362,97 @@
     function renderSquadUI() {
       document.getElementById('squadJoinSection').classList.toggle('hidden', !!currentSquadCode);
       document.getElementById('squadActiveSection').classList.toggle('hidden', !currentSquadCode);
-      if (currentSquadCode) document.getElementById('activeSquadCodeDisplay').textContent = currentSquadCode;
+      if (currentSquadCode) {
+        document.getElementById('activeSquadCodeDisplay').textContent = currentSquadCode;
+        const creatorEl = document.getElementById('activeSquadCreatorDisplay');
+        if (creatorEl) {
+          creatorEl.textContent = isSquadCreator
+            ? `👑 Created by: ${myNickname || 'You'}`
+            : `Created by: ${squadCreatorName || 'Squad Leader'}`;
+        }
+
+        const displayName = myNickname || 'You';
+        const myEntry = {
+          id: currentUser ? currentUser.uid : 'local-me',
+          nickname: displayName,
+          color: myColor,
+          isCreator: isSquadCreator,
+          status: activeCrawl ? `On ${activeCrawl.title}` : 'Online'
+        };
+
+        // Combine live synced members with local fallback list (deduplicated by nickname/id)
+        const allMembers = squadMembers.length > 0
+          ? squadMembers
+          : [myEntry, ...squadLocalMembers.filter(m => m.nickname !== displayName)];
+
+        const countEl = document.getElementById('squadMemberCount');
+        if (countEl) {
+          countEl.textContent = `${allMembers.length} Member${allMembers.length === 1 ? '' : 's'}`;
+        }
+
+        const membersList = document.getElementById('squadMembersList');
+        if (membersList) {
+          membersList.innerHTML = allMembers.map(member => {
+            const name = member.nickname || 'Hopper';
+            const initials = name.slice(0, 2).toUpperCase();
+            const bgColor = member.color || '#a855f7';
+            const roleLabel = member.isCreator ? '👑 Creator' : 'Member';
+            const roleClass = member.isCreator ? 'text-amber-300' : 'text-emerald-300';
+            const statusText = member.status || 'Online';
+            return `
+              <div class="p-2.5 rounded-xl bg-night-950/90 border border-purple-500/30 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-7 h-7 rounded-full shrink-0 flex items-center justify-center text-[10px] font-black text-white shadow" style="background:${bgColor}">${initials}</span>
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold text-white truncate">${name}${member.id === (currentUser ? currentUser.uid : 'local-me') ? ' (You)' : ''}</div>
+                    <div class="text-[10px] text-slate-400 truncate">${statusText}</div>
+                  </div>
+                </div>
+                <span class="shrink-0 text-[10px] font-extrabold ${roleClass}">${roleLabel}</span>
+              </div>`;
+          }).join('');
+        }
+      }
     }
-    async function leaveCurrentSquad() { currentSquadCode = ''; localStorage.removeItem('barHopprSquadCode'); renderSquadUI(); showToast('Left squad'); }
+    async function leaveCurrentSquad() {
+      currentSquadCode = '';
+      squadCreatorName = '';
+      isSquadCreator = false;
+      squadLocalMembers = [];
+      localStorage.removeItem('barHopprSquadCode');
+      localStorage.removeItem('barHopprSquadCreator');
+      localStorage.removeItem('barHopprIsSquadCreator');
+      localStorage.removeItem('barHopprSquadMembers');
+      renderSquadUI();
+      showToast('Left squad');
+    }
+
+    function createSquad() {
+      const nickInput = document.getElementById('squadNicknameInput').value.trim();
+      myNickname = nickInput || myNickname || 'Squad Leader';
+      localStorage.setItem('barHopprNickname', myNickname);
+
+      currentSquadCode = generateSquadCode();
+      squadCreatorName = myNickname;
+      isSquadCreator = true;
+      squadLocalMembers = [{
+        id: currentUser ? currentUser.uid : 'local-me',
+        nickname: myNickname,
+        color: myColor,
+        isCreator: true,
+        status: activeCrawl ? `On ${activeCrawl.title}` : 'Online'
+      }];
+
+      localStorage.setItem('barHopprSquadCode', currentSquadCode);
+      localStorage.setItem('barHopprSquadCreator', squadCreatorName);
+      localStorage.setItem('barHopprIsSquadCreator', 'true');
+      localStorage.setItem('barHopprSquadMembers', JSON.stringify(squadLocalMembers));
+
+      badgeCounters.squadCreated = true;
+      saveBadgeCounters();
+      renderSquadUI();
+      showToast(`Created Squad ${currentSquadCode}! Tap Share Invite to send it 🎉`);
+    }
 
     function toggleWaterAccessFilter() { waterAccessOnly = !waterAccessOnly; renderCrawlList(); renderActiveCrawlDetails(); if (!viewActiveCrawl.classList.contains('hidden')) initOrUpdateMap(); }
     function toggleCardsAcceptedFilter() { cardsAcceptedOnly = !cardsAcceptedOnly; renderActiveCrawlDetails(); if (!viewActiveCrawl.classList.contains('hidden')) initOrUpdateMap(); }
@@ -1527,9 +1624,41 @@
       if (openSquadBtn) openSquadBtn.addEventListener('click', window.openSquadModal);
       navSquadBtn.addEventListener('click', window.openSquadModal);
       document.getElementById('closeSquadModalBtn').addEventListener('click', () => squadModal.classList.add('hidden'));
-      document.getElementById('createSquadBtn').addEventListener('click', () => { currentSquadCode = generateSquadCode(); localStorage.setItem('barHopprSquadCode', currentSquadCode); badgeCounters.squadCreated = true; saveBadgeCounters(); renderSquadUI(); showToast(`Created Squad ${currentSquadCode}!`); });
-      document.getElementById('joinSquadBtn').addEventListener('click', () => { const c = document.getElementById('joinCodeInput').value.trim().toUpperCase(); if (c.length < 4) return; currentSquadCode = c; localStorage.setItem('barHopprSquadCode', c); renderSquadUI(); showToast(`Joined ${c}!`); });
+      document.getElementById('createSquadBtn').addEventListener('click', createSquad);
+      document.getElementById('joinSquadBtn').addEventListener('click', () => {
+        const c = document.getElementById('joinCodeInput').value.trim().toUpperCase();
+        if (c.length < 4) return;
+        const nickInput = document.getElementById('squadNicknameInput').value.trim();
+        if (nickInput) {
+          myNickname = nickInput;
+          localStorage.setItem('barHopprNickname', myNickname);
+        }
+        currentSquadCode = c;
+        isSquadCreator = false;
+        localStorage.setItem('barHopprSquadCode', c);
+        localStorage.setItem('barHopprIsSquadCreator', 'false');
+        renderSquadUI();
+        showToast(`Joined ${c}!`);
+      });
       document.getElementById('copySquadCodeBtn').addEventListener('click', () => { const t = document.createElement('input'); t.value = currentSquadCode; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); showToast(`Copied ${currentSquadCode}`); });
+      document.getElementById('shareSquadInviteBtn').addEventListener('click', () => {
+        const inviteText = `Join my Bar Hoppr squad! Open Bar Hoppr, tap Squad, and enter code: ${currentSquadCode}`;
+        const t = document.createElement('input');
+        t.value = inviteText;
+        document.body.appendChild(t);
+        t.select();
+        document.execCommand('copy');
+        document.body.removeChild(t);
+
+        const smsUrl = `sms:?&body=${encodeURIComponent(inviteText)}`;
+        const smsLink = document.createElement('a');
+        smsLink.href = smsUrl;
+        document.body.appendChild(smsLink);
+        smsLink.click();
+        document.body.removeChild(smsLink);
+
+        showToast(`Opening Messages for Squad ${currentSquadCode}! 📲`);
+      });
       document.getElementById('leaveSquadBtn').addEventListener('click', leaveCurrentSquad);
 
       document.getElementById('uberHomeBtn').addEventListener('click', () => window.open(`https://m.uber.com/ul/?action=setPickup&pickup=my_location`, '_blank', 'noopener,noreferrer'));
