@@ -1611,48 +1611,48 @@
           showToast('Please enter a short message first');
           return;
         }
-        const entry = {
-          type: selectedFeedbackType,
-          rating: selectedFeedbackRating,
-          message,
-          contact: document.getElementById('feedbackContactInput').value.trim(),
-          createdAt: Date.now()
-        };
-        const saved = JSON.parse(localStorage.getItem('barHopprFeedback') || '[]');
-        saved.unshift(entry);
-        localStorage.setItem('barHopprFeedback', JSON.stringify(saved));
-        if (db && currentUser) {
-          try {
-            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'app_feedback', `${currentUser.uid}_${Date.now()}`), entry);
-          } catch (e) {}
-        }
-        const subject = `Bar Hoppr Feedback: ${selectedFeedbackType}${selectedFeedbackRating ? ` (${selectedFeedbackRating}/5★)` : ''}`;
-        const bodyLines = [
-          `Type: ${selectedFeedbackType}`,
-          `Rating: ${selectedFeedbackRating ? `${selectedFeedbackRating} / 5 Stars` : 'Not rated'}`,
-          `From: ${entry.contact || 'Anonymous'}`,
-          '',
-          message
-        ];
-        const mailtoUrl = `mailto:barhopprfeedback@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyLines.join('\n'))}`;
-        const mailLink = document.createElement('a');
-        mailLink.href = mailtoUrl;
-        mailLink.target = '_blank';
-        mailLink.rel = 'noopener noreferrer';
-        mailLink.style.display = 'none';
-        document.body.appendChild(mailLink);
-        mailLink.click();
-        document.body.removeChild(mailLink);
+        const contact = document.getElementById('feedbackContactInput').value.trim();
+        const submitBtn = document.getElementById('submitFeedbackBtn');
+        const originalBtnText = submitBtn.textContent;
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending...';
 
-        document.getElementById('feedbackMessageInput').value = '';
-        document.getElementById('feedbackContactInput').value = '';
-        selectedFeedbackRating = 0;
-        document.getElementById('feedbackRatingLabel').textContent = 'Optional';
-        document.querySelectorAll('#feedbackStars .fb-star-btn').forEach(b => {
-          b.className = 'fb-star-btn flex-1 py-2 rounded-xl bg-night-950 border border-slate-700 text-slate-400 font-bold text-sm';
-        });
-        feedbackModal.classList.add('hidden');
-        showToast('Opening email to barhopprfeedback@gmail.com! ✉️');
+        const subject = `Bar Hoppr Feedback: ${selectedFeedbackType}${selectedFeedbackRating ? ` (${selectedFeedbackRating}/5★)` : ''}`;
+
+        try {
+          const response = await fetch('https://formsubmit.co/ajax/barhopprfeedback@gmail.com', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify({
+              _subject: subject,
+              _template: 'table',
+              Type: selectedFeedbackType,
+              Rating: selectedFeedbackRating ? `${selectedFeedbackRating} / 5 Stars` : 'Not rated',
+              From: contact || 'Anonymous',
+              Message: message
+            })
+          });
+
+          if (!response.ok) throw new Error('Network response was not ok');
+
+          document.getElementById('feedbackMessageInput').value = '';
+          document.getElementById('feedbackContactInput').value = '';
+          selectedFeedbackRating = 0;
+          document.getElementById('feedbackRatingLabel').textContent = 'Optional';
+          document.querySelectorAll('#feedbackStars .fb-star-btn').forEach(b => {
+            b.className = 'fb-star-btn flex-1 py-2 rounded-xl bg-night-950 border border-slate-700 text-slate-400 font-bold text-sm';
+          });
+          feedbackModal.classList.add('hidden');
+          showToast('Feedback sent straight to Bar Hoppr! 🙏');
+        } catch (err) {
+          showToast('Could not send right now — please try again');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalBtnText;
+        }
       });
 
       initFirebaseSquadBackend();
