@@ -273,10 +273,30 @@
       <div class="px-4 pt-3 pb-3 bg-slate-800/90 border-b border-slate-700/80 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <button id="backToCrawlsBtn" class="inline-flex items-center gap-1 text-xs font-semibold text-slate-400 hover:text-white transition"><i class="ph-bold ph-caret-left"></i><span>All Crawls</span></button>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-1.5 flex-wrap justify-end">
             <button id="activeWaterToggleBtn" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-night-800 text-cyan-300 border border-cyan-500/30 flex items-center gap-1 transition"><i class="ph-bold ph-waves"></i><span>Water Access</span></button>
             <button id="activeCardToggleBtn" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-night-800 text-emerald-300 border border-emerald-500/30 flex items-center gap-1 transition"><i class="ph-bold ph-credit-card"></i><span>Cards OK</span></button>
+            <button id="ddModeToggleBtn" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-night-800 text-amber-300 border border-amber-500/30 flex items-center gap-1 transition" title="Designated Driver Mode"><span>🚗</span><span>DD</span></button>
           </div>
+        </div>
+
+        <!-- Quick Tools Row: Drink Tally, Spin Wheel, Split Tab, Recap -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-night-900 border border-slate-700 shrink-0">
+            <span class="text-[10px] font-bold text-slate-300">🍺 Drinks</span>
+            <button id="drinkMinusBtn" type="button" class="w-5 h-5 rounded-md bg-night-800 hover:bg-night-700 text-white font-black text-xs flex items-center justify-center">-</button>
+            <span id="drinkCountDisplay" class="text-xs font-black text-amber-300 min-w-[14px] text-center">0</span>
+            <button id="drinkPlusBtn" type="button" class="w-5 h-5 rounded-md bg-emerald-500 text-night-950 font-black text-xs flex items-center justify-center">+</button>
+          </div>
+          <button id="spinWheelBtn" type="button" class="px-2.5 py-1 rounded-xl bg-fuchsia-500/20 hover:bg-fuchsia-500/30 border border-fuchsia-400/40 text-[10px] font-extrabold text-fuchsia-200 flex items-center gap-1 shrink-0 transition">
+            <span>🎡</span><span>Spin Next</span>
+          </button>
+          <button id="openTabSplitBtn" type="button" class="px-2.5 py-1 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-[10px] font-extrabold text-emerald-200 flex items-center gap-1 shrink-0 transition">
+            <span>💵</span><span>Split Tab</span>
+          </button>
+          <button id="openRecapBtn" type="button" class="px-2.5 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-[10px] font-extrabold text-amber-200 flex items-center gap-1 shrink-0 transition">
+            <span>📸</span><span>Recap</span>
+          </button>
         </div>
 
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5" id="activeVibeFilterBar">
@@ -307,11 +327,14 @@
         </div>
       </div>
 
-      <div class="relative w-full h-64 sm:h-72 border-b border-slate-800 z-10">
+      <div class="relative w-full h-64 sm:h-72 border-b border-slate-800 z-10 overflow-hidden">
         <div id="crawlMap" class="w-full h-full"></div>
         <div class="absolute top-3 left-3 z-[400] px-2.5 py-1 rounded-lg bg-night-900/90 backdrop-blur border border-slate-700/80 text-[10px] font-bold text-slate-300 flex items-center gap-1.5 pointer-events-none">
           <span class="w-1.5 h-1.5 rounded-full bg-hopper-neon"></span><span>GPS Route Radar</span>
         </div>
+        <button id="toggleMapTilesBtn" type="button" class="absolute top-3 right-3 z-[400] px-2.5 py-1 rounded-lg bg-night-900/90 hover:bg-night-800 backdrop-blur border border-slate-700/80 text-[10px] font-bold text-cyan-300 flex items-center gap-1 shadow transition">
+          <i class="ph-bold ph-map-trifold"></i><span id="mapTilesBtnLabel">Radar Mode</span>
+        </button>
         <button id="openFullGoogleMapsBtn" type="button" class="absolute bottom-3 left-3 z-[400] px-3 py-2 rounded-xl bg-night-900/90 hover:bg-night-800 backdrop-blur border border-slate-700 text-xs font-bold text-sky-300 shadow-lg flex items-center gap-1.5 active:scale-95 transition">
           <i class="ph-bold ph-navigation-arrow"></i><span id="openMapsBtnLabel">Open In Map</span>
         </button>
@@ -328,10 +351,14 @@
         <div>
           <h3 id="nextStopName" class="text-base font-extrabold text-white">Bar Name</h3>
           <p id="nextStopAddress" class="text-xs text-slate-300 truncate">123 Main St</p>
+          <p id="nextStopDistance" class="text-[11px] text-emerald-300 font-semibold mt-0.5 hidden"></p>
         </div>
-        <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <div id="nextStopRideButtons" class="grid grid-cols-2 gap-2.5 pt-1">
           <a id="nextStopUberBtn" href="#" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl bg-black hover:bg-zinc-900 border border-zinc-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow transition active:scale-95"><span class="font-black tracking-tight text-sm">Uber</span><span class="text-zinc-300 font-medium">Ride Next</span><i class="ph-bold ph-arrow-up-right text-zinc-400"></i></a>
           <a id="nextStopLyftBtn" href="#" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl bg-[#FF00BF] hover:bg-[#e000a8] text-white font-bold text-xs flex items-center justify-center gap-2 shadow transition active:scale-95"><span class="font-black tracking-tight text-sm">lyft</span><span class="text-pink-100 font-medium">Ride Next</span><i class="ph-bold ph-arrow-up-right text-pink-100"></i></a>
+        </div>
+        <div id="ddModeActiveBanner" class="hidden p-2.5 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-xs font-bold text-emerald-200 text-center">
+          🚗 Designated Driver Mode Active — Thanks for getting everyone home safe!
         </div>
       </div>
 
@@ -489,7 +516,7 @@
       <select id="suggestCrawlSelect" class="w-full px-3 py-2.5 rounded-xl bg-night-950 border border-slate-700 text-xs text-white"></select>
       <input id="suggestBarName" type="text" placeholder="Bar Name" class="w-full px-3 py-2.5 rounded-xl bg-night-950 border border-slate-700 text-xs text-white" />
       <input id="suggestBarAddress" type="text" placeholder="Address / Town (optional)" class="w-full px-3 py-2.5 rounded-xl bg-night-950 border border-slate-700 text-xs text-white" />
-      <textarea id="suggestBarReason" rows="2" placeholder="Why should we add it?" class="w-full px-3 py-2 rounded-xl bg-night-950 border border-slate-700 text-xs text-white"></textarea>
+      <textarea id="suggestBarReason" rows="2" placeholder="Why should we add it?" class="w-full px-3 py-2.5 rounded-xl bg-night-950 border border-slate-700 text-xs text-white"></textarea>
       <button id="submitSuggestionBtn" type="button" class="w-full py-3 rounded-xl bg-cyan-400 text-night-950 font-black text-sm">Submit Suggestion</button>
       <div class="pt-2 border-t border-slate-800 space-y-2"><div class="flex justify-between text-xs"><span class="font-bold text-slate-300">Recent Suggestions</span><span id="suggestionsCountLabel" class="text-slate-500">0 submitted</span></div><div id="suggestionsList" class="space-y-2"></div></div>
     </div>
@@ -526,6 +553,94 @@
       <textarea id="feedbackMessageInput" rows="3" placeholder="Tell us what you love, what broke, or what we should add..." class="w-full px-3 py-2.5 rounded-xl bg-night-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400"></textarea>
       <input id="feedbackContactInput" type="text" placeholder="Your name or email (optional)" class="w-full px-3 py-2.5 rounded-xl bg-night-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400" />
       <button id="submitFeedbackBtn" type="button" class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-400 to-blue-500 text-night-950 font-black text-sm shadow transition active:scale-95">Send Feedback</button>
+    </div>
+  </div>
+
+  <!-- Split-the-Tab Calculator Modal -->
+  <div id="tabSplitModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-md bg-gradient-to-b from-night-900 to-night-950 border border-emerald-500/40 rounded-3xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-base text-white">Split the Tab</h3>
+          <p class="text-[11px] text-emerald-300">Quick bill & tip calculator for the squad</p>
+        </div>
+        <button id="closeTabSplitModalBtn" type="button" class="p-1.5 rounded-lg bg-night-800 text-slate-400 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="text-[11px] font-bold text-slate-300">Total Bill ($)</label>
+          <input id="tabTotalInput" type="number" step="0.01" min="0" placeholder="85.00" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-night-950 border border-slate-700 text-sm text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-[11px] font-bold text-slate-300">Tip (%)</label>
+            <input id="tabTipInput" type="number" min="0" max="100" value="20" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-night-950 border border-slate-700 text-sm text-white" />
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-slate-300">People</label>
+            <input id="tabPeopleInput" type="number" min="1" value="2" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-night-950 border border-slate-700 text-sm text-white" />
+          </div>
+        </div>
+        <div class="p-4 rounded-2xl bg-emerald-950/40 border border-emerald-500/30 flex items-center justify-between">
+          <div>
+            <div class="text-[10px] font-bold uppercase text-emerald-300">Each Person Pays</div>
+            <div id="tabPerPersonOutput" class="text-2xl font-black text-white">$0.00</div>
+          </div>
+          <div class="text-right text-[11px] text-slate-300">
+            <div>Tip: <span id="tabTipOutput" class="font-bold text-amber-300">$0.00</span></div>
+            <div>Total: <span id="tabGrandOutput" class="font-bold text-white">$0.00</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Crawl Recap Summary Modal -->
+  <div id="recapModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-md bg-gradient-to-b from-night-900 to-night-950 border border-amber-500/40 rounded-3xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-base text-white">Crawl Recap Card</h3>
+          <p class="text-[11px] text-amber-300">Screenshot or copy to share with friends</p>
+        </div>
+        <button id="closeRecapModalBtn" type="button" class="p-1.5 rounded-lg bg-night-800 text-slate-400 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
+      </div>
+      <div id="recapCardContent" class="p-5 rounded-2xl bg-gradient-to-br from-emerald-950/80 via-slate-900 to-purple-950/80 border border-emerald-400/40 space-y-3 text-center">
+        <div class="text-3xl">🐸🍻</div>
+        <div id="recapCrawlTitle" class="text-xl font-black text-white">Bar Crawl</div>
+        <div class="grid grid-cols-3 gap-2 pt-2">
+          <div class="p-2.5 rounded-xl bg-black/30 border border-slate-700/60">
+            <div id="recapStopsCount" class="text-lg font-black text-emerald-300">0</div>
+            <div class="text-[9px] uppercase font-bold text-slate-400">Stops</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-black/30 border border-slate-700/60">
+            <div id="recapDrinksCount" class="text-lg font-black text-amber-300">0</div>
+            <div class="text-[9px] uppercase font-bold text-slate-400">Drinks</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-black/30 border border-slate-700/60">
+            <div id="recapBadgesCount" class="text-lg font-black text-purple-300">0</div>
+            <div class="text-[9px] uppercase font-bold text-slate-400">Badges</div>
+          </div>
+        </div>
+        <div id="recapStopsList" class="text-[11px] text-slate-300 leading-relaxed pt-1">Check in at bars to build your recap!</div>
+      </div>
+      <button id="copyRecapBtn" type="button" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 text-night-950 font-black text-sm shadow transition active:scale-95">Copy Recap Text</button>
+    </div>
+  </div>
+
+  <!-- Hydration Reminder Pop-Up Modal (Must Clear Before Continuing) -->
+  <div id="hydrationModal" class="hidden fixed inset-0 z-[70] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-gradient-to-b from-cyan-950 to-night-950 border border-cyan-400/60 rounded-3xl p-6 text-center space-y-4 shadow-[0_0_40px_rgba(34,211,238,0.25)]">
+      <div class="text-5xl">💧</div>
+      <div class="space-y-1.5">
+        <h3 class="text-xl font-black text-white">Hydration Check!</h3>
+        <p id="hydrationMessage" class="text-xs text-cyan-200 leading-relaxed">
+          You've checked in at 3 stops! Grab a glass of water before your next drink so you can keep the crawl going strong.
+        </p>
+      </div>
+      <button id="dismissHydrationBtn" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-400 to-sky-500 hover:brightness-110 text-night-950 font-black text-sm shadow transition active:scale-95">
+        Got It, I'll Drink Water!
+      </button>
     </div>
   </div>
 
@@ -650,6 +765,10 @@
     let waterAccessOnly = false;
     let cardsAcceptedOnly = false;
     let activeVibeFilter = '';
+    let ddModeActive = false;
+    let drinkCount = parseInt(localStorage.getItem('barHopprDrinkCount') || '0', 10);
+    let streetTilesEnabled = true;
+    let streetTileLayer = null;
     let map = null, mapMarkers = [], routePolyline = null, routeHaloPolyline = null, squadMarkers = [];
 
     let db = null, auth = null, currentUser = null;
@@ -911,20 +1030,37 @@
       document.getElementById('crawlProgressBar').style.width = `${total > 0 ? Math.round((done / total) * 100) : 0}%`;
 
       const nextItem = getNextFilteredStop(displayedStops);
+      const distEl = document.getElementById('nextStopDistance');
+      const rideBtnsEl = document.getElementById('nextStopRideButtons');
+      const ddBannerEl = document.getElementById('ddModeActiveBanner');
+      if (rideBtnsEl) rideBtnsEl.classList.toggle('hidden', ddModeActive);
+      if (ddBannerEl) ddBannerEl.classList.toggle('hidden', !ddModeActive);
+
       if (total === 0) {
         document.getElementById('nextStopNumber').textContent = '0 Stops';
         document.getElementById('nextStopName').textContent = 'No Stops Match Active Filters';
         document.getElementById('nextStopAddress').textContent = 'Adjust filters above to view all stops.';
+        if (distEl) distEl.classList.add('hidden');
       } else if (nextItem) {
         document.getElementById('nextStopNumber').textContent = `Stop #${nextItem.displayIndex + 1} of ${total}`;
         document.getElementById('nextStopName').textContent = nextItem.stop.name;
         document.getElementById('nextStopAddress').textContent = nextItem.stop.address;
         document.getElementById('nextStopUberBtn').href = buildUberDeepLink(nextItem.stop);
         document.getElementById('nextStopLyftBtn').href = buildLyftDeepLink(nextItem.stop);
+        const refCoords = lastKnownCoords || (nextItem.displayIndex > 0 ? { lat: displayedStops[nextItem.displayIndex - 1].lat, lng: displayedStops[nextItem.displayIndex - 1].lng } : null);
+        if (distEl && refCoords) {
+          const miles = calcDistanceMiles(refCoords.lat, refCoords.lng, nextItem.stop.lat, nextItem.stop.lng);
+          const minsDrive = Math.max(1, Math.round(miles * 2.5));
+          distEl.textContent = `📍 ~${miles.toFixed(1)} mi away • ~${minsDrive} min drive`;
+          distEl.classList.remove('hidden');
+        } else if (distEl) {
+          distEl.classList.add('hidden');
+        }
       } else {
         document.getElementById('nextStopNumber').textContent = 'Completed! 🎉';
         document.getElementById('nextStopName').textContent = 'Crawl Complete — Get Home Safe!';
         document.getElementById('nextStopAddress').textContent = 'Summon a ride home below.';
+        if (distEl) distEl.classList.add('hidden');
       }
 
       const stopsContainer = document.getElementById('stopsListContainer');
@@ -943,6 +1079,7 @@
               <h4 class="font-extrabold text-sm text-white truncate ${isVisited ? 'line-through text-slate-400' : ''}">${stop.name}</h4>
               <p class="text-xs text-slate-400 truncate mt-0.5">${stop.address}</p>
               <div class="mt-2 flex flex-wrap gap-1.5">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${isBarOpenNow(stop.hours) ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'}">${isBarOpenNow(stop.hours) ? '● Open Now' : '● Closed'}</span>
                 <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${stop.payment === 'Cash Only' ? 'bg-amber-500/15 text-amber-300' : 'bg-emerald-500/15 text-emerald-300'}">${stop.payment}</span>
                 ${stop.waterAccess ? '<span class="px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 text-[10px] font-bold">Water Access</span>' : ''}
                 ${stats.topVibe ? `<span class="px-2 py-0.5 rounded-md bg-fuchsia-500/15 text-fuchsia-200 text-[10px] font-bold">🏷️ ${stats.topVibe}</span>` : ''}
@@ -978,7 +1115,12 @@
             if (activeCrawl.category === 'train') { trainStopCheckIns.add(stopObj.name); localStorage.setItem('barHopprTrainCheckIns', JSON.stringify([...trainStopCheckIns])); }
             if (visitedStops.size === activeCrawl.stops.length) { completedCrawlIds.add(activeCrawl.id); localStorage.setItem('barHopprCompletedCrawls', JSON.stringify([...completedCrawlIds])); }
             renderBadgesStats();
-            showToast(`Checked into ${stopObj.name}! 🍻`);
+            if (visitedStops.size > 0 && visitedStops.size % 3 === 0) {
+              document.getElementById('hydrationMessage').textContent = `You've checked into ${visitedStops.size} stops (including ${stopObj.name})! Grab a glass of water before your next drink.`;
+              document.getElementById('hydrationModal').classList.remove('hidden');
+            } else {
+              showToast(`Checked into ${stopObj.name}! 🍻`);
+            }
           }
           renderActiveCrawlDetails();
           initOrUpdateMap();
@@ -1165,6 +1307,12 @@
       if (!mapEl || !activeCrawl || typeof L === 'undefined') return;
       if (!map) map = L.map('crawlMap', { zoomControl: true, attributionControl: false });
       map.invalidateSize();
+      if (streetTilesEnabled && !streetTileLayer) {
+        streetTileLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 }).addTo(map);
+      } else if (!streetTilesEnabled && streetTileLayer) {
+        map.removeLayer(streetTileLayer);
+        streetTileLayer = null;
+      }
       mapMarkers.forEach(m => map.removeLayer(m)); mapMarkers = [];
       if (routePolyline) map.removeLayer(routePolyline);
       if (routeHaloPolyline) map.removeLayer(routeHaloPolyline);
@@ -1211,6 +1359,49 @@
 
     function toggleWaterAccessFilter() { waterAccessOnly = !waterAccessOnly; renderCrawlList(); renderActiveCrawlDetails(); if (!viewActiveCrawl.classList.contains('hidden')) initOrUpdateMap(); }
     function toggleCardsAcceptedFilter() { cardsAcceptedOnly = !cardsAcceptedOnly; renderActiveCrawlDetails(); if (!viewActiveCrawl.classList.contains('hidden')) initOrUpdateMap(); }
+
+    function calcDistanceMiles(lat1, lon1, lat2, lon2) {
+      const R = 3958.8;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function isBarOpenNow(hoursStr) {
+      if (!hoursStr || /daily/i.test(hoursStr)) {
+        const h = new Date().getHours();
+        return h >= 11 || h < 2;
+      }
+      const h = new Date().getHours();
+      if (/7 AM/i.test(hoursStr) && (h >= 7 || h < 2)) return true;
+      if (/10 AM|11 AM|12 PM/i.test(hoursStr) && (h >= 11 || h < 2)) return true;
+      return h >= 12 || h < 1;
+    }
+
+    function updateTabSplit() {
+      const bill = parseFloat(document.getElementById('tabTotalInput').value) || 0;
+      const tipPct = parseFloat(document.getElementById('tabTipInput').value) || 0;
+      const people = Math.max(1, parseInt(document.getElementById('tabPeopleInput').value, 10) || 1);
+      const tipAmt = bill * (tipPct / 100);
+      const grand = bill + tipAmt;
+      document.getElementById('tabTipOutput').textContent = `$${tipAmt.toFixed(2)}`;
+      document.getElementById('tabGrandOutput').textContent = `$${grand.toFixed(2)}`;
+      document.getElementById('tabPerPersonOutput').textContent = `$${(grand / people).toFixed(2)}`;
+    }
+
+    function openRecapModal() {
+      const visitedNames = [...visitedStops].map(idx => activeCrawl.stops[idx]?.name).filter(Boolean);
+      const unlockedText = document.getElementById('badgesUnlockedCount').textContent.split('/')[0] || '0';
+      document.getElementById('recapCrawlTitle').textContent = activeCrawl.title;
+      document.getElementById('recapStopsCount').textContent = visitedNames.length;
+      document.getElementById('recapDrinksCount').textContent = drinkCount;
+      document.getElementById('recapBadgesCount').textContent = unlockedText;
+      document.getElementById('recapStopsList').textContent = visitedNames.length > 0 ? visitedNames.join(' → ') : 'Check in at bars to build your recap!';
+      document.getElementById('recapModal').classList.remove('hidden');
+    }
     function updateFilterPills() {
       document.querySelectorAll('.filter-pill').forEach(pill => {
         const isAct = pill.getAttribute('data-filter') === currentFilter;
@@ -1228,6 +1419,70 @@
       document.getElementById('homeWaterToggleBtn').addEventListener('click', toggleWaterAccessFilter);
       document.getElementById('activeWaterToggleBtn').addEventListener('click', toggleWaterAccessFilter);
       document.getElementById('activeCardToggleBtn').addEventListener('click', toggleCardsAcceptedFilter);
+      document.getElementById('ddModeToggleBtn').addEventListener('click', () => {
+        ddModeActive = !ddModeActive;
+        const btn = document.getElementById('ddModeToggleBtn');
+        btn.className = ddModeActive
+          ? 'px-2.5 py-1 rounded-full text-[11px] font-black bg-emerald-400 text-night-950 border border-emerald-300 flex items-center gap-1 transition'
+          : 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-night-800 text-amber-300 border border-amber-500/30 flex items-center gap-1 transition';
+        renderActiveCrawlDetails();
+        showToast(ddModeActive ? 'DD Mode ON — Thanks for driving safe! 🚗' : 'DD Mode OFF');
+      });
+
+      // Drink Tally
+      document.getElementById('drinkCountDisplay').textContent = drinkCount;
+      document.getElementById('drinkPlusBtn').addEventListener('click', () => {
+        drinkCount += 1;
+        localStorage.setItem('barHopprDrinkCount', String(drinkCount));
+        document.getElementById('drinkCountDisplay').textContent = drinkCount;
+      });
+      document.getElementById('drinkMinusBtn').addEventListener('click', () => {
+        drinkCount = Math.max(0, drinkCount - 1);
+        localStorage.setItem('barHopprDrinkCount', String(drinkCount));
+        document.getElementById('drinkCountDisplay').textContent = drinkCount;
+      });
+
+      // Spin-the-Wheel Next Stop Picker
+      document.getElementById('spinWheelBtn').addEventListener('click', () => {
+        const displayed = getFilteredActiveStops();
+        const remaining = displayed.map((s, displayIdx) => ({ s, displayIdx })).filter(item => !visitedStops.has(item.s.originalIndex));
+        if (remaining.length === 0) { showToast('All stops visited! 🎉'); return; }
+        const pick = remaining[Math.floor(Math.random() * remaining.length)];
+        focusStopOnMap(pick.displayIdx);
+        showToast(`🎡 Next stop: ${pick.s.name}!`);
+      });
+
+      // Split-the-Tab Modal
+      document.getElementById('openTabSplitBtn').addEventListener('click', () => { updateTabSplit(); document.getElementById('tabSplitModal').classList.remove('hidden'); });
+      document.getElementById('closeTabSplitModalBtn').addEventListener('click', () => document.getElementById('tabSplitModal').classList.add('hidden'));
+      ['tabTotalInput', 'tabTipInput', 'tabPeopleInput'].forEach(id => document.getElementById(id).addEventListener('input', updateTabSplit));
+
+      // Crawl Recap Modal
+      document.getElementById('openRecapBtn').addEventListener('click', openRecapModal);
+      document.getElementById('closeRecapModalBtn').addEventListener('click', () => document.getElementById('recapModal').classList.add('hidden'));
+      document.getElementById('dismissHydrationBtn').addEventListener('click', () => {
+        document.getElementById('hydrationModal').classList.add('hidden');
+      });
+      document.getElementById('copyRecapBtn').addEventListener('click', () => {
+        const visitedNames = [...visitedStops].map(idx => activeCrawl.stops[idx]?.name).filter(Boolean);
+        const text = `Bar Hoppr Recap — ${activeCrawl.title}: ${visitedNames.length} stops (${visitedNames.join(' → ')}), ${drinkCount} drinks!`;
+        const t = document.createElement('input');
+        t.value = text;
+        document.body.appendChild(t);
+        t.select();
+        document.execCommand('copy');
+        document.body.removeChild(t);
+        showToast('Copied recap text! 📸');
+      });
+
+      // Map Street Tiles Toggle
+      document.getElementById('toggleMapTilesBtn').addEventListener('click', () => {
+        streetTilesEnabled = !streetTilesEnabled;
+        document.getElementById('mapTilesBtnLabel').textContent = streetTilesEnabled ? 'Radar Mode' : 'Street Map';
+        initOrUpdateMap();
+        showToast(streetTilesEnabled ? 'Street map tiles enabled 🗺️' : 'Switched to GPS radar mode');
+      });
+
       document.querySelectorAll('#activeVibeFilterBar .vibe-filter-pill').forEach(pill => pill.addEventListener('click', () => { activeVibeFilter = pill.getAttribute('data-vibe-filter'); renderActiveCrawlDetails(); if (!viewActiveCrawl.classList.contains('hidden')) initOrUpdateMap(); }));
       document.getElementById('resetProgressBtn').addEventListener('click', () => { visitedStops.clear(); renderActiveCrawlDetails(); initOrUpdateMap(); showToast('Progress reset'); });
       document.getElementById('openFullGoogleMapsBtn').addEventListener('click', () => { updateNavAppModalUI(); navAppModal.classList.remove('hidden'); });
@@ -1380,7 +1635,14 @@
           message
         ];
         const mailtoUrl = `mailto:barhopprfeedback@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyLines.join('\n'))}`;
-        window.location.href = mailtoUrl;
+        const mailLink = document.createElement('a');
+        mailLink.href = mailtoUrl;
+        mailLink.target = '_blank';
+        mailLink.rel = 'noopener noreferrer';
+        mailLink.style.display = 'none';
+        document.body.appendChild(mailLink);
+        mailLink.click();
+        document.body.removeChild(mailLink);
 
         document.getElementById('feedbackMessageInput').value = '';
         document.getElementById('feedbackContactInput').value = '';
