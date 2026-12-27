@@ -85,6 +85,15 @@
       0%, 100% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.75); }
       50% { box-shadow: 0 0 0 10px rgba(168, 85, 247, 0); }
     }
+    @keyframes barFlashPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(217, 70, 239, 0.95), 0 0 18px rgba(217, 70, 239, 0.9); transform: scale(1.12); }
+      50% { box-shadow: 0 0 0 14px rgba(217, 70, 239, 0), 0 0 24px rgba(217, 70, 239, 0.45); transform: scale(1.24); }
+    }
+    .custom-pin.squad-at-bar {
+      animation: barFlashPulse 1.15s ease-in-out infinite;
+      border-color: #f0abfc !important;
+      z-index: 450 !important;
+    }
     .squad-marker-pin {
       display: flex; align-items: center; justify-content: center;
       width: 30px; height: 30px; border-radius: 9999px; font-weight: 900; font-size: 11px;
@@ -1158,6 +1167,22 @@
       });
     }
 
+    function fitRouteBounds() {
+      if (!map || !mapMarkers || mapMarkers.length === 0) return;
+      const group = L.featureGroup(mapMarkers);
+      map.fitBounds(group.getBounds().pad(0.18));
+    }
+
+    function focusStopOnMap(displayIndex) {
+      const displayed = getFilteredActiveStops();
+      const stop = displayed[displayIndex];
+      if (!stop || !map) return;
+      map.setView([stop.lat, stop.lng], 15, { animate: true });
+      if (mapMarkers[displayIndex]) {
+        mapMarkers[displayIndex].openPopup();
+      }
+    }
+
     function initOrUpdateMap() {
       const mapEl = document.getElementById('crawlMap');
       if (!mapEl || !activeCrawl || typeof L === 'undefined') return;
@@ -1178,29 +1203,43 @@
       routeHaloPolyline = L.polyline(latLngs, { color: '#22c55e', weight: 8, opacity: 0.18 }).addTo(map);
       routePolyline = L.polyline(latLngs, { color: '#4ade80', weight: 3, dashArray: '8 8', opacity: 0.9 }).addTo(map);
       const nextItem = getNextFilteredStop(displayedStops);
+      const squadBarNames = new Set();
+      if (currentSquadCode) {
+        const myEntry = {
+          nickname: myNickname || 'You',
+          lat: lastKnownCoords ? lastKnownCoords.lat : null,
+          lng: lastKnownCoords ? lastKnownCoords.lng : null
+        };
+        const activeMembers = squadMembers.length > 0 ? squadMembers : [myEntry, ...squadLocalMembers.filter(m => m.nickname !== myEntry.nickname)];
+        activeMembers.forEach(member => {
+          const atBar = findNearestCrawlBar(member.lat, member.lng);
+          if (atBar) squadBarNames.add(atBar.name);
+        });
+      }
       displayedStops.forEach((stop, i) => {
         const isVisited = visitedStops.has(stop.originalIndex);
         const isNext = nextItem && nextItem.stop.originalIndex === stop.originalIndex;
-        const icon = L.divIcon({ className: '', html: `<div class="custom-pin ${isVisited ? 'visited' : isNext ? 'next-stop' : ''}">${isVisited ? '✓' : i + 1}</div>`, iconSize: [34, 34], iconAnchor: [17, 17] });
+        const hasSquadHere = squadBarNames.has(stop.name);
+        const icon = L.divIcon({ className: '', html: `<div class="custom-pin ${isVisited ? 'visited' : isNext ? 'next-stop' : ''} ${hasSquadHere ? 'squad-at-bar' : ''}">${isVisited ? '✓' : i + 1}</div>`, iconSize: [34, 34], iconAnchor: [17, 17] });
         const marker = L.marker([stop.lat, stop.lng], { icon }).addTo(map);
-        marker.bindPopup(`<b>${i + 1}. ${stop.name}</b><br/>${stop.address}`);
+        marker.bindPopup(`<b>${i + 1}. ${stop.name}</b><br/>${stop.address}${hasSquadHere ? '<br/><span style="color:#f0abfc;font-weight:800;">🟣 Squad Member Here!</span>' : ''}`);
         mapMarkers.push(marker);
       });
       renderSquadPinsOnMap();
       fitRouteBounds();
     }
-
-    function fitRouteBounds() {
-      if (!map) return;
-      const stops = getFilteredActiveStops();
-      if (stops.length === 0) return;
-      map.fitBounds(L.latLngBounds(stops.map(s => [s.lat, s.lng])), { padding: [36, 36], maxZoom: 14 });
-    }
-
-    function focusStopOnMap(displayIdx) {
-      if (!map || !mapMarkers[displayIdx]) return;
-      map.setView(mapMarkers[displayIdx].getLatLng(), 15, { animate: true });
-      mapMarkers[displayIdx].openPopup();
+    function findNearestCrawlBar(lat, lng) {
+      if (typeof lat !== 'number' || typeof lng !== 'number' || !activeCrawl || !activeCrawl.stops) return null;
+      let nearest = null;
+      let minDist = 0.1; // ~0.1 miles (~530 ft) proximity threshold
+      activeCrawl.stops.forEach(stop => {
+        const dist = calcDistanceMiles(lat, lng, stop.lat, stop.lng);
+        if (dist <= minDist) {
+          minDist = dist;
+          nearest = stop;
+        }
+      });
+      return nearest;
     }
 
     function renderSquadPinsOnMap() {
@@ -1221,6 +1260,7 @@
 
       members.forEach(member => {
         if (typeof member.lat !== 'number' || typeof member.lng !== 'number') return;
+        const atBar = findNearestCrawlBar(member.lat, member.lng);
         const initials = (member.nickname || 'HP').slice(0, 2).toUpperCase();
         const bgColor = member.color || '#a855f7';
         const icon = L.divIcon({
@@ -1230,7 +1270,7 @@
           iconAnchor: [15, 15]
         });
         const marker = L.marker([member.lat, member.lng], { icon, zIndexOffset: 500 }).addTo(map);
-        marker.bindPopup(`<b>${member.nickname || 'Hopper'}</b><br/>${member.status || 'Live GPS'}`);
+        marker.bindPopup(`<b>${member.nickname || 'Hopper'}</b><br/>${atBar ? `🍻 Currently at <b>${atBar.name}</b>` : (member.status || 'Live GPS')}`);
         squadMarkers.push(marker);
       });
     }
@@ -1317,7 +1357,9 @@
             const bgColor = member.color || '#a855f7';
             const roleLabel = member.isCreator ? '👑 Creator' : 'Member';
             const roleClass = member.isCreator ? 'text-amber-300' : 'text-emerald-300';
-            const statusText = member.status || 'Online';
+            const atBar = findNearestCrawlBar(member.lat, member.lng);
+            const statusText = atBar ? `🍻 At ${atBar.name}` : (member.status || 'Online');
+            const statusClass = atBar ? 'text-fuchsia-300 font-bold' : 'text-slate-400';
             const locText = (typeof member.lat === 'number' && typeof member.lng === 'number')
               ? `📍 ${member.lat.toFixed(4)}, ${member.lng.toFixed(4)}`
               : '📍 No GPS ping yet';
@@ -1327,7 +1369,7 @@
                   <span class="w-7 h-7 rounded-full shrink-0 flex items-center justify-center text-[10px] font-black text-white shadow" style="background:${bgColor}">${initials}</span>
                   <div class="min-w-0">
                     <div class="text-xs font-bold text-white truncate">${name}${member.id === (currentUser ? currentUser.uid : 'local-me') ? ' (You)' : ''}</div>
-                    <div class="text-[10px] text-slate-400 truncate">${statusText} • ${locText}</div>
+                    <div class="text-[10px] ${statusClass} truncate">${statusText} • ${locText}</div>
                   </div>
                 </div>
                 <span class="shrink-0 text-[10px] font-extrabold ${roleClass}">${roleLabel}</span>
