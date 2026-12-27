@@ -1185,6 +1185,7 @@
         marker.bindPopup(`<b>${i + 1}. ${stop.name}</b><br/>${stop.address}`);
         mapMarkers.push(marker);
       });
+      renderSquadPinsOnMap();
       fitRouteBounds();
     }
 
@@ -1201,7 +1202,38 @@
       mapMarkers[displayIdx].openPopup();
     }
 
-    function renderSquadPinsOnMap() {}
+    function renderSquadPinsOnMap() {
+      if (!map) return;
+      squadMarkers.forEach(m => map.removeLayer(m));
+      squadMarkers = [];
+      if (!currentSquadCode) return;
+
+      const myEntry = {
+        id: currentUser ? currentUser.uid : 'local-me',
+        nickname: myNickname || 'You',
+        color: myColor,
+        lat: lastKnownCoords ? lastKnownCoords.lat : null,
+        lng: lastKnownCoords ? lastKnownCoords.lng : null,
+        status: activeCrawl ? `On ${activeCrawl.title}` : 'Online'
+      };
+      const members = squadMembers.length > 0 ? squadMembers : [myEntry, ...squadLocalMembers.filter(m => m.nickname !== myEntry.nickname)];
+
+      members.forEach(member => {
+        if (typeof member.lat !== 'number' || typeof member.lng !== 'number') return;
+        const initials = (member.nickname || 'HP').slice(0, 2).toUpperCase();
+        const bgColor = member.color || '#a855f7';
+        const icon = L.divIcon({
+          className: '',
+          html: `<div class="squad-marker-pin" style="background:${bgColor}">${initials}</div>`,
+          iconSize: [30, 30],
+          iconAnchor: [15, 15]
+        });
+        const marker = L.marker([member.lat, member.lng], { icon, zIndexOffset: 500 }).addTo(map);
+        marker.bindPopup(`<b>${member.nickname || 'Hopper'}</b><br/>${member.status || 'Live GPS'}`);
+        squadMarkers.push(marker);
+      });
+    }
+
     function generateSquadCode() { return Math.random().toString(36).substring(2, 8).toUpperCase(); }
     async function syncMySquadPresence() {
       if (!db || !currentUser || !currentSquadCode) return;
@@ -1219,7 +1251,30 @@
         console.error('Squad presence sync error:', err);
       }
     }
-    function startLocationTracking() {}
+
+    function startLocationTracking() {
+      const gpsStatusEl = document.getElementById('gpsStatusTitle');
+      if (!navigator.geolocation) {
+        if (gpsStatusEl) gpsStatusEl.textContent = 'GPS Unavailable';
+        return;
+      }
+      if (geoWatchId !== null) navigator.geolocation.clearWatch(geoWatchId);
+      if (gpsStatusEl) gpsStatusEl.textContent = 'Locating...';
+      geoWatchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          lastKnownCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          if (gpsStatusEl) gpsStatusEl.textContent = 'GPS Live ✓';
+          syncMySquadPresence();
+          renderSquadPinsOnMap();
+          renderSquadUI();
+        },
+        () => {
+          if (gpsStatusEl) gpsStatusEl.textContent = 'GPS Permission Off';
+        },
+        { enableHighAccuracy: true, maximumAge: 15000, timeout: 10000 }
+      );
+    }
+
     function renderSquadUI() {
       document.getElementById('squadJoinSection').classList.toggle('hidden', !!currentSquadCode);
       document.getElementById('squadActiveSection').classList.toggle('hidden', !currentSquadCode);
@@ -1238,6 +1293,8 @@
           nickname: displayName,
           color: myColor,
           isCreator: isSquadCreator,
+          lat: lastKnownCoords ? lastKnownCoords.lat : null,
+          lng: lastKnownCoords ? lastKnownCoords.lng : null,
           status: activeCrawl ? `On ${activeCrawl.title}` : 'Online'
         };
 
@@ -1260,13 +1317,16 @@
             const roleLabel = member.isCreator ? '👑 Creator' : 'Member';
             const roleClass = member.isCreator ? 'text-amber-300' : 'text-emerald-300';
             const statusText = member.status || 'Online';
+            const locText = (typeof member.lat === 'number' && typeof member.lng === 'number')
+              ? `📍 ${member.lat.toFixed(4)}, ${member.lng.toFixed(4)}`
+              : '📍 No GPS ping yet';
             return `
               <div class="p-2.5 rounded-xl bg-night-950/90 border border-purple-500/30 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
                   <span class="w-7 h-7 rounded-full shrink-0 flex items-center justify-center text-[10px] font-black text-white shadow" style="background:${bgColor}">${initials}</span>
                   <div class="min-w-0">
                     <div class="text-xs font-bold text-white truncate">${name}${member.id === (currentUser ? currentUser.uid : 'local-me') ? ' (You)' : ''}</div>
-                    <div class="text-[10px] text-slate-400 truncate">${statusText}</div>
+                    <div class="text-[10px] text-slate-400 truncate">${statusText} • ${locText}</div>
                   </div>
                 </div>
                 <span class="shrink-0 text-[10px] font-extrabold ${roleClass}">${roleLabel}</span>
@@ -1276,6 +1336,10 @@
       }
     }
     async function leaveCurrentSquad() {
+      if (geoWatchId !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(geoWatchId);
+        geoWatchId = null;
+      }
       if (db && currentUser && currentSquadCode) {
         try {
           await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', `squad_${currentSquadCode}_members`, currentUser.uid));
@@ -1293,6 +1357,7 @@
       localStorage.removeItem('barHopprSquadCreator');
       localStorage.removeItem('barHopprIsSquadCreator');
       localStorage.removeItem('barHopprSquadMembers');
+      renderSquadPinsOnMap();
       rebuildCrawlsList();
       renderCrawlList();
       renderSquadUI();
@@ -1323,6 +1388,7 @@
       badgeCounters.squadCreated = true;
       saveBadgeCounters();
       if (db && currentUser) subscribeToSquad(currentSquadCode);
+      startLocationTracking();
       renderSquadUI();
       showToast(`Created Squad ${currentSquadCode}! Tap Share Invite to send it 🎉`);
     }
@@ -1727,20 +1793,49 @@
       document.getElementById('createSquadBtn').addEventListener('click', createSquad);
       document.getElementById('joinSquadBtn').addEventListener('click', () => {
         const c = document.getElementById('joinCodeInput').value.trim().toUpperCase();
-        if (c.length < 4) return;
+        if (c.length < 4) { showToast('Enter a valid squad code'); return; }
         const nickInput = document.getElementById('squadNicknameInput').value.trim();
-        if (nickInput) {
-          myNickname = nickInput;
-          localStorage.setItem('barHopprNickname', myNickname);
-        }
+        myNickname = nickInput || myNickname || 'Hopper';
+        localStorage.setItem('barHopprNickname', myNickname);
         currentSquadCode = c;
         isSquadCreator = false;
+        squadLocalMembers = [{
+          id: currentUser ? currentUser.uid : 'local-me',
+          nickname: myNickname,
+          color: myColor,
+          isCreator: false,
+          lat: lastKnownCoords ? lastKnownCoords.lat : null,
+          lng: lastKnownCoords ? lastKnownCoords.lng : null,
+          status: activeCrawl ? `On ${activeCrawl.title}` : 'Online'
+        }];
         localStorage.setItem('barHopprSquadCode', c);
         localStorage.setItem('barHopprIsSquadCreator', 'false');
+        localStorage.setItem('barHopprSquadMembers', JSON.stringify(squadLocalMembers));
         if (db && currentUser) subscribeToSquad(c);
+        startLocationTracking();
         renderSquadUI();
         showToast(`Joined ${c}!`);
       });
+      document.getElementById('pingMyLocationBtn').addEventListener('click', () => {
+        if (!navigator.geolocation) {
+          showToast('GPS is not available on this device');
+          return;
+        }
+        showToast('Updating your live GPS pin...');
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            lastKnownCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+            syncMySquadPresence();
+            renderSquadPinsOnMap();
+            renderSquadUI();
+            if (map) map.setView([lastKnownCoords.lat, lastKnownCoords.lng], 14, { animate: true });
+            showToast('Location pinged to squad! 📍');
+          },
+          () => showToast('Could not get GPS — check location permissions'),
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      });
+      document.getElementById('leaveSquadBtn').addEventListener('click', leaveCurrentSquad);
       document.getElementById('copySquadCodeBtn').addEventListener('click', () => { const t = document.createElement('input'); t.value = currentSquadCode; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); showToast(`Copied ${currentSquadCode}`); });
       document.getElementById('shareSquadInviteBtn').addEventListener('click', () => {
         const inviteText = `Join my Bar Hoppr squad! Open Bar Hoppr, tap Squad, and enter code: ${currentSquadCode}`;
