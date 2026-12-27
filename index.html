@@ -475,6 +475,7 @@
           <button id="pingMyLocationBtn" type="button" class="py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold text-xs">Ping Location</button>
           <button id="leaveSquadBtn" type="button" class="py-2.5 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 font-bold text-xs">Leave Squad</button>
         </div>
+        <button id="createNewSquadFromActiveBtn" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-purple-500/25 to-fuchsia-500/25 hover:from-purple-500/35 hover:to-fuchsia-500/35 border border-purple-400/50 text-purple-200 font-extrabold text-xs transition">+ Create New Squad Code</button>
       </div>
       <div class="pt-3 border-t border-slate-800 space-y-2">
         <div class="text-xs font-extrabold text-amber-300">Get Home Safe</div>
@@ -1791,6 +1792,7 @@
       navSquadBtn.addEventListener('click', window.openSquadModal);
       document.getElementById('closeSquadModalBtn').addEventListener('click', () => squadModal.classList.add('hidden'));
       document.getElementById('createSquadBtn').addEventListener('click', createSquad);
+      document.getElementById('createNewSquadFromActiveBtn').addEventListener('click', createSquad);
       document.getElementById('joinSquadBtn').addEventListener('click', () => {
         const c = document.getElementById('joinCodeInput').value.trim().toUpperCase();
         if (c.length < 4) { showToast('Enter a valid squad code'); return; }
