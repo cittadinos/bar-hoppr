@@ -786,7 +786,7 @@
     let myNickname = localStorage.getItem('barHopprNickname') || '';
     let myColor = localStorage.getItem('barHopprColor') || ['#a855f7', '#ec4899', '#3b82f6', '#f97316', '#14b8a6'][Math.floor(Math.random() * 5)];
     localStorage.setItem('barHopprColor', myColor);
-    let squadMembers = [], unsubscribeSquad = null, geoWatchId = null, lastKnownCoords = null;
+    let squadMembers = [], unsubscribeSquad = null, unsubscribeSquadCrawls = null, unsubscribeReviews = null, unsubscribeSuggestions = null, geoWatchId = null, lastKnownCoords = null;
     let squadLocalMembers = JSON.parse(localStorage.getItem('barHopprSquadMembers') || '[]');
     let barReviews = [], suggestedBars = [];
     let activeRatingStop = null, selectedBathroomScore = 0, selectedFoodAvailable = true, selectedFoodScore = 0, selectedVibe = '';
@@ -838,11 +838,6 @@
       toastTimeout = setTimeout(() => toastBanner.classList.add('hidden'), 2600);
     }
 
-    function saveBadgeCounters() {
-      localStorage.setItem('barHopprBadgeCounters', JSON.stringify(badgeCounters));
-      renderBadgesStats();
-    }
-
     function buildUberDeepLink(stop) {
       return `https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[formatted_address]=${encodeURIComponent(stop.address)}&dropoff[latitude]=${stop.lat}&dropoff[longitude]=${stop.lng}`;
     }
@@ -878,8 +873,14 @@
 
     function initFirebaseSquadBackend() {
       try {
-        if (typeof __firebase_config === 'undefined') return;
-        const cfg = JSON.parse(__firebase_config);
+        const cfg = {
+          apiKey: "AIzaSy...",
+          authDomain: "bar-hoppr.firebaseapp.com",
+          projectId: "bar-hoppr",
+          storageBucket: "bar-hoppr.firebasestorage.app",
+          messagingSenderId: "1234567890",
+          appId: "1:1234567890:web:abcdef..."
+        };
         const app = initializeApp(cfg);
         auth = getAuth(app);
         db = getFirestore(app);
@@ -888,309 +889,125 @@
           : signInAnonymously(auth);
         signInPromise.then(cred => {
           currentUser = cred.user;
-          if (currentSquadCode) { subscribeToSquad(currentSquadCode); startLocationTracking(); }
+          subscribeToCommunityData();
+          loadUserCloudProgress();
+          if (currentSquadCode) {
+            subscribeToSquad(currentSquadCode);
+            startLocationTracking();
+          }
         }).catch(() => {});
       } catch (e) {}
     }
 
-    function buildNavDirectionsUrl(stops, app = preferredNavApp) {
-      if (!stops || stops.length === 0) return 'https://www.google.com/maps';
-      const destStop = stops[stops.length - 1];
-      if (app === 'apple') return `https://maps.apple.com/?daddr=${destStop.lat},${destStop.lng}&dirflg=d`;
-      if (app === 'waze') return `https://waze.com/ul?ll=${destStop.lat},${destStop.lng}&navigate=yes`;
-      if (app === 'default') return `geo:${destStop.lat},${destStop.lng}?q=${destStop.lat},${destStop.lng}(${encodeURIComponent(destStop.name)})`;
-      const waypoints = stops.slice(0, -1).map(s => encodeURIComponent(s.address)).join('|');
-      return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destStop.address)}${waypoints ? `&waypoints=${waypoints}` : ''}&travelmode=driving`;
+    function subscribeToCommunityData() {
+      if (!db || !currentUser) return;
+      // 1. Live Community Bar Ratings & Vibes
+      if (unsubscribeReviews) unsubscribeReviews();
+      const reviewsCol = collection(db, 'artifacts', appId, 'public', 'data', 'bar_reviews');
+      unsubscribeReviews = onSnapshot(reviewsCol, (snapshot) => {
+        const docs = [];
+        snapshot.forEach(d => docs.push({ id: d.id, ...d.data() }));
+        docs.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        barReviews = docs;
+        renderActiveCrawlDetails();
+      }, (err) => console.error('Reviews sync error:', err));
+
+      // 2. Live Bar Suggestions
+      if (unsubscribeSuggestions) unsubscribeSuggestions();
+      const suggestCol = collection(db, 'artifacts', appId, 'public', 'data', 'bar_suggestions');
+      unsubscribeSuggestions = onSnapshot(suggestCol, (snapshot) => {
+        const docs = [];
+        snapshot.forEach(d => docs.push({ id: d.id, ...d.data() }));
+        docs.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        suggestedBars = docs;
+        renderSuggestionsList();
+      }, (err) => console.error('Suggestions sync error:', err));
     }
 
-    function getNavAppDisplayName(app = preferredNavApp) {
-      if (app === 'apple') return 'Apple Maps';
-      if (app === 'waze') return 'Waze';
-      if (app === 'default') return 'Default Maps';
-      return 'Google Maps';
-    }
-
-    function updateNavAppModalUI() {
-      document.querySelectorAll('#navAppOptions [data-nav-app]').forEach(btn => {
-        const isCurrent = btn.getAttribute('data-nav-app') === preferredNavApp;
-        const badge = btn.querySelector('.nav-check');
-        btn.classList.toggle('border-sky-400', isCurrent);
-        btn.classList.toggle('bg-sky-500/10', isCurrent);
-        btn.classList.toggle('border-slate-700', !isCurrent);
-        btn.classList.toggle('bg-night-800', !isCurrent);
-        if (badge) badge.classList.toggle('hidden', !isCurrent);
-      });
-      document.querySelectorAll('#munchiesMapChoice [data-munchies-app]').forEach(btn => {
-        const isCurrent = btn.getAttribute('data-munchies-app') === preferredNavApp;
-        btn.className = isCurrent
-          ? 'py-2 px-3 rounded-xl bg-amber-400 text-night-950 font-black text-xs border border-amber-300 transition'
-          : 'py-2 px-3 rounded-xl bg-night-800 text-slate-300 font-bold text-xs border border-slate-700 transition';
-      });
-    }
-
-    function switchTab(tab) {
-      if (tab === 'map') {
-        viewCrawls.classList.add('hidden');
-        viewActiveCrawl.classList.remove('hidden');
-        navMapBtn.classList.add('text-hopper-neon', 'font-bold');
-        navMapBtn.classList.remove('text-slate-400', 'font-semibold');
-        navCrawlsBtn.classList.remove('text-hopper-neon', 'font-bold');
-        navCrawlsBtn.classList.add('text-slate-400', 'font-semibold');
-        setTimeout(() => initOrUpdateMap(), 60);
-      } else {
-        viewActiveCrawl.classList.add('hidden');
-        viewCrawls.classList.remove('hidden');
-        navCrawlsBtn.classList.add('text-hopper-neon', 'font-bold');
-        navCrawlsBtn.classList.remove('text-slate-400', 'font-semibold');
-        navMapBtn.classList.remove('text-hopper-neon', 'font-bold');
-        navMapBtn.classList.add('text-slate-400', 'font-semibold');
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function rebuildCrawlsList() {
-      const seen = new Set();
-      crawls = [...DEFAULT_CRAWLS, ...EXPANSION_PACKS.filter(p => purchasedPackIds.has(p.id)), ...customCrawls, ...sharedSquadCrawls].filter(c => {
-        if (seen.has(c.id)) return false;
-        seen.add(c.id);
-        return true;
-      });
-    }
-
-    function renderCrawlList() {
-      crawlListContainer.innerHTML = '';
-      const filtered = crawls.filter(c => {
-        if (waterAccessOnly && !c.stops.some(s => s.waterAccess)) return false;
-        if (currentFilter === 'all') return true;
-        if (currentFilter === 'train') return c.category === 'train';
-        if (currentFilter === 'custom') return c.isCustom === true;
-        if (currentFilter === 'purchased') return c.isPurchasedPack === true;
-        return c.primaryCounty === currentFilter || c.stops.some(s => s.county === currentFilter);
-      });
-      if (filtered.length === 0) {
-        crawlListContainer.innerHTML = `<div class="p-8 text-center rounded-2xl bg-night-900/90 border border-slate-800 space-y-2"><div class="text-3xl">🐸</div><p class="text-sm font-bold text-white">No crawls match this filter</p></div>`;
-        return;
-      }
-      filtered.forEach(crawl => {
-        const isSelected = activeCrawl && activeCrawl.id === crawl.id;
-        const visibleStops = waterAccessOnly ? crawl.stops.filter(s => s.waterAccess) : crawl.stops;
-        const waterCount = crawl.stops.filter(s => s.waterAccess).length;
-        const card = document.createElement('div');
-        card.className = `rounded-2xl p-4 bg-gradient-to-br from-night-900/95 via-night-900/90 to-slate-900/95 border ${isSelected ? 'border-emerald-400/80' : 'border-slate-800'} transition cursor-pointer space-y-3`;
-        card.innerHTML = `
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
-                <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${crawl.badge || '🍻 Bar Crawl'}</span>
-                ${waterCount > 0 ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">${waterCount} Water Access</span>` : ''}
-              </div>
-              <h3 class="text-xl font-black text-white tracking-tight leading-snug drop-shadow-sm">${crawl.title}</h3>
-            </div>
-            <span class="px-2.5 py-1 rounded-xl bg-night-800 border border-slate-700/70 text-xs font-bold text-slate-200">${visibleStops.length} Stops</span>
-          </div>
-          <p class="text-xs text-slate-400">${crawl.description}</p>
-          <div class="p-2.5 rounded-xl bg-night-950/90 border border-slate-800/80 text-[11px] text-slate-300 truncate"><span class="text-hopper-gold font-bold">Route:</span> ${visibleStops.map(s => s.name).join(' → ')}</div>
-          <div class="flex items-center justify-between pt-1">
-            <div class="flex items-center gap-2">
-              <span class="text-[11px] text-slate-400">Est. ${crawl.estimatedTime || '3–4 hrs'}</span>
-              ${crawl.metraScheduleUrl ? `<a href="${crawl.metraScheduleUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-400/40 text-[10px] font-bold text-sky-300">Metra Times ↗</a>` : ''}
-              ${crawl.isCustom ? `<button type="button" data-share-custom-id="${crawl.id}" class="px-2 py-0.5 rounded-md bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/40 text-[10px] font-bold text-purple-200 transition">Share w/ Squad</button>` : ''}
-            </div>
-            <button class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-green-500 text-night-950 font-extrabold text-xs">Open Map & Ride →</button>
-          </div>`;
-        const shareBtn = card.querySelector('[data-share-custom-id]');
-        if (shareBtn) {
-          shareBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            shareCustomCrawlWithSquad(crawl);
-          });
+    function subscribeToSquad(code) {
+      if (!db || !currentUser || !code) return;
+      // Live Squad Member List
+      if (unsubscribeSquad) unsubscribeSquad();
+      const membersCol = collection(db, 'artifacts', appId, 'public', 'data', `squad_${code}_members`);
+      unsubscribeSquad = onSnapshot(membersCol, (snapshot) => {
+        const list = [];
+        snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
+        squadMembers = list;
+        const creator = list.find(m => m.isCreator);
+        if (creator && creator.nickname) {
+          squadCreatorName = creator.nickname;
+          localStorage.setItem('barHopprSquadCreator', squadCreatorName);
         }
-        card.addEventListener('click', () => selectCrawl(crawl.id));
-        crawlListContainer.appendChild(card);
-      });
-    }
+        renderSquadUI();
+      }, (err) => console.error('Squad members sync error:', err));
 
-    function selectCrawl(crawlId) {
-      const found = crawls.find(c => c.id === crawlId);
-      if (!found) return;
-      activeCrawl = found;
-      visitedStops = new Set();
-      renderCrawlList();
-      renderActiveCrawlDetails();
+      // Live Shared Custom Crawls for this Squad
+      if (unsubscribeSquadCrawls) unsubscribeSquadCrawls();
+      const crawlsCol = collection(db, 'artifacts', appId, 'public', 'data', `squad_${code}_crawls`);
+      unsubscribeSquadCrawls = onSnapshot(crawlsCol, (snapshot) => {
+        const list = [];
+        snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
+        sharedSquadCrawls = list;
+        rebuildCrawlsList();
+        renderCrawlList();
+      }, (err) => console.error('Squad crawls sync error:', err));
+
       syncMySquadPresence();
-      switchTab('map');
     }
 
-    function getNextFilteredStop(filteredStops) {
-      for (let i = 0; i < filteredStops.length; i++) {
-        if (!visitedStops.has(filteredStops[i].originalIndex)) return { stop: filteredStops[i], displayIndex: i };
-      }
-      return null;
-    }
-
-    function renderActiveCrawlDetails() {
-      if (!activeCrawl) return;
-      const displayedStops = getFilteredActiveStops();
-      const total = displayedStops.length;
-      const done = displayedStops.filter(s => visitedStops.has(s.originalIndex)).length;
-      document.getElementById('activeCrawlTitle').textContent = activeCrawl.title;
-      document.getElementById('activeCrawlMeta').textContent = `${total} Stops • Est. ${activeCrawl.estimatedTime}`;
-      document.getElementById('crawlProgressText').textContent = `${done} of ${total}`;
-      document.getElementById('crawlProgressBar').style.width = `${total > 0 ? Math.round((done / total) * 100) : 0}%`;
-
-      const nextItem = getNextFilteredStop(displayedStops);
-      const distEl = document.getElementById('nextStopDistance');
-      const rideBtnsEl = document.getElementById('nextStopRideButtons');
-      const ddBannerEl = document.getElementById('ddModeActiveBanner');
-      if (rideBtnsEl) rideBtnsEl.classList.toggle('hidden', ddModeActive);
-      if (ddBannerEl) ddBannerEl.classList.toggle('hidden', !ddModeActive);
-
-      if (total === 0) {
-        document.getElementById('nextStopNumber').textContent = '0 Stops';
-        document.getElementById('nextStopName').textContent = 'No Stops Match Active Filters';
-        document.getElementById('nextStopAddress').textContent = 'Adjust filters above to view all stops.';
-        if (distEl) distEl.classList.add('hidden');
-      } else if (nextItem) {
-        document.getElementById('nextStopNumber').textContent = `Stop #${nextItem.displayIndex + 1} of ${total}`;
-        document.getElementById('nextStopName').textContent = nextItem.stop.name;
-        document.getElementById('nextStopAddress').textContent = nextItem.stop.address;
-        document.getElementById('nextStopUberBtn').href = buildUberDeepLink(nextItem.stop);
-        document.getElementById('nextStopLyftBtn').href = buildLyftDeepLink(nextItem.stop);
-        const refCoords = lastKnownCoords || (nextItem.displayIndex > 0 ? { lat: displayedStops[nextItem.displayIndex - 1].lat, lng: displayedStops[nextItem.displayIndex - 1].lng } : null);
-        if (distEl && refCoords) {
-          const miles = calcDistanceMiles(refCoords.lat, refCoords.lng, nextItem.stop.lat, nextItem.stop.lng);
-          const minsDrive = Math.max(1, Math.round(miles * 2.5));
-          distEl.textContent = `📍 ~${miles.toFixed(1)} mi away • ~${minsDrive} min drive`;
-          distEl.classList.remove('hidden');
-        } else if (distEl) {
-          distEl.classList.add('hidden');
+    function loadUserCloudProgress() {
+      if (!db || !currentUser) return;
+      const profileRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'progress');
+      onSnapshot(profileRef, (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data();
+        if (Array.isArray(data.allTimeCheckIns)) {
+          data.allTimeCheckIns.forEach(x => allTimeCheckIns.add(x));
+          localStorage.setItem('barHopprAllTimeCheckIns', JSON.stringify([...allTimeCheckIns]));
         }
-      } else {
-        document.getElementById('nextStopNumber').textContent = 'Completed! 🎉';
-        document.getElementById('nextStopName').textContent = 'Crawl Complete — Get Home Safe!';
-        document.getElementById('nextStopAddress').textContent = 'Summon a ride home below.';
-        if (distEl) distEl.classList.add('hidden');
-      }
-
-      const stopsContainer = document.getElementById('stopsListContainer');
-      stopsContainer.innerHTML = '';
-      displayedStops.forEach((stop, displayIndex) => {
-        const origIdx = stop.originalIndex;
-        const isVisited = visitedStops.has(origIdx);
-        const isNext = nextItem && nextItem.stop.originalIndex === origIdx;
-        const stats = getBarReviewStats(stop.name);
-        const el = document.createElement('div');
-        el.className = `rounded-2xl p-4 border transition ${isNext ? 'bg-night-800/90 border-hopper-amber/60' : isVisited ? 'bg-night-900/50 border-slate-800/70 opacity-75' : 'bg-night-900 border-slate-800'}`;
-        el.innerHTML = `
-          <div class="flex items-start gap-3">
-            <button data-toggle-idx="${origIdx}" class="mt-0.5 w-8 h-8 rounded-full shrink-0 flex items-center justify-center font-extrabold text-xs ${isVisited ? 'bg-hopper-green text-night-950' : isNext ? 'bg-hopper-amber text-night-950' : 'bg-night-800 text-slate-200 border border-slate-700'}">${isVisited ? '✓' : displayIndex + 1}</button>
-            <div class="flex-1 min-w-0 cursor-pointer" data-focus-idx="${displayIndex}">
-              <h4 class="font-extrabold text-sm text-white truncate ${isVisited ? 'line-through text-slate-400' : ''}">${stop.name}</h4>
-              <p class="text-xs text-slate-400 truncate mt-0.5">${stop.address}</p>
-              <div class="mt-2 flex flex-wrap gap-1.5">
-                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${isBarOpenNow(stop.hours) ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'}">${isBarOpenNow(stop.hours) ? '● Open Now' : '● Closed'}</span>
-                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${stop.payment === 'Cash Only' ? 'bg-amber-500/15 text-amber-300' : 'bg-emerald-500/15 text-emerald-300'}">${stop.payment}</span>
-                ${stop.waterAccess ? '<span class="px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 text-[10px] font-bold">Water Access</span>' : ''}
-                ${stats.topVibe ? `<span class="px-2 py-0.5 rounded-md bg-fuchsia-500/15 text-fuchsia-200 text-[10px] font-bold">🏷️ ${stats.topVibe}</span>` : ''}
-              </div>
-            </div>
-          </div>
-          <div class="mt-3 pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
-            <div class="flex gap-1.5">
-              <button data-toggle-idx="${origIdx}" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-night-800 text-slate-200 border border-slate-700">${isVisited ? 'Visited' : 'Check In'}</button>
-              <button data-rate-idx="${origIdx}" class="px-2.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-bold">Rate</button>
-            </div>
-            <div class="flex gap-2">
-              <a href="${buildUberDeepLink(stop)}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-black border border-zinc-700 text-white text-xs font-extrabold">Uber</a>
-              <a href="${buildLyftDeepLink(stop)}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-[#FF00BF] text-white text-xs font-extrabold">Lyft</a>
-            </div>
-          </div>`;
-        stopsContainer.appendChild(el);
-      });
-
-      stopsContainer.querySelectorAll('[data-toggle-idx]').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const idx = parseInt(btn.getAttribute('data-toggle-idx'), 10);
-          const stopObj = activeCrawl.stops[idx];
-          if (visitedStops.has(idx)) { visitedStops.delete(idx); }
-          else {
-            visitedStops.add(idx);
-            allTimeCheckIns.add(stopObj.name);
-            localStorage.setItem('barHopprAllTimeCheckIns', JSON.stringify([...allTimeCheckIns]));
-            if (stopObj.waterAccess) { waterCheckIns.add(stopObj.name); localStorage.setItem('barHopprWaterCheckIns', JSON.stringify([...waterCheckIns])); }
-            if (stopObj.payment === 'Cash Only') { cashOnlyCheckIns.add(stopObj.name); localStorage.setItem('barHopprCashCheckIns', JSON.stringify([...cashOnlyCheckIns])); }
-            if (stopObj.county) { countyCheckIns.add(stopObj.county); localStorage.setItem('barHopprCountyCheckIns', JSON.stringify([...countyCheckIns])); }
-            if (activeCrawl.category === 'train') { trainStopCheckIns.add(stopObj.name); localStorage.setItem('barHopprTrainCheckIns', JSON.stringify([...trainStopCheckIns])); }
-            if (visitedStops.size === activeCrawl.stops.length) { completedCrawlIds.add(activeCrawl.id); localStorage.setItem('barHopprCompletedCrawls', JSON.stringify([...completedCrawlIds])); }
-            renderBadgesStats();
-            if (visitedStops.size > 0 && visitedStops.size % 3 === 0) {
-              document.getElementById('hydrationMessage').textContent = `You've checked into ${visitedStops.size} stops (including ${stopObj.name})! Grab a glass of water before your next drink.`;
-              document.getElementById('hydrationModal').classList.remove('hidden');
-            } else {
-              showToast(`Checked into ${stopObj.name}! 🍻`);
-            }
-          }
-          renderActiveCrawlDetails();
-          initOrUpdateMap();
-          syncMySquadPresence();
-        });
-      });
-      stopsContainer.querySelectorAll('[data-focus-idx]').forEach(el => el.addEventListener('click', () => focusStopOnMap(parseInt(el.getAttribute('data-focus-idx'), 10))));
-      stopsContainer.querySelectorAll('[data-rate-idx]').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); openRatingModal(activeCrawl.stops[parseInt(btn.getAttribute('data-rate-idx'), 10)]); }));
-    }
-
-    function unlockExpansionPack(packId) {
-      if (purchasedPackIds.has(packId)) return;
-      purchasedPackIds.add(packId);
-      localStorage.setItem('barHopperUnlockedPacks', JSON.stringify([...purchasedPackIds]));
-      rebuildCrawlsList();
-      renderCrawlList();
-      renderStorePacks();
-      showToast('Pack unlocked! ⭐');
-    }
-
-    function openCustomizeCrawlModal() {
-      if (!activeCrawl) return;
-      document.getElementById('customCrawlNameInput').value = `${activeCrawl.title} (Short)`;
-      document.getElementById('customizeSquadCodeLabel').textContent = currentSquadCode || 'Join a Squad first';
-      const shareCb = document.getElementById('shareWithSquadCheckbox');
-      shareCb.checked = !!currentSquadCode; shareCb.disabled = !currentSquadCode;
-      document.getElementById('customizeStopsChecklist').innerHTML = activeCrawl.stops.map((s, idx) => `
-        <label class="flex items-center gap-3 p-2.5 rounded-xl bg-night-950/90 border border-slate-800 cursor-pointer">
-          <input type="checkbox" checked data-stop-idx="${idx}" class="w-4 h-4 accent-emerald-500 rounded shrink-0" />
-          <div class="min-w-0"><div class="text-xs font-extrabold text-white truncate">${idx + 1}. ${s.name}</div><div class="text-[10px] text-slate-400 truncate">${s.address}</div></div>
-        </label>`).join('');
-      customizeCrawlModal.classList.remove('hidden');
-    }
-
-    async function shareCustomCrawlWithSquad(crawl) {
-      if (!currentSquadCode) {
-        showToast('Join or create a Squad first to share!');
-        window.openSquadModal();
-        return;
-      }
-      const payload = {
-        ...crawl,
-        squadCode: currentSquadCode,
-        badge: `✂️ Squad (${currentSquadCode})`
-      };
-      if (db && currentUser) {
-        try {
-          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', `squad_${currentSquadCode}_crawls`, payload.id), payload);
-          showToast(`Shared "${payload.title}" with Squad ${currentSquadCode}! 🎉`);
-        } catch (err) {
-          console.error('Error sharing custom crawl:', err);
-          showToast('Could not sync to squad right now');
+        if (Array.isArray(data.waterCheckIns)) {
+          data.waterCheckIns.forEach(x => waterCheckIns.add(x));
+          localStorage.setItem('barHopprWaterCheckIns', JSON.stringify([...waterCheckIns]));
         }
-      } else {
-        const tempInput = document.createElement('input');
-        tempInput.value = `Bar Hoppr Custom Route (${currentSquadCode}): ${payload.title} — ${payload.stops.map(s => s.name).join(' → ')}`;
-        document.body.appendChild(tempInput);
-        tempInput.select();
-        document.execCommand('copy');
-        document.body.removeChild(tempInput);
-        showToast(`Copied "${payload.title}" to share with Squad ${currentSquadCode}!`);
+        if (Array.isArray(data.cashOnlyCheckIns)) {
+          data.cashOnlyCheckIns.forEach(x => cashOnlyCheckIns.add(x));
+          localStorage.setItem('barHopprCashCheckIns', JSON.stringify([...cashOnlyCheckIns]));
+        }
+        if (Array.isArray(data.countyCheckIns)) {
+          data.countyCheckIns.forEach(x => countyCheckIns.add(x));
+          localStorage.setItem('barHopprCountyCheckIns', JSON.stringify([...countyCheckIns]));
+        }
+        if (Array.isArray(data.trainStopCheckIns)) {
+          data.trainStopCheckIns.forEach(x => trainStopCheckIns.add(x));
+          localStorage.setItem('barHopprTrainCheckIns', JSON.stringify([...trainStopCheckIns]));
+        }
+        if (Array.isArray(data.completedCrawlIds)) {
+          data.completedCrawlIds.forEach(x => completedCrawlIds.add(x));
+          localStorage.setItem('barHopprCompletedCrawls', JSON.stringify([...completedCrawlIds]));
+        }
+        if (data.badgeCounters && typeof data.badgeCounters === 'object') {
+          badgeCounters = { ...badgeCounters, ...data.badgeCounters };
+          localStorage.setItem('barHopprBadgeCounters', JSON.stringify(badgeCounters));
+        }
+        renderBadgesStats();
+      }, (err) => console.error('Cloud progress sync error:', err));
+    }
+
+    async function saveUserCloudProgress() {
+      if (!db || !currentUser) return;
+      try {
+        await setDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'progress'), {
+          allTimeCheckIns: [...allTimeCheckIns],
+          waterCheckIns: [...waterCheckIns],
+          cashOnlyCheckIns: [...cashOnlyCheckIns],
+          countyCheckIns: [...countyCheckIns],
+          trainStopCheckIns: [...trainStopCheckIns],
+          completedCrawlIds: [...completedCrawlIds],
+          badgeCounters,
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (err) {
+        console.error('Error saving cloud progress:', err);
       }
     }
 
@@ -1198,10 +1015,39 @@
       const matches = barReviews.filter(r => r.barName === barName);
       if (matches.length === 0) return { count: 0, avgBathroom: null, hasFoodPct: 0, avgFood: null, topVibe: null };
       const vibeCounts = {};
-      matches.forEach(r => { if (r.vibe) vibeCounts[r.vibe] = (vibeCounts[r.vibe] || 0) + 1; });
-      let topVibe = null, max = 0;
-      Object.entries(vibeCounts).forEach(([v, c]) => { if (c > max) { max = c; topVibe = v; } });
-      return { count: matches.length, topVibe };
+      let bathSum = 0;
+      let foodYes = 0;
+      let foodSum = 0;
+      let foodCount = 0;
+      matches.forEach(r => {
+        bathSum += Number(r.bathroomRating) || 0;
+        if (r.foodAvailable) {
+          foodYes += 1;
+          if (Number(r.foodRating) > 0) {
+            foodSum += Number(r.foodRating);
+            foodCount += 1;
+          }
+        }
+        if (r.vibe) vibeCounts[r.vibe] = (vibeCounts[r.vibe] || 0) + 1;
+      });
+      let topVibe = null;
+      let maxVibe = 0;
+      Object.entries(vibeCounts).forEach(([v, c]) => {
+        if (c > maxVibe) { maxVibe = c; topVibe = v; }
+      });
+      return {
+        count: matches.length,
+        avgBathroom: (bathSum / matches.length).toFixed(1),
+        hasFoodPct: Math.round((foodYes / matches.length) * 100),
+        avgFood: foodCount > 0 ? (foodSum / foodCount).toFixed(1) : null,
+        topVibe
+      };
+    }
+
+    function saveBadgeCounters() {
+      localStorage.setItem('barHopprBadgeCounters', JSON.stringify(badgeCounters));
+      renderBadgesStats();
+      saveUserCloudProgress();
     }
 
     function openRatingModal(stop) {
@@ -1357,7 +1203,22 @@
 
     function renderSquadPinsOnMap() {}
     function generateSquadCode() { return Math.random().toString(36).substring(2, 8).toUpperCase(); }
-    async function syncMySquadPresence() {}
+    async function syncMySquadPresence() {
+      if (!db || !currentUser || !currentSquadCode) return;
+      try {
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', `squad_${currentSquadCode}_members`, currentUser.uid), {
+          nickname: myNickname || 'Hopper',
+          color: myColor,
+          isCreator: isSquadCreator,
+          status: activeCrawl ? `On ${activeCrawl.title}` : 'Online',
+          lat: lastKnownCoords ? lastKnownCoords.lat : null,
+          lng: lastKnownCoords ? lastKnownCoords.lng : null,
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (err) {
+        console.error('Squad presence sync error:', err);
+      }
+    }
     function startLocationTracking() {}
     function renderSquadUI() {
       document.getElementById('squadJoinSection').classList.toggle('hidden', !!currentSquadCode);
@@ -1415,6 +1276,15 @@
       }
     }
     async function leaveCurrentSquad() {
+      if (db && currentUser && currentSquadCode) {
+        try {
+          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', `squad_${currentSquadCode}_members`, currentUser.uid));
+        } catch (e) {}
+      }
+      if (unsubscribeSquad) { unsubscribeSquad(); unsubscribeSquad = null; }
+      if (unsubscribeSquadCrawls) { unsubscribeSquadCrawls(); unsubscribeSquadCrawls = null; }
+      squadMembers = [];
+      sharedSquadCrawls = [];
       currentSquadCode = '';
       squadCreatorName = '';
       isSquadCreator = false;
@@ -1423,6 +1293,8 @@
       localStorage.removeItem('barHopprSquadCreator');
       localStorage.removeItem('barHopprIsSquadCreator');
       localStorage.removeItem('barHopprSquadMembers');
+      rebuildCrawlsList();
+      renderCrawlList();
       renderSquadUI();
       showToast('Left squad');
     }
@@ -1450,6 +1322,7 @@
 
       badgeCounters.squadCreated = true;
       saveBadgeCounters();
+      if (db && currentUser) subscribeToSquad(currentSquadCode);
       renderSquadUI();
       showToast(`Created Squad ${currentSquadCode}! Tap Share Invite to send it 🎉`);
     }
@@ -1505,6 +1378,233 @@
         pill.className = isAct ? 'filter-pill active px-3.5 py-1.5 rounded-full text-xs font-bold bg-hopper-green text-night-950 transition shrink-0' : 'filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-night-800/90 text-slate-300 border border-slate-700/80 transition shrink-0';
       });
     }
+
+    function rebuildCrawlsList() {
+      const seen = new Set();
+      const combined = [
+        ...DEFAULT_CRAWLS,
+        ...EXPANSION_PACKS.filter(p => purchasedPackIds.has(p.id)),
+        ...customCrawls,
+        ...sharedSquadCrawls
+      ];
+      crawls = combined.filter(c => {
+        if (!c || !c.id || seen.has(c.id)) return false;
+        seen.add(c.id);
+        return true;
+      });
+    }
+
+    function getNextFilteredStop(displayedStops) {
+      for (let i = 0; i < displayedStops.length; i++) {
+        if (!visitedStops.has(displayedStops[i].originalIndex)) {
+          return { stop: displayedStops[i], displayIndex: i };
+        }
+      }
+      return null;
+    }
+
+    function getNavAppDisplayName() {
+      if (preferredNavApp === 'apple') return 'Apple Maps';
+      if (preferredNavApp === 'waze') return 'Waze';
+      if (preferredNavApp === 'default') return 'Device Default App';
+      return 'Google Maps';
+    }
+
+    function updateNavAppModalUI() {
+      document.querySelectorAll('#navAppOptions [data-nav-app]').forEach(btn => {
+        const active = btn.getAttribute('data-nav-app') === preferredNavApp;
+        btn.querySelector('.nav-check').classList.toggle('hidden', !active);
+        btn.className = active
+          ? 'p-3.5 rounded-2xl bg-sky-500/15 border border-sky-400 flex items-center justify-between transition'
+          : 'p-3.5 rounded-2xl bg-night-800 border border-slate-700 flex items-center justify-between transition';
+      });
+      const lbl = document.getElementById('openMapsBtnLabel');
+      if (lbl) lbl.textContent = `Open In ${getNavAppDisplayName().replace(' App', '')}`;
+    }
+
+    function buildNavDirectionsUrl(stops, app) {
+      if (!stops || stops.length === 0) return 'https://www.google.com/maps';
+      const dest = stops[stops.length - 1];
+      if (app === 'apple') return `https://maps.apple.com/?daddr=${dest.lat},${dest.lng}`;
+      if (app === 'waze') return `https://waze.com/ul?ll=${dest.lat},${dest.lng}&navigate=yes`;
+      const origin = stops[0];
+      const waypoints = stops.slice(1, -1).map(s => `${s.lat},${s.lng}`).join('|');
+      return `https://www.google.com/maps/dir/?api=1&origin=${origin.lat},${origin.lng}&destination=${dest.lat},${dest.lng}${waypoints ? `&waypoints=${encodeURIComponent(waypoints)}` : ''}`;
+    }
+
+    function switchTab(tab) {
+      const showMap = tab === 'map';
+      viewCrawls.classList.toggle('hidden', showMap);
+      viewActiveCrawl.classList.toggle('hidden', !showMap);
+      navCrawlsBtn.classList.toggle('text-hopper-neon', !showMap);
+      navCrawlsBtn.classList.toggle('text-slate-400', showMap);
+      navMapBtn.classList.toggle('text-hopper-neon', showMap);
+      navMapBtn.classList.toggle('text-slate-400', !showMap);
+      if (showMap) {
+        renderActiveCrawlDetails();
+        setTimeout(() => initOrUpdateMap(), 60);
+      }
+    }
+
+    function selectCrawl(crawlId) {
+      const found = crawls.find(c => c.id === crawlId);
+      if (!found) return;
+      activeCrawl = found;
+      visitedStops.clear();
+      switchTab('map');
+    }
+
+    function unlockExpansionPack(packId) {
+      purchasedPackIds.add(packId);
+      localStorage.setItem('barHopperUnlockedPacks', JSON.stringify([...purchasedPackIds]));
+      rebuildCrawlsList();
+      renderStorePacks();
+      renderCrawlList();
+      showToast('Pack unlocked! 🎉');
+    }
+
+    async function shareCustomCrawlWithSquad(crawl) {
+      if (db && currentUser && currentSquadCode) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', `squad_${currentSquadCode}_crawls`, crawl.id), crawl);
+          showToast(`Shared "${crawl.title}" with Squad ${currentSquadCode}! 🎉`);
+          return;
+        } catch (err) {
+          console.error('Squad crawl share error:', err);
+        }
+      }
+      const summary = `${crawl.title} (${crawl.stops.length} stops): ${crawl.stops.map((s, i) => `${i + 1}. ${s.name}`).join(' → ')}`;
+      const t = document.createElement('input');
+      t.value = summary;
+      document.body.appendChild(t);
+      t.select();
+      document.execCommand('copy');
+      document.body.removeChild(t);
+      showToast(`Copied "${crawl.title}" route to clipboard!`);
+    }
+
+    function openCustomizeCrawlModal() {
+      document.getElementById('customCrawlNameInput').value = `${activeCrawl.title} (Custom)`;
+      document.getElementById('customizeSquadCodeLabel').textContent = currentSquadCode || 'None';
+      document.getElementById('customizeStopsChecklist').innerHTML = activeCrawl.stops.map((s, idx) => `
+        <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-night-950 border border-slate-800 cursor-pointer">
+          <input type="checkbox" checked data-stop-idx="${idx}" class="w-4 h-4 accent-purple-500 rounded" />
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-white truncate">${idx + 1}. ${s.name}</div>
+            <div class="text-[10px] text-slate-400 truncate">${s.address}</div>
+          </div>
+        </label>`).join('');
+      customizeCrawlModal.classList.remove('hidden');
+    }
+
+    function renderCrawlList() {
+      const filtered = crawls.filter(c => {
+        if (waterAccessOnly && !c.stops.some(s => s.waterAccess)) return false;
+        if (currentFilter === 'custom') return !!c.isCustom;
+        if (currentFilter === 'train') return c.category === 'train';
+        if (currentFilter === 'purchased') return !!c.isPurchasedPack;
+        return true;
+      });
+      crawlListContainer.innerHTML = filtered.length === 0
+        ? `<div class="p-6 text-center text-xs text-slate-400 bg-night-800/60 rounded-2xl border border-slate-700/60">No crawls match this filter yet.</div>`
+        : filtered.map(c => `
+          <div class="p-4 rounded-2xl bg-gradient-to-br from-slate-800/95 to-slate-900 border border-slate-700/80 shadow-lg space-y-2.5 cursor-pointer hover:border-emerald-400/60 transition" onclick="selectCrawl('${c.id}')">
+            <div class="flex items-start justify-between gap-2">
+              <div class="space-y-1 min-w-0">
+                <span class="inline-block px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[10px] font-bold text-emerald-300">${c.badge || 'Official Route'}</span>
+                <h3 class="text-xl font-black text-white leading-tight tracking-tight drop-shadow-sm">${c.title}</h3>
+              </div>
+              <span class="shrink-0 text-[11px] font-bold text-amber-300">${c.stops.length} Stops</span>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">${c.description || ''}</p>
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-[11px] text-slate-400">Est. ${c.estimatedTime || '3–4 hrs'}</span>
+              ${c.isCustom ? `<button type="button" onclick="event.stopPropagation(); shareCustomCrawlWithSquad(crawls.find(x => x.id === '${c.id}'))" class="px-2.5 py-1 rounded-lg bg-purple-500/20 border border-purple-400/40 text-[10px] font-bold text-purple-200">Share w/ Squad</button>` : `<span class="text-xs font-extrabold text-hopper-neon">Open Route →</span>`}
+            </div>
+          </div>`).join('');
+    }
+    window.selectCrawl = selectCrawl;
+    window.shareCustomCrawlWithSquad = shareCustomCrawlWithSquad;
+
+    function renderActiveCrawlDetails() {
+      if (!activeCrawl) return;
+      const displayed = getFilteredActiveStops();
+      document.getElementById('activeCrawlTitle').textContent = activeCrawl.title;
+      document.getElementById('activeCrawlMeta').textContent = `${displayed.length} stops • ${activeCrawl.estimatedTime || '3–5 hrs'}`;
+      const total = activeCrawl.stops.length || 1;
+      const done = visitedStops.size;
+      document.getElementById('crawlProgressText').textContent = `${done} of ${total}`;
+      document.getElementById('crawlProgressBar').style.width = `${Math.min(100, Math.round((done / total) * 100))}%`;
+      const nextItem = getNextFilteredStop(displayed);
+      const nextBanner = document.getElementById('nextStopBanner');
+      if (nextItem) {
+        nextBanner.classList.remove('hidden');
+        document.getElementById('nextStopNumber').textContent = `Stop #${nextItem.displayIndex + 1}`;
+        document.getElementById('nextStopName').textContent = nextItem.stop.name;
+        document.getElementById('nextStopAddress').textContent = nextItem.stop.address;
+        document.getElementById('nextStopUberBtn').href = buildUberDeepLink(nextItem.stop);
+        document.getElementById('nextStopLyftBtn').href = buildLyftDeepLink(nextItem.stop);
+        document.getElementById('nextStopRideButtons').classList.toggle('hidden', ddModeActive);
+        document.getElementById('ddModeActiveBanner').classList.toggle('hidden', !ddModeActive);
+      } else {
+        nextBanner.classList.add('hidden');
+      }
+      const listEl = document.getElementById('stopsListContainer');
+      listEl.innerHTML = displayed.map((s, i) => {
+        const isVisited = visitedStops.has(s.originalIndex);
+        const stats = getBarReviewStats(s.name);
+        const openNow = isBarOpenNow(s.hours);
+        return `
+          <div class="p-3.5 rounded-2xl border ${isVisited ? 'bg-slate-800/50 border-slate-700/60 opacity-75' : 'bg-night-800/90 border-slate-700/80'} space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 cursor-pointer" onclick="focusStopOnMap(${i})">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-xs font-black ${isVisited ? 'text-slate-400' : 'text-hopper-neon'}">#${i + 1}</span>
+                  <h4 class="text-sm font-extrabold text-white truncate">${s.name}</h4>
+                  <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full ${openNow ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${openNow ? 'Open' : 'Closed'}</span>
+                </div>
+                <p class="text-[11px] text-slate-400 truncate mt-0.5">${s.address}</p>
+                <div class="flex items-center gap-2 mt-1 text-[10px] text-slate-300 flex-wrap">
+                  ${s.waterAccess ? '<span class="text-cyan-300 font-bold">🚤 Water</span>' : ''}
+                  <span>${s.payment || 'Cards & Cash'}</span>
+                  ${stats.avgBathroom ? `<span class="text-amber-300 font-bold">🚽 ${stats.avgBathroom}★</span>` : ''}
+                  ${stats.topVibe ? `<span class="text-fuchsia-300 font-bold">${stats.topVibe}</span>` : ''}
+                </div>
+              </div>
+              <div class="flex flex-col gap-1.5 shrink-0">
+                <button type="button" onclick="toggleStopVisited(${s.originalIndex})" class="px-2.5 py-1.5 rounded-lg text-[10px] font-black ${isVisited ? 'bg-slate-700 text-slate-200' : 'bg-emerald-500 text-night-950'}">${isVisited ? 'Visited ✓' : 'Check In'}</button>
+                <button type="button" onclick='openRatingModal(${JSON.stringify(s).replace(/'/g, "&#39;")})' class="px-2.5 py-1 rounded-lg bg-night-900 border border-slate-700 text-[10px] font-bold text-amber-300">Rate</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+    window.focusStopOnMap = focusStopOnMap;
+    window.openRatingModal = openRatingModal;
+    window.toggleStopVisited = function (origIdx) {
+      const stop = activeCrawl.stops[origIdx];
+      if (!stop) return;
+      if (visitedStops.has(origIdx)) {
+        visitedStops.delete(origIdx);
+      } else {
+        visitedStops.add(origIdx);
+        allTimeCheckIns.add(stop.name);
+        localStorage.setItem('barHopprAllTimeCheckIns', JSON.stringify([...allTimeCheckIns]));
+        if (stop.waterAccess) { waterCheckIns.add(stop.name); localStorage.setItem('barHopprWaterCheckIns', JSON.stringify([...waterCheckIns])); }
+        if (stop.payment === 'Cash Only') { cashOnlyCheckIns.add(stop.name); localStorage.setItem('barHopprCashCheckIns', JSON.stringify([...cashOnlyCheckIns])); }
+        if (stop.county) { countyCheckIns.add(stop.county); localStorage.setItem('barHopprCountyCheckIns', JSON.stringify([...countyCheckIns])); }
+        if (activeCrawl.category === 'train') { trainStopCheckIns.add(stop.name); localStorage.setItem('barHopprTrainCheckIns', JSON.stringify([...trainStopCheckIns])); }
+        if (visitedStops.size === activeCrawl.stops.length) { completedCrawlIds.add(activeCrawl.id); localStorage.setItem('barHopprCompletedCrawls', JSON.stringify([...completedCrawlIds])); }
+        saveUserCloudProgress();
+        renderBadgesStats();
+        if (visitedStops.size % 3 === 0) {
+          document.getElementById('hydrationMessage').textContent = `You've checked in at ${visitedStops.size} stops! Grab a glass of water before your next drink so you can keep the crawl going strong.`;
+          document.getElementById('hydrationModal').classList.remove('hidden');
+        }
+      }
+      renderActiveCrawlDetails();
+      initOrUpdateMap();
+    };
 
     window.addEventListener('DOMContentLoaded', () => {
       enterAppBtn.addEventListener('click', () => splashScreen.classList.add('opacity-0', 'pointer-events-none'));
@@ -1637,6 +1737,7 @@
         isSquadCreator = false;
         localStorage.setItem('barHopprSquadCode', c);
         localStorage.setItem('barHopprIsSquadCreator', 'false');
+        if (db && currentUser) subscribeToSquad(c);
         renderSquadUI();
         showToast(`Joined ${c}!`);
       });
@@ -1656,38 +1757,28 @@
         document.body.appendChild(smsLink);
         smsLink.click();
         document.body.removeChild(smsLink);
-
-        showToast(`Opening Messages for Squad ${currentSquadCode}! 📲`);
-      });
-      document.getElementById('leaveSquadBtn').addEventListener('click', leaveCurrentSquad);
-
-      document.getElementById('uberHomeBtn').addEventListener('click', () => window.open(`https://m.uber.com/ul/?action=setPickup&pickup=my_location`, '_blank', 'noopener,noreferrer'));
-      document.getElementById('textEmergencyBtn').addEventListener('click', () => {
-        const spotName = activeCrawl ? activeCrawl.title : 'Bar Hoppr';
-        const msg = `Hey! Checking in from Bar Hoppr — currently on ${spotName}.`;
-        window.location.href = `sms:${savedEmergencyPhone.replace(/[^0-9+]/g, '')}?body=${encodeURIComponent(msg)}`;
+        showToast(`Opening Messages with code ${currentSquadCode}!`);
       });
 
-      document.getElementById('openStoreModalBtn').addEventListener('click', openRouteStore);
-      document.getElementById('closeStoreModalBtn').addEventListener('click', () => storeModal.classList.add('hidden'));
-      document.getElementById('restorePurchasesBtn').addEventListener('click', () => showToast('Checked purchases'));
-      const openFoodBtn = document.getElementById('openFoodModalBtn');
-      if (openFoodBtn) openFoodBtn.addEventListener('click', () => { updateNavAppModalUI(); foodModal.classList.remove('hidden'); });
-      navFoodBtn.addEventListener('click', () => { updateNavAppModalUI(); foodModal.classList.remove('hidden'); });
-      document.getElementById('closeFoodModalBtn').addEventListener('click', () => foodModal.classList.add('hidden'));
-      document.querySelectorAll('#munchiesMapChoice [data-munchies-app]').forEach(btn => btn.addEventListener('click', () => { preferredNavApp = btn.getAttribute('data-munchies-app'); localStorage.setItem('barHopprNavApp', preferredNavApp); updateNavAppModalUI(); showToast(`Saved ${getNavAppDisplayName()}`); }));
-      document.querySelectorAll('#foodQuickButtons [data-food-query]').forEach(btn => btn.addEventListener('click', () => openFoodFinderUrl(btn.getAttribute('data-food-query'))));
-      document.getElementById('customFoodSearchBtn').addEventListener('click', () => openFoodFinderUrl(document.getElementById('customFoodInput').value.trim() || 'fast food'));
-
-      document.getElementById('closeRatingModalBtn').addEventListener('click', () => ratingModal.classList.add('hidden'));
-      document.querySelectorAll('#bathroomStars .star-btn').forEach(btn => btn.addEventListener('click', () => { selectedBathroomScore = parseInt(btn.getAttribute('data-star'), 10); updateRatingButtonsUI(); }));
-      document.getElementById('foodAvailYesBtn').addEventListener('click', () => { selectedFoodAvailable = true; updateRatingButtonsUI(); });
-      document.getElementById('foodAvailNoBtn').addEventListener('click', () => { selectedFoodAvailable = false; selectedFoodScore = 0; updateRatingButtonsUI(); });
-      document.querySelectorAll('#foodStars .fstar-btn').forEach(btn => btn.addEventListener('click', () => { selectedFoodScore = parseInt(btn.getAttribute('data-star'), 10); updateRatingButtonsUI(); }));
-      document.querySelectorAll('#vibeButtons .vibe-btn').forEach(btn => btn.addEventListener('click', () => { const v = btn.getAttribute('data-vibe'); selectedVibe = selectedVibe === v ? '' : v; updateRatingButtonsUI(); }));
-      document.getElementById('submitRatingBtn').addEventListener('click', () => {
+      document.getElementById('submitRatingBtn').addEventListener('click', async () => {
         if (!activeRatingStop || selectedBathroomScore === 0) { showToast('Select a bathroom rating'); return; }
-        barReviews.unshift({ barName: activeRatingStop.name, bathroomRating: selectedBathroomScore, foodAvailable: selectedFoodAvailable, foodRating: selectedFoodScore, vibe: selectedVibe, note: document.getElementById('ratingNoteInput').value.trim() });
+        const review = {
+          barName: activeRatingStop.name,
+          bathroomRating: selectedBathroomScore,
+          foodAvailable: selectedFoodAvailable,
+          foodRating: selectedFoodScore,
+          vibe: selectedVibe,
+          note: document.getElementById('ratingNoteInput').value.trim(),
+          createdAt: Date.now()
+        };
+        barReviews.unshift(review);
+        if (db && currentUser) {
+          try {
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'bar_reviews', `rev_${Date.now()}_${currentUser.uid.slice(0, 6)}`), review);
+          } catch (err) {
+            console.error('Review save error:', err);
+          }
+        }
         badgeCounters.reviews = (badgeCounters.reviews || 0) + 1;
         if (selectedVibe === 'Divey') badgeCounters.divey = (badgeCounters.divey || 0) + 1;
         if (selectedVibe === 'Bougie') badgeCounters.bougie = (badgeCounters.bougie || 0) + 1;
@@ -1698,9 +1789,23 @@
       DEFAULT_CRAWLS.forEach(c => { const opt = document.createElement('option'); opt.value = c.title; opt.textContent = c.title; suggestSelect.appendChild(opt); });
       navSuggestBtn.addEventListener('click', () => { renderSuggestionsList(); suggestModal.classList.remove('hidden'); });
       document.getElementById('closeSuggestModalBtn').addEventListener('click', () => suggestModal.classList.add('hidden'));
-      document.getElementById('submitSuggestionBtn').addEventListener('click', () => {
+      document.getElementById('submitSuggestionBtn').addEventListener('click', async () => {
         const name = document.getElementById('suggestBarName').value.trim(); if (!name) return;
-        suggestedBars.unshift({ barName: name, crawlTitle: suggestSelect.value });
+        const suggestion = {
+          barName: name,
+          crawlTitle: suggestSelect.value,
+          address: document.getElementById('suggestBarAddress').value.trim(),
+          reason: document.getElementById('suggestBarReason').value.trim(),
+          createdAt: Date.now()
+        };
+        suggestedBars.unshift(suggestion);
+        if (db && currentUser) {
+          try {
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'bar_suggestions', `sug_${Date.now()}_${currentUser.uid.slice(0, 6)}`), suggestion);
+          } catch (err) {
+            console.error('Suggestion save error:', err);
+          }
+        }
         badgeCounters.suggestions = (badgeCounters.suggestions || 0) + 1; saveBadgeCounters();
         renderSuggestionsList(); document.getElementById('suggestBarName').value = ''; showToast(`Submitted ${name}!`);
       });
