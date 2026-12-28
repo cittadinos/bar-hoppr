@@ -661,6 +661,21 @@
     </div>
   </div>
 
+  <!-- Badge Unlocked Pop-Up Modal -->
+  <div id="badgeUnlockedModal" class="hidden fixed inset-0 z-[75] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-gradient-to-b from-amber-950 to-night-950 border border-amber-400/70 rounded-3xl p-6 text-center space-y-4 shadow-[0_0_45px_rgba(251,191,36,0.3)]">
+      <div id="badgeModalIcon" class="text-6xl">🏆</div>
+      <div class="space-y-1">
+        <div class="inline-block px-3 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-[10px] font-black uppercase tracking-wider text-amber-300">Badge Unlocked!</div>
+        <h3 id="badgeModalTitle" class="text-2xl font-black text-white">Badge Name</h3>
+        <p id="badgeModalDesc" class="text-xs text-amber-100/80 leading-relaxed">Achievement unlocked!</p>
+      </div>
+      <button id="dismissBadgeModalBtn" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 hover:brightness-110 text-night-950 font-black text-sm shadow transition active:scale-95">
+        Awesome! 🎉
+      </button>
+    </div>
+  </div>
+
   <!-- Toast Notification Banner -->
   <div id="toastBanner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[60] max-w-sm w-[90%] px-4 py-2.5 rounded-2xl bg-night-800/95 border border-emerald-400/50 text-xs font-extrabold text-white text-center shadow-[0_8px_24px_rgba(0,0,0,0.6)]">
     <span id="toastMessage"></span>
@@ -809,6 +824,9 @@
     let trainStopCheckIns = new Set(JSON.parse(localStorage.getItem('barHopprTrainCheckIns') || '[]'));
     let completedCrawlIds = new Set(JSON.parse(localStorage.getItem('barHopprCompletedCrawls') || '[]'));
     let badgeCounters = JSON.parse(localStorage.getItem('barHopprBadgeCounters') || '{"reviews":0,"divey":0,"bougie":0,"suggestions":0,"squadCreated":false,"customCreated":false,"munchiesUsed":false}');
+    let seenUnlockedBadges = new Set(JSON.parse(localStorage.getItem('barHopprSeenBadges') || '[]'));
+    let badgePopupQueue = [];
+    let badgesInitialized = false;
     let upvotedSuggestionIds = new Set(JSON.parse(localStorage.getItem('barHopprUpvotedSuggestions') || '[]'));
 
     let savedHomeAddress = localStorage.getItem('barHopprHomeAddress') || '';
@@ -1141,6 +1159,36 @@
           <span class="text-xl">${b.icon}</span>
           <div class="min-w-0"><div class="text-[11px] font-extrabold truncate">${b.title}</div><div class="text-[9px] text-slate-400 truncate">${b.unlocked ? 'Unlocked!' : b.desc}</div></div>
         </div>`).join('');
+
+      // Check for newly unlocked badges and queue celebration pop-up
+      if (!badgesInitialized) {
+        badges.filter(b => b.unlocked).forEach(b => seenUnlockedBadges.add(b.title));
+        localStorage.setItem('barHopprSeenBadges', JSON.stringify([...seenUnlockedBadges]));
+        badgesInitialized = true;
+      } else {
+        let newlyUnlocked = false;
+        badges.forEach(b => {
+          if (b.unlocked && !seenUnlockedBadges.has(b.title)) {
+            seenUnlockedBadges.add(b.title);
+            badgePopupQueue.push(b);
+            newlyUnlocked = true;
+          }
+        });
+        if (newlyUnlocked) {
+          localStorage.setItem('barHopprSeenBadges', JSON.stringify([...seenUnlockedBadges]));
+          showNextBadgePopup();
+        }
+      }
+    }
+
+    function showNextBadgePopup() {
+      const modal = document.getElementById('badgeUnlockedModal');
+      if (!modal || !modal.classList.contains('hidden') || badgePopupQueue.length === 0) return;
+      const badge = badgePopupQueue.shift();
+      document.getElementById('badgeModalIcon').textContent = badge.icon;
+      document.getElementById('badgeModalTitle').textContent = badge.title;
+      document.getElementById('badgeModalDesc').textContent = badge.desc;
+      modal.classList.remove('hidden');
     }
 
     function openFoodFinderUrl(query) {
@@ -1768,6 +1816,57 @@
       document.getElementById('closeRecapModalBtn').addEventListener('click', () => document.getElementById('recapModal').classList.add('hidden'));
       document.getElementById('dismissHydrationBtn').addEventListener('click', () => {
         document.getElementById('hydrationModal').classList.add('hidden');
+      });
+      document.getElementById('dismissBadgeModalBtn').addEventListener('click', () => {
+        document.getElementById('badgeUnlockedModal').classList.add('hidden');
+        showNextBadgePopup();
+      });
+
+      // Munchies Finder Modal & Map Choice
+      const updateMunchiesMapChoiceUI = () => {
+        document.querySelectorAll('#munchiesMapChoice [data-munchies-app]').forEach(btn => {
+          const active = btn.getAttribute('data-munchies-app') === (preferredNavApp === 'apple' ? 'apple' : 'google');
+          btn.className = active
+            ? 'py-2 px-3 rounded-xl bg-amber-400 text-night-950 font-black text-xs border border-amber-300 transition'
+            : 'py-2 px-3 rounded-xl bg-night-800 text-slate-300 font-bold text-xs border border-slate-700 transition';
+        });
+      };
+      navFoodBtn.addEventListener('click', () => {
+        updateMunchiesMapChoiceUI();
+        foodModal.classList.remove('hidden');
+      });
+      document.getElementById('closeFoodModalBtn').addEventListener('click', () => foodModal.classList.add('hidden'));
+      document.querySelectorAll('#munchiesMapChoice [data-munchies-app]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          preferredNavApp = btn.getAttribute('data-munchies-app');
+          localStorage.setItem('barHopprNavApp', preferredNavApp);
+          updateMunchiesMapChoiceUI();
+          updateNavAppModalUI();
+          showToast(`Munchies will open in ${preferredNavApp === 'apple' ? 'Apple Maps' : 'Google Maps'}`);
+        });
+      });
+      document.querySelectorAll('#foodQuickButtons [data-food-query]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openFoodFinderUrl(btn.getAttribute('data-food-query'));
+        });
+      });
+      document.getElementById('customFoodSearchBtn').addEventListener('click', () => {
+        const q = document.getElementById('customFoodInput').value.trim();
+        if (!q) { showToast('Enter what you are craving first!'); return; }
+        openFoodFinderUrl(q);
+      });
+
+      // Route Store & Rating Modal Open/Close
+      document.getElementById('openStoreModalBtn').addEventListener('click', openRouteStore);
+      document.getElementById('closeStoreModalBtn').addEventListener('click', () => storeModal.classList.add('hidden'));
+      document.getElementById('closeRatingModalBtn').addEventListener('click', () => ratingModal.classList.add('hidden'));
+
+      // Allow tapping dark backdrop outside any modal to close it
+      [navAppModal, customizeCrawlModal, foodModal, squadModal, storeModal, ratingModal, suggestModal, feedbackModal, document.getElementById('tabSplitModal'), document.getElementById('recapModal')].forEach(modalEl => {
+        if (!modalEl) return;
+        modalEl.addEventListener('click', (e) => {
+          if (e.target === modalEl) modalEl.classList.add('hidden');
+        });
       });
       document.getElementById('copyRecapBtn').addEventListener('click', () => {
         const visitedNames = [...visitedStops].map(idx => activeCrawl.stops[idx]?.name).filter(Boolean);
