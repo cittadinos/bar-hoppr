@@ -153,8 +153,8 @@
           <path d="M102 124L123 166L144 124H102Z" fill="#365314"/>
           <path d="M92 122L123 168L98 174L78 140Z" fill="#18181b" stroke="#52525b" stroke-width="2"/>
           <path d="M154 122L123 168L148 174L168 140Z" fill="#18181b" stroke="#52525b" stroke-width="2"/>
-          <circle cx="88" cy="138" r="2.5" fill="#e4e4e7"/><circle cx="95" cy="150" r="2.5" fill="#e4e4e7"/>
-          <circle cx="158" cy="138" r="2.5" fill="#e4e4e7"/><circle cx="151" cy="150" r="2.5" fill="#e4e4e7"/>
+          <circle cx="88" cy="138" r="2.5" fill="#e4e7e7"/><circle cx="95" cy="150" r="2.5" fill="#e4e7e7"/>
+          <circle cx="158" cy="138" r="2.5" fill="#e4e7e7"/><circle cx="151" cy="150" r="2.5" fill="#e4e7e7"/>
           <line x1="130" y1="165" x2="142" y2="204" stroke="#a1a1aa" stroke-width="3" stroke-dasharray="3 2"/>
           <path d="M62 94C62 66 88 50 123 50C158 50 184 66 184 94C184 120 158 134 123 134C88 134 62 120 62 94Z" fill="url(#frogSkin)" stroke="#052e16" stroke-width="3"/>
           <circle cx="74" cy="96" r="3" fill="#052e16" fill-opacity="0.6"/>
@@ -219,21 +219,27 @@
   <div id="appShell" class="w-full max-w-md min-h-screen flex flex-col bg-gradient-to-b from-slate-800 via-slate-900 to-slate-800 border-x border-slate-700/80 shadow-[0_0_50px_rgba(0,0,0,0.6)] relative pb-24">
 
     <header class="sticky top-0 z-30 bg-slate-800/95 backdrop-blur-md border-b border-emerald-400/30 px-4 py-3 flex items-center justify-between">
-      <div class="flex items-center gap-2.5" id="reopenSplashBtn" role="button" tabindex="0" title="View Splash Screen">
+      <div class="flex items-center gap-2" id="reopenSplashBtn" role="button" tabindex="0" title="View Splash Screen">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 via-green-800 to-zinc-900 border border-emerald-400/40 flex items-center justify-center shadow-[0_0_12px_rgba(34,197,94,0.3)]">
           <span class="text-xl" role="img" aria-label="Frog">🐸</span>
         </div>
         <div class="font-display font-extrabold text-base leading-none text-white tracking-tight">Bar Hoppr</div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button id="openFeedbackModalBtn" class="px-2.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-xs font-extrabold text-sky-200 flex items-center gap-1 transition active:scale-95" title="Send App Feedback">
-          <i class="ph-fill ph-chat-circle-text text-sky-300 text-base"></i>
-          <span class="hidden sm:inline">Feedback</span>
+      <div class="flex items-center gap-1.5">
+        <button id="openBadgesModalBtn" class="px-2 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-xs font-extrabold text-amber-200 flex items-center gap-1 transition active:scale-95" title="View Earned Badges">
+          <i class="ph-fill ph-trophy text-amber-300 text-base"></i>
+          <span id="headerBadgesCount" class="text-[11px]">0/20</span>
         </button>
-        <button id="openStoreModalBtn" class="px-3 py-2 rounded-xl bg-gradient-to-r from-amber-500/20 to-purple-500/20 border border-amber-400/50 text-xs font-extrabold text-amber-300 flex items-center gap-1.5 transition active:scale-95">
+        <button id="openAccountModalBtn" class="px-2 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-xs font-extrabold text-emerald-200 flex items-center gap-1 transition active:scale-95" title="Account & Sign In">
+          <i class="ph-fill ph-user-circle text-emerald-300 text-base"></i>
+          <span id="headerAccountLabel" class="hidden sm:inline">Account</span>
+        </button>
+        <button id="openFeedbackModalBtn" class="px-2 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-xs font-extrabold text-sky-200 flex items-center gap-1 transition active:scale-95" title="Send App Feedback">
+          <i class="ph-fill ph-chat-circle-text text-sky-300 text-base"></i>
+        </button>
+        <button id="openStoreModalBtn" class="px-2.5 py-2 rounded-xl bg-gradient-to-r from-amber-500/20 to-purple-500/20 border border-amber-400/50 text-xs font-extrabold text-amber-300 flex items-center gap-1 transition active:scale-95" title="Route Store">
           <i class="ph-fill ph-storefront text-amber-400 text-base"></i>
-          <span class="hidden sm:inline">More Routes</span>
         </button>
       </div>
     </header>
@@ -294,7 +300,7 @@
           </div>
         </div>
 
-        <!-- Quick Tools Row: Drink Tally, Spin Wheel, Split Tab, Recap -->
+        <!-- Quick Tools Row -->
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
           <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-night-900 border border-slate-700 shrink-0">
             <span class="text-[10px] font-bold text-slate-300">🍺 Drinks</span>
@@ -399,6 +405,62 @@
   </div>
 
   <!-- MODALS -->
+  <!-- All Badges Modal -->
+  <div id="badgesModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-md max-h-[88vh] flex flex-col bg-gradient-to-b from-night-900 to-night-950 border border-amber-500/40 rounded-3xl p-5 space-y-4">
+      <div class="flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-extrabold text-base text-white">Your Earned Badges</h3>
+          <p id="badgesModalSubtitle" class="text-[11px] text-amber-300 font-medium">0 of 20 Unlocked</p>
+        </div>
+        <button id="closeBadgesModalBtn" type="button" class="p-1.5 rounded-lg bg-night-800 text-slate-400 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
+      </div>
+      <div id="badgesModalGrid" class="flex-1 overflow-y-auto grid grid-cols-2 gap-2 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- Account & Sign-In Modal -->
+  <div id="accountModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-md max-h-[88vh] overflow-y-auto bg-gradient-to-b from-night-900 to-night-950 border border-emerald-500/40 rounded-3xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-base text-white">Bar Hoppr Account</h3>
+          <p class="text-[11px] text-emerald-300 font-medium">Sync your badges, crawls &amp; squad across devices</p>
+        </div>
+        <button id="closeAccountModalBtn" type="button" class="p-1.5 rounded-lg bg-night-800 text-slate-400 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
+      </div>
+      <div id="accountSignedInView" class="hidden p-4 rounded-2xl bg-emerald-950/40 border border-emerald-500/40 space-y-3">
+        <div class="flex items-center gap-3">
+          <div id="accountAvatarInitials" class="w-11 h-11 rounded-full bg-emerald-500 text-night-950 font-black text-sm flex items-center justify-center shrink-0">BH</div>
+          <div class="min-w-0">
+            <div id="accountDisplayName" class="text-sm font-extrabold text-white truncate">Signed In</div>
+            <div id="accountEmailDisplay" class="text-[11px] text-emerald-300 truncate">Synced to Cloud</div>
+          </div>
+        </div>
+        <button id="accountSignOutBtn" type="button" class="w-full py-2.5 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-200 font-bold text-xs">Sign Out</button>
+      </div>
+      <div id="accountAuthOptions" class="space-y-3">
+        <button id="googleSignInBtn" type="button" class="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-extrabold text-xs flex items-center justify-center gap-2.5 shadow transition active:scale-95">
+          <i class="ph-bold ph-google-logo text-base"></i><span>Continue with Google</span>
+        </button>
+        <button id="appleSignInBtn" type="button" class="w-full py-3 px-4 rounded-xl bg-black hover:bg-zinc-900 border border-zinc-700 text-white font-extrabold text-xs flex items-center justify-center gap-2.5 shadow transition active:scale-95">
+          <i class="ph-fill ph-apple-logo text-base"></i><span>Continue with Apple</span>
+        </button>
+        <div class="relative flex items-center py-1">
+          <div class="flex-grow border-t border-slate-700"></div>
+          <span class="shrink mx-3 text-[10px] font-bold uppercase text-slate-400">Or with email</span>
+          <div class="flex-grow border-t border-slate-700"></div>
+        </div>
+        <input id="accountEmailInput" type="email" placeholder="Email address" class="w-full px-3.5 py-2.5 rounded-xl bg-night-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-400" />
+        <input id="accountPasswordInput" type="password" placeholder="Password (min 6 characters)" class="w-full px-3.5 py-2.5 rounded-xl bg-night-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-400" />
+        <div class="grid grid-cols-2 gap-2">
+          <button id="emailSignInBtn" type="button" class="py-2.5 rounded-xl bg-emerald-500 text-night-950 font-black text-xs">Sign In</button>
+          <button id="emailSignUpBtn" type="button" class="py-2.5 rounded-xl bg-night-800 border border-emerald-500/40 text-emerald-300 font-bold text-xs">Create Account</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="navAppModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
     <div class="w-full max-w-md bg-gradient-to-b from-night-900 to-night-950 border border-sky-500/40 rounded-3xl p-5 space-y-4">
       <div class="flex items-center justify-between">
@@ -650,7 +712,7 @@
     </div>
   </div>
 
-  <!-- Hydration Reminder Pop-Up Modal (Must Clear Before Continuing) -->
+  <!-- Hydration Reminder Pop-Up Modal -->
   <div id="hydrationModal" class="hidden fixed inset-0 z-[70] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-gradient-to-b from-cyan-950 to-night-950 border border-cyan-400/60 rounded-3xl p-6 text-center space-y-4 shadow-[0_0_40px_rgba(34,211,238,0.25)]">
       <div class="text-5xl">💧</div>
@@ -688,7 +750,11 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getAuth, signInAnonymously, signInWithCustomToken,
+      GoogleAuthProvider, OAuthProvider, signInWithPopup, linkWithPopup,
+      createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const DEFAULT_CRAWLS = [
@@ -789,6 +855,88 @@
         { name: '1776 Restaurant', address: '397 W Virginia St, Crystal Lake, IL 60014', county: 'McHenry', waterAccess: false, hours: 'Tue–Sun 11 AM–10 PM', payment: 'Cards & Cash', lat: 42.2389, lng: -88.3340 },
         { name: 'Raue Center Lounge', address: '26 N Williams St, Crystal Lake, IL 60014', county: 'McHenry', waterAccess: false, hours: 'Event Hours', payment: 'Cards & Cash', lat: 42.2422, lng: -88.3177 },
         { name: 'Finn McCool’s', address: '72 N Williams St, Crystal Lake, IL 60014', county: 'McHenry', waterAccess: false, hours: 'Daily 11 AM–2 AM', payment: 'Cards & Cash', lat: 42.2432, lng: -88.3178 }
+      ]},
+      { id: 'chain-o-lakes-boat-loop', title: "Chain o' Lakes Boat-Only Summer Loop", primaryCounty: 'Lake', price: '$1.99', badge: '🚤 Summer Boat Loop', description: '6-stop waterfront-only crawl accessible strictly by boat across the Chain o’ Lakes and Fox River.', estimatedTime: '5–6 hrs', isPurchasedPack: true, stops: [
+        { name: 'Electric Harbor', address: '38470 N Columbia Bay Rd, Lake Villa, IL 60046', county: 'Lake', waterAccess: true, hours: 'Sun–Thu 11 AM–1 AM • Fri–Sat 11 AM–2 AM', payment: 'Cards & Cash', lat: 42.4488, lng: -88.1189 },
+        { name: 'Sunset Grill', address: '25276 W Grass Lake Rd, Antioch, IL 60002', county: 'Lake', waterAccess: true, hours: 'Wed–Thu 3 PM–9 PM • Fri–Sun 11 AM–9 PM', payment: 'Cards & Cash', lat: 42.4414, lng: -88.1492 },
+        { name: "Captain's Quarters", address: '38283 N Bolton Pl, Antioch, IL 60002', county: 'Lake', waterAccess: true, hours: 'Sun–Thu 11 AM–1 AM • Fri–Sat 11 AM–2 AM', payment: 'Cards & Cash', lat: 42.4452, lng: -88.1656 },
+        { name: "Kief's Reef", address: '3505 S Wright Rd, McHenry, IL 60050', county: 'McHenry', waterAccess: true, hours: 'Daily 10:30 AM–2 AM', payment: 'Cards & Cash', lat: 42.2979, lng: -88.2341 },
+        { name: 'Broken Oar Marina Bar & Grill', address: '614 Rawson Bridge Rd, Port Barrington, IL 60010', county: 'McHenry', waterAccess: true, hours: 'Daily 11 AM–2 AM', payment: 'Cards & Cash', lat: 42.2448, lng: -88.2145 },
+        { name: "Hermann's Rest-A-While", address: '300 Center St, Port Barrington, IL 60010', county: 'Lake', waterAccess: true, hours: 'Daily 11 AM–3 AM', payment: 'Cards & Cash', lat: 42.2564, lng: -88.2198 }
+      ]},
+      { id: 'lake-mchenry-brewery-trail', title: 'Lake & McHenry Brewery Trail', primaryCounty: 'Lake', price: '$1.99', badge: '🍺 Brewery Trail', description: '7-stop craft beer road trip hitting the top local taprooms and biergartens in both counties.', estimatedTime: '5–6 hrs', isPurchasedPack: true, stops: [
+        { name: 'Phase Three Brewing', address: '932 Donata Ct, Lake Zurich, IL 60047', county: 'Lake', waterAccess: false, hours: 'Wed–Sun taproom hours', payment: 'Cards & Cash', lat: 42.1982, lng: -88.0815 },
+        { name: 'Roaring Table Brewing', address: '739 W IL-22, Lake Zurich, IL 60047', county: 'Lake', waterAccess: false, hours: 'Tue–Sun taproom hours', payment: 'Cards & Cash', lat: 42.1945, lng: -88.1062 },
+        { name: 'Buffalo Creek Brewing', address: '360 Historical Ln, Long Grove, IL 60047', county: 'Lake', waterAccess: false, hours: 'Wed–Sun taproom & biergarten', payment: 'Cards & Cash', lat: 42.1786, lng: -87.9974 },
+        { name: 'Light the Lamp Brewery', address: '2 S Lake St, Grayslake, IL 60030', county: 'Lake', waterAccess: false, hours: 'Wed–Sun taproom hours', payment: 'Cards & Cash', lat: 42.3442, lng: -88.0425 },
+        { name: 'Crystal Lake Brewing', address: '150 N Main St, Crystal Lake, IL 60014', county: 'McHenry', waterAccess: false, hours: 'Tue–Sun 12 PM–11 PM', payment: 'Cards & Cash', lat: 42.2441, lng: -88.3168 },
+        { name: 'Scorched Earth Brewing Co.', address: '203 Berg St, Algonquin, IL 60002', county: 'McHenry', waterAccess: false, hours: 'Wed–Sun taproom hours', payment: 'Cards & Cash', lat: 42.1642, lng: -88.2995 },
+        { name: 'Cary Ale House & Brewing Co.', address: '208 W Main St, Cary, IL 60013', county: 'McHenry', waterAccess: false, hours: 'Tue–Sun 11:30 AM–10 PM', payment: 'Cards & Cash', lat: 42.2123, lng: -88.2408 }
+      ]},
+      { id: 'cash-only-dive-crawl', title: 'Ultimate Cash-Only Dive Bar Crawl', primaryCounty: 'Lake', price: '$1.99', badge: '💵 Cash-Only Dives', description: '8 of the grittiest, no-frills cash-only neighborhood taverns across Lake and McHenry counties.', estimatedTime: '4.5–5.5 hrs', isPurchasedPack: true, stops: [
+        { name: 'PMO Club', address: '37476 IL-59, Lake Villa, IL 60046', county: 'Lake', waterAccess: false, hours: 'Sun–Thu 12 PM–1 AM • Fri–Sat 12 PM–2 AM', payment: 'Cash Only', lat: 42.4328, lng: -88.1270 },
+        { name: 'Sams Sip N Go', address: '27970 Greenwood Ave, Spring Grove, IL 60081', county: 'McHenry', waterAccess: false, hours: 'Sun–Thu 11 AM–1 AM • Fri–Sat 11 AM–2 AM', payment: 'Cash Only', lat: 42.4437, lng: -88.2087 },
+        { name: 'HoneyBee Lounge', address: '30 S Route 12, Fox Lake, IL 60020', county: 'Lake', waterAccess: false, hours: 'Sun–Thu 11 AM–1 AM • Fri–Sat 11 AM–2 AM', payment: 'Cash Only', lat: 42.3958, lng: -88.1834 },
+        { name: 'National Athletic Club', address: '26415 W Cedar Lake Rd, Ingleside, IL 60041', county: 'Lake', waterAccess: false, hours: 'Wed–Sun 12 PM–2 AM', payment: 'Cash Only', lat: 42.3739, lng: -88.1731 },
+        { name: 'Hello Folks', address: '25526 W Cedar Lake Rd, Ingleside, IL 60041', county: 'Lake', waterAccess: false, hours: 'Sun–Thu 12 PM–1 AM • Fri–Sat 12 PM–2 AM', payment: 'Cash Only', lat: 42.3725, lng: -88.1539 },
+        { name: 'Dwight House', address: '25442 W Cedar Lake Rd, Ingleside, IL 60041', county: 'Lake', waterAccess: false, hours: 'Daily 11 AM–3 AM', payment: 'Cash Only', lat: 42.3721, lng: -88.1522 },
+        { name: "Roy's Long Lake Inn", address: '24801 N Sunset Ave, Ingleside, IL 60041', county: 'Lake', waterAccess: true, hours: 'Daily 11 AM–2 AM', payment: 'Cash Only', lat: 42.3792, lng: -88.1367 },
+        { name: 'Old Bridge Tavern', address: '1334 N Riverside Dr, McHenry, IL 60050', county: 'McHenry', waterAccess: true, hours: 'Daily 7 AM–2 AM', payment: 'Cash Only', lat: 42.3471, lng: -88.2612 }
+      ]},
+      { id: 'downtown-libertyville-crawl', title: 'Downtown Libertyville Crawl', primaryCounty: 'Lake', price: '$1.99', badge: '🍸 Milwaukee Ave', description: '6-stop walkable crawl featuring upscale pubs, cocktail lounges, and lively patios along Milwaukee Ave.', estimatedTime: '3.5–4.5 hrs', isPurchasedPack: true, stops: [
+        { name: "O'Toole's of Libertyville", address: '412 N Milwaukee Ave, Libertyville, IL 60048', county: 'Lake', waterAccess: false, hours: 'Daily 11 AM–2 AM', payment: 'Cards & Cash', lat: 42.2873, lng: -87.9542 },
+        { name: "Mickey Finn's Brewery", address: '345 N Milwaukee Ave, Libertyville, IL 60048', county: 'Lake', waterAccess: false, hours: 'Daily 11 AM–1 AM', payment: 'Cards & Cash', lat: 42.2866, lng: -87.9535 },
+        { name: 'Shakou Libertyville', address: '625 N Milwaukee Ave, Libertyville, IL 60048', county: 'Lake', waterAccess: false, hours: 'Daily 11:30 AM–11 PM', payment: 'Cards & Cash', lat: 42.2896, lng: -87.9539 },
+        { name: 'The Joyful Goat', address: '516 N Milwaukee Ave, Libertyville, IL 60048', county: 'Lake', waterAccess: false, hours: 'Daily 11 AM–1 AM', payment: 'Cards & Cash', lat: 42.2882, lng: -87.9544 },
+        { name: 'Pizzeria DeVille', address: '404 N Milwaukee Ave, Libertyville, IL 60048', county: 'Lake', waterAccess: false, hours: 'Daily 11:30 AM–10 PM', payment: 'Cards & Cash', lat: 42.2871, lng: -87.9542 },
+        { name: 'Firkin', address: '515 N Milwaukee Ave, Libertyville, IL 60048', county: 'Lake', waterAccess: false, hours: 'Daily 11 AM–12 AM', payment: 'Cards & Cash', lat: 42.2882, lng: -87.9536 }
+      ]},
+      { id: 'lake-zurich-main-crawl', title: 'Lake Zurich & Main St. Crawl', primaryCounty: 'Lake', price: '$1.99', badge: '🌅 Lakeside & Craft', description: '5-stop mix of craft breweries, lake-view patios, and late-night locals around Lake Zurich.', estimatedTime: '3–4 hrs', isPurchasedPack: true, stops: [
+        { name: 'Phase Three Brewing', address: '932 Donata Ct, Lake Zurich, IL 60047', county: 'Lake', waterAccess: false, hours: 'Wed–Sun taproom hours', payment: 'Cards & Cash', lat: 42.1982, lng: -88.0815 },
+        { name: 'Roaring Table Brewing', address: '739 W IL-22, Lake Zurich, IL 60047', county: 'Lake', waterAccess: false, hours: 'Tue–Sun taproom hours', payment: 'Cards & Cash', lat: 42.1945, lng: -88.1062 },
+        { name: 'Scoreboard Bar & Grill', address: '355 S Rand Rd, Lake Zurich, IL 60047', county: 'Lake', waterAccess: false, hours: 'Daily 11 AM–2 AM', payment: 'Cards & Cash', lat: 42.1892, lng: -88.0865 },
+        { name: 'Knob Hill', address: '210 N Rand Rd, Lake Zurich, IL 60047', county: 'Lake', waterAccess: false, hours: 'Daily 11 AM–2 AM', payment: 'Cards & Cash', lat: 42.1998, lng: -88.0938 },
+        { name: 'Breezewald / Lake Zurich Promenade', address: 'Main St, Lake Zurich, IL 60047', county: 'Lake', waterAccess: true, hours: 'Seasonal Hours', payment: 'Cards & Cash', lat: 42.1971, lng: -88.0954 }
+      ]},
+      { id: 'historic-long-grove-crawl', title: 'Historic Long Grove Crawl', primaryCounty: 'Lake', price: '$1.99', badge: '🍺 Historic Village', description: '4-stop cobblestone village hop with Illinois’ oldest operating tavern, wine bars, and a massive biergarten.', estimatedTime: '2.5–3.5 hrs', isPurchasedPack: true, stops: [
+        { name: 'Buffalo Creek Brewing', address: '360 Historical Ln, Long Grove, IL 60047', county: 'Lake', waterAccess: false, hours: 'Wed–Sun taproom & biergarten', payment: 'Cards & Cash', lat: 42.1786, lng: -87.9974 },
+        { name: 'Village Tavern', address: '135 Old McHenry Rd, Long Grove, IL 60047', county: 'Lake', waterAccess: false, hours: 'Daily 11 AM–10 PM', payment: 'Cards & Cash', lat: 42.1795, lng: -87.9985 },
+        { name: 'Corked Wine Bar', address: '230 Robert Parker Coffin Rd, Long Grove, IL 60047', county: 'Lake', waterAccess: false, hours: 'Wed–Sun hours vary', payment: 'Cards & Cash', lat: 42.1792, lng: -87.9992 },
+        { name: 'Chatter Box of Long Grove', address: '330 Old McHenry Rd, Long Grove, IL 60047', county: 'Lake', waterAccess: false, hours: 'Daily 11 AM–2 AM', payment: 'Cards & Cash', lat: 42.1782, lng: -87.9988 }
+      ]},
+      { id: 'grayslake-third-lake-loop', title: 'Grayslake & Third Lake Loop', primaryCounty: 'Lake', price: '$1.99', badge: '🏒 Town Square Loop', description: '5-stop route blending relaxed Center St. town square pubs with Jesse Oaks’ huge outdoor patio.', estimatedTime: '3–4 hrs', isPurchasedPack: true, stops: [
+        { name: 'First Draft', address: '250 Center St, Grayslake, IL 60030', county: 'Lake', waterAccess: false, hours: 'Tue–Sun 11 AM–1 AM', payment: 'Cards & Cash', lat: 42.3446, lng: -88.0419 },
+        { name: 'Jesse Oaks Food & Drink', address: '18490 W Old Gages Lake Rd, Gages Lake, IL 60030', county: 'Lake', waterAccess: false, hours: 'Daily 11 AM–2 AM', payment: 'Cards & Cash', lat: 42.3568, lng: -87.9922 },
+        { name: 'The Vine Martini & Wine Bar', address: '101 Center St, Grayslake, IL 60030', county: 'Lake', waterAccess: false, hours: 'Tue–Sun 4 PM–11 PM', payment: 'Cards & Cash', lat: 42.3444, lng: -88.0402 },
+        { name: 'Light the Lamp Brewery', address: '2 S Lake St, Grayslake, IL 60030', county: 'Lake', waterAccess: false, hours: 'Wed–Sun taproom hours', payment: 'Cards & Cash', lat: 42.3442, lng: -88.0425 },
+        { name: "Emil's Tavern on Center", address: '161 Center St, Grayslake, IL 60030', county: 'Lake', waterAccess: false, hours: 'Daily 11 AM–1 AM', payment: 'Cards & Cash', lat: 42.3445, lng: -88.0411 }
+      ]},
+      { id: 'woodstock-square-crawl', title: 'Woodstock Square Crawl', primaryCounty: 'McHenry', price: '$1.99', badge: '🎬 Historic Square', description: '6-stop walkable crawl around the iconic movie-set square with historic taverns, pour-walls, and dive bars.', estimatedTime: '3.5–4.5 hrs', isPurchasedPack: true, stops: [
+        { name: "Ortmann's Red Iron Tavern", address: '101 E Church St, Woodstock, IL 60098', county: 'McHenry', waterAccess: false, hours: 'Daily 11 AM–1 AM', payment: 'Cards & Cash', lat: 42.3156, lng: -88.4472 },
+        { name: 'Public House of Woodstock', address: '101 N Johnson St, Woodstock, IL 60098', county: 'McHenry', waterAccess: false, hours: 'Daily 11 AM–10 PM', payment: 'Cards & Cash', lat: 42.3152, lng: -88.4488 },
+        { name: 'Benton Street Tap', address: '219 N Benton St, Woodstock, IL 60098', county: 'McHenry', waterAccess: false, hours: 'Daily 11 AM–2 AM', payment: 'Cards & Cash', lat: 42.3161, lng: -88.4476 },
+        { name: 'DC Cobbs Woodstock', address: '226 Main St, Woodstock, IL 60098', county: 'McHenry', waterAccess: false, hours: 'Daily 11 AM–1 AM', payment: 'Cards & Cash', lat: 42.3155, lng: -88.4485 },
+        { name: 'Main Street PourHouse', address: '214 Main St, Woodstock, IL 60098', county: 'McHenry', waterAccess: false, hours: 'Tue–Sun 11 AM–10 PM', payment: 'Cards & Cash', lat: 42.3154, lng: -88.4482 },
+        { name: 'Castaways', address: '217 N Benton St, Woodstock, IL 60098', county: 'McHenry', waterAccess: false, hours: 'Daily 11 AM–2 AM', payment: 'Cards & Cash', lat: 42.3160, lng: -88.4477 }
+      ]},
+      { id: 'algonquin-fox-river-crawl', title: 'Algonquin & Fox River Crawl', primaryCounty: 'McHenry', price: '$1.99', badge: '🌊 Riverfront & Main', description: '5-stop crawl featuring riverfront decks, downtown Main Street pubs, and craft cocktails in Algonquin.', estimatedTime: '3.5–4 hrs', isPurchasedPack: true, stops: [
+        { name: 'Whiskey & Wine', address: '104 S Main St, Algonquin, IL 60102', county: 'McHenry', waterAccess: false, hours: 'Tue–Sun hours vary', payment: 'Cards & Cash', lat: 42.1649, lng: -88.2945 },
+        { name: 'Port Edward Restaurant (Deck)', address: '20 W Algonquin Rd, Algonquin, IL 60102', county: 'McHenry', waterAccess: true, hours: 'Tue–Sun 11:30 AM–9 PM', payment: 'Cards & Cash', lat: 42.1656, lng: -88.2952 },
+        { name: 'Creekside Tap', address: '203 S Main St, Algonquin, IL 60102', county: 'McHenry', waterAccess: false, hours: 'Daily 11 AM–2 AM', payment: 'Cards & Cash', lat: 42.1641, lng: -88.2942 },
+        { name: 'Scorched Earth Brewing Co.', address: '203 Berg St, Algonquin, IL 60102', county: 'McHenry', waterAccess: false, hours: 'Wed–Sun taproom hours', payment: 'Cards & Cash', lat: 42.1642, lng: -88.2995 },
+        { name: 'Bullseye Pub & Eatery', address: '119 S Main St, Algonquin, IL 60102', county: 'McHenry', waterAccess: false, hours: 'Daily 11 AM–2 AM', payment: 'Cards & Cash', lat: 42.1647, lng: -88.2943 }
+      ]},
+      { id: 'cary-frg-river-run', title: 'Cary & Fox River Grove River Run', primaryCounty: 'McHenry', price: '$1.99', badge: '🚤 Metra & River Run', description: '4-stop laid-back McHenry County route near the Metra UP-NW line and the Fox River.', estimatedTime: '3–4 hrs', isPurchasedPack: true, stops: [
+        { name: 'Tracks Bar & Grill', address: '108 W Main St, Cary, IL 60013', county: 'McHenry', waterAccess: false, hours: 'Daily 11 AM–1 AM', payment: 'Cards & Cash', lat: 42.2121, lng: -88.2385 },
+        { name: 'Broken Oar Marina Bar & Grill', address: '614 Rawson Bridge Rd, Port Barrington, IL 60010', county: 'McHenry', waterAccess: true, hours: 'Daily 11 AM–2 AM', payment: 'Cards & Cash', lat: 42.2448, lng: -88.2145 },
+        { name: 'Cary Ale House & Brewing Co.', address: '208 W Main St, Cary, IL 60013', county: 'McHenry', waterAccess: false, hours: 'Tue–Sun 11:30 AM–10 PM', payment: 'Cards & Cash', lat: 42.2123, lng: -88.2408 },
+        { name: "Galati's Hideaway", address: '800 Feinberg Ct, Cary, IL 60013', county: 'McHenry', waterAccess: false, hours: 'Daily 11 AM–2 AM', payment: 'Cards & Cash', lat: 42.2089, lng: -88.2335 }
+      ]},
+      { id: 'richmond-spring-grove-hop', title: 'Richmond & Spring Grove Border Hop', primaryCounty: 'McHenry', price: '$1.99', badge: '🛣️ Border Tavern Hop', description: '4-stop country-road run hitting classic small-town Illinois taverns and border dives.', estimatedTime: '3.5–4.5 hrs', isPurchasedPack: true, stops: [
+        { name: "Paisano's", address: '5614 Broadway St, Richmond, IL 60071', county: 'McHenry', waterAccess: false, hours: 'Daily 11 AM–10 PM', payment: 'Cards & Cash', lat: 42.4782, lng: -88.3055 },
+        { name: "Doyle's Pub", address: '5604 Broadway St, Richmond, IL 60071', county: 'McHenry', waterAccess: false, hours: 'Daily 11 AM–2 AM', payment: 'Cards & Cash', lat: 42.4784, lng: -88.3051 },
+        { name: "Bling's Pub", address: '2201 US-12, Spring Grove, IL 60081', county: 'McHenry', waterAccess: false, hours: 'Daily 11 AM–2 AM', payment: 'Cards & Cash', lat: 42.4435, lng: -88.2385 },
+        { name: 'Sams Sip N Go', address: '27970 Greenwood Ave, Spring Grove, IL 60081', county: 'McHenry', waterAccess: false, hours: 'Sun–Thu 11 AM–1 AM • Fri–Sat 11 AM–2 AM', payment: 'Cash Only', lat: 42.4437, lng: -88.2087 }
       ]}
     ];
 
@@ -832,7 +980,6 @@
     let seenUnlockedBadges = new Set(JSON.parse(localStorage.getItem('barHopprSeenBadges') || '[]'));
     let badgePopupQueue = [];
     let badgesInitialized = false;
-    let upvotedSuggestionIds = new Set(JSON.parse(localStorage.getItem('barHopprUpvotedSuggestions') || '[]'));
 
     let savedHomeAddress = localStorage.getItem('barHopprHomeAddress') || '';
     let savedEmergencyPhone = localStorage.getItem('barHopprEmergencyPhone') || '';
@@ -857,6 +1004,8 @@
     const navAppModal = document.getElementById('navAppModal');
     const customizeCrawlModal = document.getElementById('customizeCrawlModal');
     const feedbackModal = document.getElementById('feedbackModal');
+    const badgesModal = document.getElementById('badgesModal');
+    const accountModal = document.getElementById('accountModal');
     let selectedFeedbackType = 'Love It';
     let selectedFeedbackRating = 0;
     const toastBanner = document.getElementById('toastBanner');
@@ -869,6 +1018,25 @@
       toastBanner.classList.remove('hidden');
       if (toastTimeout) clearTimeout(toastTimeout);
       toastTimeout = setTimeout(() => toastBanner.classList.add('hidden'), 2600);
+    }
+
+    function updateAccountUI() {
+      const signedInView = document.getElementById('accountSignedInView');
+      const authOptions = document.getElementById('accountAuthOptions');
+      const headerLabel = document.getElementById('headerAccountLabel');
+      const isLinked = currentUser && !currentUser.isAnonymous;
+      if (signedInView) signedInView.classList.toggle('hidden', !isLinked);
+      if (authOptions) authOptions.classList.toggle('hidden', !!isLinked);
+      if (isLinked) {
+        const name = currentUser.displayName || currentUser.email || 'Bar Hoppr User';
+        const initials = name.slice(0, 2).toUpperCase();
+        document.getElementById('accountAvatarInitials').textContent = initials;
+        document.getElementById('accountDisplayName').textContent = name;
+        document.getElementById('accountEmailDisplay').textContent = currentUser.email || 'Linked Account';
+        if (headerLabel) headerLabel.textContent = name.split(' ')[0].slice(0, 10);
+      } else if (headerLabel) {
+        headerLabel.textContent = 'Account';
+      }
     }
 
     function buildUberDeepLink(stop) {
@@ -922,6 +1090,7 @@
           : signInAnonymously(auth);
         signInPromise.then(cred => {
           currentUser = cred.user;
+          updateAccountUI();
           subscribeToCommunityData();
           loadUserCloudProgress();
           if (currentSquadCode) {
@@ -934,7 +1103,6 @@
 
     function subscribeToCommunityData() {
       if (!db || !currentUser) return;
-      // 1. Live Community Bar Ratings & Vibes
       if (unsubscribeReviews) unsubscribeReviews();
       const reviewsCol = collection(db, 'artifacts', appId, 'public', 'data', 'bar_reviews');
       unsubscribeReviews = onSnapshot(reviewsCol, (snapshot) => {
@@ -945,7 +1113,6 @@
         renderActiveCrawlDetails();
       }, (err) => console.error('Reviews sync error:', err));
 
-      // 2. Live Bar Suggestions
       if (unsubscribeSuggestions) unsubscribeSuggestions();
       const suggestCol = collection(db, 'artifacts', appId, 'public', 'data', 'bar_suggestions');
       unsubscribeSuggestions = onSnapshot(suggestCol, (snapshot) => {
@@ -959,7 +1126,6 @@
 
     function subscribeToSquad(code) {
       if (!db || !currentUser || !code) return;
-      // Live Squad Member List
       if (unsubscribeSquad) unsubscribeSquad();
       const membersCol = collection(db, 'artifacts', appId, 'public', 'data', `squad_${code}_members`);
       unsubscribeSquad = onSnapshot(membersCol, (snapshot) => {
@@ -974,7 +1140,6 @@
         renderSquadUI();
       }, (err) => console.error('Squad members sync error:', err));
 
-      // Live Shared Custom Crawls for this Squad
       if (unsubscribeSquadCrawls) unsubscribeSquadCrawls();
       const crawlsCol = collection(db, 'artifacts', appId, 'public', 'data', `squad_${code}_crawls`);
       unsubscribeSquadCrawls = onSnapshot(crawlsCol, (snapshot) => {
@@ -1048,10 +1213,7 @@
       const matches = barReviews.filter(r => r.barName === barName);
       if (matches.length === 0) return { count: 0, avgBathroom: null, hasFoodPct: 0, avgFood: null, topVibe: null };
       const vibeCounts = {};
-      let bathSum = 0;
-      let foodYes = 0;
-      let foodSum = 0;
-      let foodCount = 0;
+      let bathSum = 0, foodYes = 0, foodSum = 0, foodCount = 0;
       matches.forEach(r => {
         bathSum += Number(r.bathroomRating) || 0;
         if (r.foodAvailable) {
@@ -1063,8 +1225,7 @@
         }
         if (r.vibe) vibeCounts[r.vibe] = (vibeCounts[r.vibe] || 0) + 1;
       });
-      let topVibe = null;
-      let maxVibe = 0;
+      let topVibe = null, maxVibe = 0;
       Object.entries(vibeCounts).forEach(([v, c]) => {
         if (c > maxVibe) { maxVibe = c; topVibe = v; }
       });
@@ -1157,15 +1318,23 @@
       ];
 
       const unlockedCount = badges.filter(b => b.unlocked).length;
-      document.getElementById('badgesUnlockedCount').textContent = `${unlockedCount}/20 Badges`;
-      document.getElementById('totalCheckinsBadge').textContent = `${count} Check-In${count === 1 ? '' : 's'}`;
-      document.getElementById('badgesGrid').innerHTML = badges.map(b => `
+      const badgesHtml = badges.map(b => `
         <div class="p-2.5 rounded-xl border flex items-center gap-2.5 ${b.unlocked ? 'bg-emerald-950/40 border-emerald-500/40 text-white' : 'bg-night-950/70 border-slate-800/80 opacity-55 text-slate-400'}">
           <span class="text-xl">${b.icon}</span>
           <div class="min-w-0"><div class="text-[11px] font-extrabold truncate">${b.title}</div><div class="text-[9px] text-slate-400 truncate">${b.unlocked ? 'Unlocked!' : b.desc}</div></div>
         </div>`).join('');
 
-      // Check for newly unlocked badges and queue celebration pop-up
+      document.getElementById('badgesUnlockedCount').textContent = `${unlockedCount}/20 Badges`;
+      document.getElementById('totalCheckinsBadge').textContent = `${count} Check-In${count === 1 ? '' : 's'}`;
+      document.getElementById('badgesGrid').innerHTML = badgesHtml;
+
+      const headerCount = document.getElementById('headerBadgesCount');
+      if (headerCount) headerCount.textContent = `${unlockedCount}/20`;
+      const modalSub = document.getElementById('badgesModalSubtitle');
+      if (modalSub) modalSub.textContent = `${unlockedCount} of 20 Unlocked • ${count} Check-In${count === 1 ? '' : 's'}`;
+      const modalGrid = document.getElementById('badgesModalGrid');
+      if (modalGrid) modalGrid.innerHTML = badgesHtml;
+
       if (!badgesInitialized) {
         badges.filter(b => b.unlocked).forEach(b => seenUnlockedBadges.add(b.title));
         localStorage.setItem('barHopprSeenBadges', JSON.stringify([...seenUnlockedBadges]));
@@ -1281,10 +1450,11 @@
       renderSquadPinsOnMap();
       fitRouteBounds();
     }
+
     function findNearestCrawlBar(lat, lng) {
       if (typeof lat !== 'number' || typeof lng !== 'number' || !activeCrawl || !activeCrawl.stops) return null;
       let nearest = null;
-      let minDist = 0.1; // ~0.1 miles (~530 ft) proximity threshold
+      let minDist = 0.1;
       activeCrawl.stops.forEach(stop => {
         const dist = calcDistanceMiles(lat, lng, stop.lat, stop.lng);
         if (dist <= minDist) {
@@ -1392,7 +1562,6 @@
           status: activeCrawl ? `On ${activeCrawl.title}` : 'Online'
         };
 
-        // Combine live synced members with local fallback list (deduplicated by nickname/id)
         const allMembers = squadMembers.length > 0
           ? squadMembers
           : [myEntry, ...squadLocalMembers.filter(m => m.nickname !== displayName)];
@@ -1431,6 +1600,7 @@
         }
       }
     }
+
     async function leaveCurrentSquad() {
       if (geoWatchId !== null && navigator.geolocation) {
         navigator.geolocation.clearWatch(geoWatchId);
@@ -1534,6 +1704,7 @@
       document.getElementById('recapStopsList').textContent = visitedNames.length > 0 ? visitedNames.join(' → ') : 'Check in at bars to build your recap!';
       document.getElementById('recapModal').classList.remove('hidden');
     }
+
     function updateFilterPills() {
       document.querySelectorAll('.filter-pill').forEach(pill => {
         const isAct = pill.getAttribute('data-filter') === currentFilter;
@@ -1788,6 +1959,95 @@
         showToast(ddModeActive ? 'DD Mode ON — Thanks for driving safe! 🚗' : 'DD Mode OFF');
       });
 
+      // Badges & Account Modal Open/Close
+      document.getElementById('openBadgesModalBtn').addEventListener('click', () => {
+        renderBadgesStats();
+        badgesModal.classList.remove('hidden');
+      });
+      document.getElementById('closeBadgesModalBtn').addEventListener('click', () => badgesModal.classList.add('hidden'));
+
+      document.getElementById('openAccountModalBtn').addEventListener('click', () => {
+        updateAccountUI();
+        accountModal.classList.remove('hidden');
+      });
+      document.getElementById('closeAccountModalBtn').addEventListener('click', () => accountModal.classList.add('hidden'));
+
+      // Google, Apple, Email Sign-In & Sign-Out
+      document.getElementById('googleSignInBtn').addEventListener('click', async () => {
+        if (!auth) { showToast('Add your Firebase keys to enable Google Sign-In'); return; }
+        try {
+          const provider = new GoogleAuthProvider();
+          const res = (currentUser && currentUser.isAnonymous)
+            ? await linkWithPopup(currentUser, provider)
+            : await signInWithPopup(auth, provider);
+          currentUser = res.user;
+          updateAccountUI();
+          loadUserCloudProgress();
+          showToast(`Signed in with Google as ${currentUser.displayName || currentUser.email}!`);
+        } catch (err) {
+          showToast(err?.message || 'Google Sign-In failed');
+        }
+      });
+
+      document.getElementById('appleSignInBtn').addEventListener('click', async () => {
+        if (!auth) { showToast('Add your Firebase keys to enable Apple Sign-In'); return; }
+        try {
+          const provider = new OAuthProvider('apple.com');
+          const res = (currentUser && currentUser.isAnonymous)
+            ? await linkWithPopup(currentUser, provider)
+            : await signInWithPopup(auth, provider);
+          currentUser = res.user;
+          updateAccountUI();
+          loadUserCloudProgress();
+          showToast('Signed in with Apple!');
+        } catch (err) {
+          showToast(err?.message || 'Apple Sign-In failed');
+        }
+      });
+
+      document.getElementById('emailSignInBtn').addEventListener('click', async () => {
+        const email = document.getElementById('accountEmailInput').value.trim();
+        const pass = document.getElementById('accountPasswordInput').value;
+        if (!email || pass.length < 6) { showToast('Enter a valid email and 6+ character password'); return; }
+        if (!auth) { showToast('Add your Firebase keys to enable Email Sign-In'); return; }
+        try {
+          const res = await signInWithEmailAndPassword(auth, email, pass);
+          currentUser = res.user;
+          updateAccountUI();
+          loadUserCloudProgress();
+          showToast('Signed in!');
+        } catch (err) {
+          showToast(err?.message || 'Sign-in failed');
+        }
+      });
+
+      document.getElementById('emailSignUpBtn').addEventListener('click', async () => {
+        const email = document.getElementById('accountEmailInput').value.trim();
+        const pass = document.getElementById('accountPasswordInput').value;
+        if (!email || pass.length < 6) { showToast('Enter a valid email and 6+ character password'); return; }
+        if (!auth) { showToast('Add your Firebase keys to enable account creation'); return; }
+        try {
+          const res = await createUserWithEmailAndPassword(auth, email, pass);
+          currentUser = res.user;
+          updateAccountUI();
+          await saveUserCloudProgress();
+          showToast('Account created!');
+        } catch (err) {
+          showToast(err?.message || 'Could not create account');
+        }
+      });
+
+      document.getElementById('accountSignOutBtn').addEventListener('click', async () => {
+        try {
+          if (auth) await signOut(auth);
+          currentUser = null;
+          updateAccountUI();
+          showToast('Signed out');
+        } catch (err) {
+          showToast('Sign out failed');
+        }
+      });
+
       // Drink Tally
       document.getElementById('drinkCountDisplay').textContent = drinkCount;
       document.getElementById('drinkPlusBtn').addEventListener('click', () => {
@@ -1929,12 +2189,13 @@
       });
 
       // Allow tapping dark backdrop outside any modal to close it
-      [navAppModal, customizeCrawlModal, foodModal, squadModal, storeModal, ratingModal, suggestModal, feedbackModal, document.getElementById('tabSplitModal'), document.getElementById('recapModal')].forEach(modalEl => {
+      [badgesModal, accountModal, navAppModal, customizeCrawlModal, foodModal, squadModal, storeModal, ratingModal, suggestModal, feedbackModal, document.getElementById('tabSplitModal'), document.getElementById('recapModal')].forEach(modalEl => {
         if (!modalEl) return;
         modalEl.addEventListener('click', (e) => {
           if (e.target === modalEl) modalEl.classList.add('hidden');
         });
       });
+
       document.getElementById('copyRecapBtn').addEventListener('click', () => {
         const visitedNames = [...visitedStops].map(idx => activeCrawl.stops[idx]?.name).filter(Boolean);
         const text = `Bar Hoppr Recap — ${activeCrawl.title}: ${visitedNames.length} stops (${visitedNames.join(' → ')}), ${drinkCount} drinks!`;
@@ -1995,6 +2256,7 @@
         renderCrawlList();
         selectCrawl(newCrawl.id);
       });
+
       const openSquadBtn = document.getElementById('openSquadModalBtn');
       if (openSquadBtn) openSquadBtn.addEventListener('click', window.openSquadModal);
       navSquadBtn.addEventListener('click', window.openSquadModal);
