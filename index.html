@@ -121,6 +121,12 @@
     <div class="pointer-events-none absolute top-1/3 -right-24 w-72 h-72 rounded-full bg-amber-500/15 blur-3xl"></div>
     <div class="pointer-events-none absolute -bottom-24 left-1/4 w-80 h-80 rounded-full bg-purple-600/20 blur-3xl"></div>
 
+    <!-- Splash Screen Language Picker Button -->
+    <button id="splashLangModalBtn" type="button" class="absolute top-6 right-5 z-20 px-2.5 py-2 rounded-xl bg-fuchsia-500/15 hover:bg-fuchsia-500/25 border border-fuchsia-400/40 text-xs font-extrabold text-fuchsia-200 flex items-center gap-1.5 backdrop-blur-md transition active:scale-95" title="Choose Language">
+      <i class="ph-fill ph-translate text-fuchsia-300 text-base"></i>
+      <span id="splashLangCode" class="text-[11px] uppercase">EN</span>
+    </button>
+
     <!-- Top Title -->
     <div class="text-center relative z-10 pt-2">
       <h1 class="font-display text-6xl font-black tracking-tight text-white drop-shadow-[0_4px_16px_rgba(0,0,0,0.8)]">
@@ -230,6 +236,10 @@
       </div>
 
       <div class="flex items-center gap-1.5">
+        <button id="openLangModalBtn" class="px-2 py-2 rounded-xl bg-fuchsia-500/15 hover:bg-fuchsia-500/25 border border-fuchsia-400/40 text-xs font-extrabold text-fuchsia-200 flex items-center gap-1 transition active:scale-95" title="Choose Language">
+          <i class="ph-fill ph-translate text-fuchsia-300 text-base"></i>
+          <span id="headerLangCode" class="text-[10px] uppercase">EN</span>
+        </button>
         <button id="openBadgesModalBtn" class="px-2 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-xs font-extrabold text-amber-200 flex items-center gap-1 transition active:scale-95" title="View Earned Badges">
           <i class="ph-fill ph-trophy text-amber-300 text-base"></i>
           <span id="headerBadgesCount" class="text-[11px]">0/20</span>
@@ -408,6 +418,20 @@
   </div>
 
   <!-- MODALS -->
+  <!-- Language Picker Modal -->
+  <div id="langModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-md bg-gradient-to-b from-night-900 to-night-950 border border-fuchsia-500/40 rounded-3xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-base text-white">Choose Language</h3>
+          <p class="text-[11px] text-fuchsia-300 font-medium">All menus, buttons &amp; modals update instantly</p>
+        </div>
+        <button id="closeLangModalBtn" type="button" class="p-1.5 rounded-lg bg-night-800 text-slate-400 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
+      </div>
+      <div id="langOptionsGrid" class="grid grid-cols-2 gap-2.5"></div>
+    </div>
+  </div>
+
   <!-- All Badges Modal -->
   <div id="badgesModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
     <div class="w-full max-w-md max-h-[88vh] flex flex-col bg-gradient-to-b from-night-900 to-night-950 border border-amber-500/40 rounded-3xl p-5 space-y-4">
@@ -1014,6 +1038,7 @@
     const feedbackModal = document.getElementById('feedbackModal');
     const badgesModal = document.getElementById('badgesModal');
     const accountModal = document.getElementById('accountModal');
+    const langModal = document.getElementById('langModal');
     let selectedFeedbackType = 'Love It';
     let selectedFeedbackRating = 0;
     const toastBanner = document.getElementById('toastBanner');
@@ -1090,7 +1115,7 @@
           messagingSenderId: "1234567890",
           appId: "1:1234567890:web:abcdef..."
         };
-        if (cfg.apiKey.endsWith('...')) return; // placeholder keys: stay offline-only
+        if (cfg.apiKey.endsWith('...')) return;
         const base = 'https://www.gstatic.com/firebasejs/11.6.1/firebase-';
         const [A, B, C] = await Promise.all(['app', 'auth', 'firestore'].map(n => import(`${base}${n}.js`)));
         ({ initializeApp } = A);
@@ -1883,6 +1908,7 @@
     }
     window.selectCrawl = selectCrawl;
     window.shareCustomCrawlWithSquad = shareCustomCrawlWithSquad;
+    if (typeof window.applyBarHopprLang === 'function') window.applyBarHopprLang();
 
     function renderActiveCrawlDetails() {
       if (!activeCrawl) return;
@@ -1937,6 +1963,7 @@
             </div>
           </div>`;
       }).join('');
+      if (typeof window.applyBarHopprLang === 'function') window.applyBarHopprLang();
     }
     window.focusStopOnMap = focusStopOnMap;
     window.openRatingModal = openRatingModal;
@@ -2217,7 +2244,7 @@
       });
 
       // Allow tapping dark backdrop outside any modal to close it
-      [badgesModal, accountModal, navAppModal, customizeCrawlModal, foodModal, squadModal, storeModal, ratingModal, suggestModal, feedbackModal, document.getElementById('tabSplitModal'), document.getElementById('recapModal')].forEach(modalEl => {
+      [langModal, badgesModal, accountModal, navAppModal, customizeCrawlModal, foodModal, squadModal, storeModal, ratingModal, suggestModal, feedbackModal, document.getElementById('tabSplitModal'), document.getElementById('recapModal')].forEach(modalEl => {
         if (!modalEl) return;
         modalEl.addEventListener('click', (e) => {
           if (e.target === modalEl) modalEl.classList.add('hidden');
@@ -2492,6 +2519,201 @@
       renderCrawlList();
       renderBadgesStats();
       renderActiveCrawlDetails();
+
+      // Multi-language switcher (English, Español, Français, Deutsch, Italiano, Polski, Português)
+      const BAR_HOPPR_LANGS = window.BAR_HOPPR_LANGS || [
+        { code: 'en', name: 'English', flag: '🇺🇸' },
+        { code: 'es', name: 'Español', flag: '🇪🇸' },
+        { code: 'fr', name: 'Français', flag: '🇫🇷' },
+        { code: 'de', name: 'Deutsch', flag: '🇩🇪' },
+        { code: 'it', name: 'Italiano', flag: '🇮🇹' },
+        { code: 'pl', name: 'Polski', flag: '🇵🇱' },
+        { code: 'pt', name: 'Português', flag: '🇧🇷' }
+      ];
+
+      const LANG_DICT = {
+        es: {
+          'Hit The Crawl': 'Empezar la Ruta', 'Last Call? Never. 🥃': '¿Última Ronda? Nunca. 🥃',
+          'Official Bar Crawls': 'Rutas Oficiales de Bares', '9 Official Routes Included': '9 Rutas Oficiales Incluidas',
+          'Get Packs': 'Ver Packs', 'All Crawls': 'Todas', 'Water Access Only': 'Solo con Agua',
+          'Water Access': 'Con Agua', 'Cards OK': 'Tarjetas OK', 'Crawls': 'Rutas', 'Map': 'Mapa',
+          'Munchies': 'Comida', 'Suggest': 'Sugerir', 'Squad': 'Grupo', 'Account': 'Cuenta',
+          'Your Crawl Badges & Stats': 'Tus Insignias y Estadísticas', 'Your Earned Badges': 'Tus Insignias Ganadas',
+          'Customize': 'Editar', 'Reset': 'Reiniciar', 'Spin Next': 'Girar', 'Split Tab': 'Dividir',
+          'Recap': 'Resumen', 'All Vibes': 'Todos', 'Fit Route': 'Centrar', 'Route Store': 'Tienda de Rutas',
+          'Restore Purchases': 'Restaurar Compras', 'Submit Rating': 'Enviar Calificación',
+          'Suggest a Bar': 'Sugerir un Bar', 'Submit Suggestion': 'Enviar Sugerencia',
+          'App Feedback': 'Comentarios', 'Send Feedback': 'Enviar Comentarios',
+          'Live Crawl Squad': 'Grupo en Vivo', 'Create New Squad Code': 'Crear Código de Grupo',
+          'Join': 'Unirse', 'Copy Code': 'Copiar', 'Share Invite': 'Compartir',
+          'Ping Location': 'Enviar GPS', 'Leave Squad': 'Salir del Grupo',
+          'Get Home Safe': 'Volver a Casa Seguro', 'Uber Home': 'Uber a Casa',
+          'Text Check-In': 'Enviar SMS', 'Nearby Munchies': 'Comida Cercana',
+          'Choose Navigation App': 'Elegir App de Mapas', 'Open Directions Now': 'Abrir Indicaciones',
+          'Split the Tab': 'Dividir la Cuenta', 'Crawl Recap Card': 'Tarjeta de Resumen',
+          'Copy Recap Text': 'Copiar Resumen', 'Hydration Check!': '¡Hora de Hidratarse!',
+          'Choose Language': 'Elegir Idioma', 'Check In': 'Registrar', 'Visited ✓': 'Visitado ✓',
+          'Rate': 'Calificar', 'Open Route →': 'Abrir Ruta →', 'Badge Unlocked!': '¡Insignia Desbloqueada!',
+          'Next Hop Destination': 'Siguiente Parada', 'Ride Next': 'Ir Siguiente'
+        },
+        fr: {
+          'Hit The Crawl': 'Lancer la Tournée', 'Last Call? Never. 🥃': 'Dernier Verre ? Jamais. 🥃',
+          'Official Bar Crawls': 'Tournées Officielles', '9 Official Routes Included': '9 Parcours Officiels Inclus',
+          'Get Packs': 'Packs', 'All Crawls': 'Toutes', 'Water Access Only': 'Accès Eau Uniquement',
+          'Water Access': 'Accès Eau', 'Cards OK': 'Cartes OK', 'Crawls': 'Tournées', 'Map': 'Carte',
+          'Munchies': 'Restos', 'Suggest': 'Suggérer', 'Squad': 'Équipe', 'Account': 'Compte',
+          'Your Crawl Badges & Stats': 'Vos Badges et Stats', 'Your Earned Badges': 'Vos Badges Gagnés',
+          'Customize': 'Modifier', 'Reset': 'Réinit.', 'Spin Next': 'Roue', 'Split Tab': 'Partager',
+          'Recap': 'Bilan', 'All Vibes': 'Toutes', 'Fit Route': 'Centrer', 'Route Store': 'Boutique',
+          'Restore Purchases': 'Restaurer Achats', 'Submit Rating': 'Envoyer Avis',
+          'Suggest a Bar': 'Suggérer un Bar', 'Submit Suggestion': 'Envoyer Suggestion',
+          'App Feedback': 'Avis App', 'Send Feedback': 'Envoyer Avis',
+          'Live Crawl Squad': 'Équipe en Direct', 'Create New Squad Code': 'Créer un Code Équipe',
+          'Join': 'Rejoindre', 'Copy Code': 'Copier', 'Share Invite': 'Partager',
+          'Ping Location': 'Envoyer GPS', 'Leave Squad': 'Quitter',
+          'Get Home Safe': 'Rentrer en Sécurité', 'Uber Home': 'Uber Maison',
+          'Text Check-In': 'Envoyer SMS', 'Nearby Munchies': 'Manger à Proximité',
+          'Choose Navigation App': 'Choisir App GPS', 'Open Directions Now': 'Ouvrir Itinéraire',
+          'Split the Tab': 'Partager l’Addition', 'Crawl Recap Card': 'Carte Bilan',
+          'Copy Recap Text': 'Copier Bilan', 'Hydration Check!': 'Pause Eau !',
+          'Choose Language': 'Choisir la Langue', 'Check In': 'Valider', 'Visited ✓': 'Visité ✓',
+          'Rate': 'Noter', 'Open Route →': 'Ouvrir →', 'Badge Unlocked!': 'Badge Débloqué !',
+          'Next Hop Destination': 'Prochain Bar', 'Ride Next': 'Y Aller'
+        },
+        de: {
+          'Hit The Crawl': 'Tour Starten', 'Last Call? Never. 🥃': 'Letzte Runde? Nie. 🥃',
+          'Official Bar Crawls': 'Offizielle Bar-Touren', '9 Official Routes Included': '9 Offizielle Routen Enthalten',
+          'Get Packs': 'Pakete', 'All Crawls': 'Alle', 'Water Access Only': 'Nur mit Wasserzugang',
+          'Water Access': 'Wasserzugang', 'Cards OK': 'Karte OK', 'Crawls': 'Touren', 'Map': 'Karte',
+          'Munchies': 'Essen', 'Suggest': 'Vorschlag', 'Squad': 'Gruppe', 'Account': 'Konto',
+          'Your Crawl Badges & Stats': 'Deine Abzeichen & Stats', 'Your Earned Badges': 'Verdiente Abzeichen',
+          'Customize': 'Anpassen', 'Reset': 'Reset', 'Spin Next': 'Drehen', 'Split Tab': 'Teilen',
+          'Recap': 'Fazit', 'All Vibes': 'Alle', 'Fit Route': 'Zentrieren', 'Route Store': 'Routen-Shop',
+          'Restore Purchases': 'Käufe Wiederherstellen', 'Submit Rating': 'Bewertung Senden',
+          'Suggest a Bar': 'Bar Vorschlagen', 'Submit Suggestion': 'Vorschlag Senden',
+          'App Feedback': 'App-Feedback', 'Send Feedback': 'Feedback Senden',
+          'Live Crawl Squad': 'Live-Gruppe', 'Create New Squad Code': 'Gruppencode Erstellen',
+          'Join': 'Beitreten', 'Copy Code': 'Kopieren', 'Share Invite': 'Teilen',
+          'Ping Location': 'GPS Senden', 'Leave Squad': 'Verlassen',
+          'Get Home Safe': 'Sicher Heimkommen', 'Uber Home': 'Uber Heim',
+          'Text Check-In': 'SMS Senden', 'Nearby Munchies': 'Essen in der Nähe',
+          'Choose Navigation App': 'Navi-App Wählen', 'Open Directions Now': 'Route Öffnen',
+          'Split the Tab': 'Rechnung Teilen', 'Crawl Recap Card': 'Tour-Zusammenfassung',
+          'Copy Recap Text': 'Text Kopieren', 'Hydration Check!': 'Wasser Trinken!',
+          'Choose Language': 'Sprache Wählen', 'Check In': 'Einchecken', 'Visited ✓': 'Besucht ✓',
+          'Rate': 'Bewerten', 'Open Route →': 'Öffnen →', 'Badge Unlocked!': 'Abzeichen Freigeschaltet!',
+          'Next Hop Destination': 'Nächster Stopp', 'Ride Next': 'Weiterfahren'
+        },
+        it: {
+          'Hit The Crawl': 'Inizia il Giro', 'Official Bar Crawls': 'Giri Ufficiali dei Bar',
+          'Get Packs': 'Pacchetti', 'All Crawls': 'Tutti', 'Water Access Only': 'Solo Vista Acqua',
+          'Crawls': 'Giri', 'Map': 'Mappa', 'Munchies': 'Cibo', 'Suggest': 'Suggerisci',
+          'Squad': 'Gruppo', 'Account': 'Account', 'Customize': 'Modifica', 'Reset': 'Azzera',
+          'Route Store': 'Negozio Percorsi', 'Choose Language': 'Scegli Lingua',
+          'Check In': 'Registrati', 'Visited ✓': 'Visitato ✓', 'Rate': 'Vota',
+          'Open Route →': 'Apri Giro →', 'Live Crawl Squad': 'Gruppo Live',
+          'Nearby Munchies': 'Cibo Vicino', 'Split the Tab': 'Dividi il Conto',
+          'Crawl Recap Card': 'Riepilogo Giro', 'App Feedback': 'Feedback App'
+        },
+        pl: {
+          'Hit The Crawl': 'Ruszaj w Trasę', 'Official Bar Crawls': 'Oficjalne Trasy Barów',
+          'Get Packs': 'Pakiety', 'All Crawls': 'Wszystkie', 'Water Access Only': 'Tylko nad Wodą',
+          'Crawls': 'Trasy', 'Map': 'Mapa', 'Munchies': 'Jedzenie', 'Suggest': 'Zaproponuj',
+          'Squad': 'Ekipa', 'Account': 'Konto', 'Customize': 'Edytuj', 'Reset': 'Reset',
+          'Route Store': 'Sklep z Trasami', 'Choose Language': 'Wybierz Język',
+          'Check In': 'Zamelduj', 'Visited ✓': 'Odwiedzone ✓', 'Rate': 'Oceń',
+          'Open Route →': 'Otwórz →', 'Live Crawl Squad': 'Ekipa na Żywo',
+          'Nearby Munchies': 'Jedzenie w Pobliżu', 'Split the Tab': 'Podziel Rachunek',
+          'Crawl Recap Card': 'Podsumowanie', 'App Feedback': 'Opinia o Aplikacji'
+        },
+        pt: {
+          'Hit The Crawl': 'Começar o Giro', 'Official Bar Crawls': 'Roteiros Oficiais',
+          'Get Packs': 'Pacotes', 'All Crawls': 'Todos', 'Water Access Only': 'Só com Água',
+          'Crawls': 'Roteiros', 'Map': 'Mapa', 'Munchies': 'Comida', 'Suggest': 'Sugerir',
+          'Squad': 'Grupo', 'Account': 'Conta', 'Customize': 'Editar', 'Reset': 'Resetar',
+          'Route Store': 'Loja de Roteiros', 'Choose Language': 'Escolher Idioma',
+          'Check In': 'Check-in', 'Visited ✓': 'Visitado ✓', 'Rate': 'Avaliar',
+          'Open Route →': 'Abrir →', 'Live Crawl Squad': 'Grupo ao Vivo',
+          'Nearby Munchies': 'Comida Perto', 'Split the Tab': 'Dividir a Conta',
+          'Crawl Recap Card': 'Resumo', 'App Feedback': 'Feedback'
+        }
+      };
+
+      const origTextMap = new WeakMap();
+      let currentLang = localStorage.getItem('barHopprLang') || 'en';
+
+      function translateNodeTree(root, lang) {
+        const dict = LANG_DICT[lang] || {};
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        let node;
+        while ((node = walker.nextNode())) {
+          const parent = node.parentElement;
+          if (!parent || ['SCRIPT', 'STYLE', 'SVG', 'PATH'].includes(parent.tagName)) continue;
+          const raw = node.nodeValue;
+          if (!raw || !raw.trim()) continue;
+          if (!origTextMap.has(node)) origTextMap.set(node, raw);
+          const original = origTextMap.get(node);
+          const trimmed = original.trim();
+          if (lang === 'en') {
+            node.nodeValue = original;
+          } else if (dict[trimmed]) {
+            node.nodeValue = original.replace(trimmed, dict[trimmed]);
+          }
+        }
+      }
+
+      function applyLanguage(lang) {
+        currentLang = lang;
+        localStorage.setItem('barHopprLang', lang);
+        document.documentElement.lang = lang;
+        const codeBadge = document.getElementById('headerLangCode');
+        if (codeBadge) codeBadge.textContent = lang.toUpperCase();
+        const splashCodeBadge = document.getElementById('splashLangCode');
+        if (splashCodeBadge) splashCodeBadge.textContent = lang.toUpperCase();
+        translateNodeTree(document.body, lang);
+        renderLangOptions();
+      }
+      window.applyBarHopprLang = () => {
+        if (currentLang !== 'en') translateNodeTree(document.body, currentLang);
+      };
+        if (!grid) return;
+        grid.innerHTML = BAR_HOPPR_LANGS.map(l => {
+          const active = l.code === currentLang;
+          return `
+            <button type="button" data-lang-pick="${l.code}" class="p-3 rounded-2xl border flex items-center gap-2.5 transition ${active ? 'bg-fuchsia-500/25 border-fuchsia-400 text-white' : 'bg-night-800 border-slate-700 text-slate-300 hover:border-slate-500'}">
+              <span class="text-xl">${l.flag}</span>
+              <div class="text-left">
+                <div class="text-xs font-extrabold">${l.name}</div>
+                <div class="text-[10px] uppercase ${active ? 'text-fuchsia-300' : 'text-slate-500'}">${active ? 'Active ✓' : l.code}</div>
+              </div>
+            </button>`;
+        }).join('');
+        grid.querySelectorAll('[data-lang-pick]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const code = btn.getAttribute('data-lang-pick');
+            applyLanguage(code);
+            langModal.classList.add('hidden');
+            const chosen = BAR_HOPPR_LANGS.find(x => x.code === code);
+            showToast(`${chosen ? chosen.flag + ' ' + chosen.name : code.toUpperCase()}`);
+          });
+        });
+      }
+
+      const openLangBtn = document.getElementById('openLangModalBtn');
+      if (openLangBtn) openLangBtn.addEventListener('click', () => {
+        renderLangOptions();
+        langModal.classList.remove('hidden');
+      });
+      const splashLangBtn = document.getElementById('splashLangModalBtn');
+      if (splashLangBtn) splashLangBtn.addEventListener('click', () => {
+        renderLangOptions();
+        langModal.classList.remove('hidden');
+      });
+      const closeLangBtn = document.getElementById('closeLangModalBtn');
+      if (closeLangBtn) closeLangBtn.addEventListener('click', () => langModal.classList.add('hidden'));
+
+      if (currentLang !== 'en') applyLanguage(currentLang);
+      else renderLangOptions();
     });
   </script>
   <script src="./lang.js" defer></script>
