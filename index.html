@@ -2,7 +2,7 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#090d16" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -35,9 +35,12 @@
   <!-- Leaflet.js & Phosphor Icons -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
 
   <style>
+    nav.fixed { padding-bottom: calc(0.625rem + env(safe-area-inset-bottom, 0px)); }
+    #appShell { padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); }
+    #appShell > header { padding-top: calc(0.75rem + env(safe-area-inset-top, 0px)); }
     body {
       background-color: #070b14;
       background-image:
@@ -749,13 +752,13 @@
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import {
-      getAuth, signInAnonymously, signInWithCustomToken,
-      GoogleAuthProvider, OAuthProvider, signInWithPopup, linkWithPopup,
-      createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    let initializeApp, getAuth, signInAnonymously, signInWithCustomToken, GoogleAuthProvider, OAuthProvider, signInWithPopup, linkWithPopup, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection;
+
+    // Strips characters that could inject HTML from data other people typed
+    const clean = v => typeof v === 'string' ? v.replace(/[<>"`\\]/g, '')
+      : Array.isArray(v) ? v.map(clean)
+      : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === 'id' && typeof x === 'string' ? x.replace(/[^\w-]/g, '') : clean(x)]))
+      : v;
 
     const DEFAULT_CRAWLS = [
       { id: 'antioch-crawl', title: 'Antioch Crawl', primaryCounty: 'Lake', badge: '🚤 Antioch & Grass Lake', description: '11-stop lakeside & tavern route spanning Lake Villa, Antioch, Grass Lake, Fox Lake, and Spring Grove.', estimatedTime: '5–6 hrs', stops: [
@@ -870,7 +873,7 @@
         { name: 'Buffalo Creek Brewing', address: '360 Historical Ln, Long Grove, IL 60047', county: 'Lake', waterAccess: false, hours: 'Wed–Sun taproom & biergarten', payment: 'Cards & Cash', lat: 42.1786, lng: -87.9974 },
         { name: 'Light the Lamp Brewery', address: '2 S Lake St, Grayslake, IL 60030', county: 'Lake', waterAccess: false, hours: 'Wed–Sun taproom hours', payment: 'Cards & Cash', lat: 42.3442, lng: -88.0425 },
         { name: 'Crystal Lake Brewing', address: '150 N Main St, Crystal Lake, IL 60014', county: 'McHenry', waterAccess: false, hours: 'Tue–Sun 12 PM–11 PM', payment: 'Cards & Cash', lat: 42.2441, lng: -88.3168 },
-        { name: 'Scorched Earth Brewing Co.', address: '203 Berg St, Algonquin, IL 60002', county: 'McHenry', waterAccess: false, hours: 'Wed–Sun taproom hours', payment: 'Cards & Cash', lat: 42.1642, lng: -88.2995 },
+        { name: 'Scorched Earth Brewing Co.', address: '203 Berg St, Algonquin, IL 60102', county: 'McHenry', waterAccess: false, hours: 'Wed–Sun taproom hours', payment: 'Cards & Cash', lat: 42.1642, lng: -88.2995 },
         { name: 'Cary Ale House & Brewing Co.', address: '208 W Main St, Cary, IL 60013', county: 'McHenry', waterAccess: false, hours: 'Tue–Sun 11:30 AM–10 PM', payment: 'Cards & Cash', lat: 42.2123, lng: -88.2408 }
       ]},
       { id: 'cash-only-dive-crawl', title: 'Ultimate Cash-Only Dive Bar Crawl', primaryCounty: 'Lake', price: '$1.99', badge: '💵 Cash-Only Dives', description: '8 of the grittiest, no-frills cash-only neighborhood taverns across Lake and McHenry counties.', estimatedTime: '4.5–5.5 hrs', isPurchasedPack: true, stops: [
@@ -944,8 +947,13 @@
     let customCrawls = JSON.parse(localStorage.getItem('barHopprCustomCrawls') || '[]');
     let sharedSquadCrawls = [];
     let crawls = [...DEFAULT_CRAWLS, ...EXPANSION_PACKS.filter(p => purchasedPackIds.has(p.id)), ...customCrawls];
-    let activeCrawl = crawls[6];
-    let visitedStops = new Set();
+    let activeCrawl = crawls.find(c => c.id === localStorage.getItem('barHopprActiveCrawl')) || crawls[6];
+    const crawlProgress = JSON.parse(localStorage.getItem('barHopprProgress') || '{}');
+    let visitedStops = new Set(crawlProgress[activeCrawl.id] || []);
+    function saveProgress() {
+      crawlProgress[activeCrawl.id] = [...visitedStops];
+      localStorage.setItem('barHopprProgress', JSON.stringify(crawlProgress));
+    }
     let currentFilter = 'all';
     let waterAccessOnly = false;
     let cardsAcceptedOnly = false;
@@ -966,7 +974,7 @@
     localStorage.setItem('barHopprColor', myColor);
     let squadMembers = [], unsubscribeSquad = null, unsubscribeSquadCrawls = null, unsubscribeReviews = null, unsubscribeSuggestions = null, geoWatchId = null, lastKnownCoords = null;
     let squadLocalMembers = JSON.parse(localStorage.getItem('barHopprSquadMembers') || '[]');
-    let barReviews = [], suggestedBars = [];
+    let barReviews = JSON.parse(localStorage.getItem('barHopprReviews') || '[]'), suggestedBars = JSON.parse(localStorage.getItem('barHopprSuggestions') || '[]');
     let activeRatingStop = null, selectedBathroomScore = 0, selectedFoodAvailable = true, selectedFoodScore = 0, selectedVibe = '';
 
     // 20 Badge Progress Trackers
@@ -1072,7 +1080,7 @@
       squadModal.classList.remove('hidden');
     };
 
-    function initFirebaseSquadBackend() {
+    async function initFirebaseSquadBackend() {
       try {
         const cfg = {
           apiKey: "AIzaSy...",
@@ -1082,6 +1090,12 @@
           messagingSenderId: "1234567890",
           appId: "1:1234567890:web:abcdef..."
         };
+        if (cfg.apiKey.endsWith('...')) return; // placeholder keys: stay offline-only
+        const base = 'https://www.gstatic.com/firebasejs/11.6.1/firebase-';
+        const [A, B, C] = await Promise.all(['app', 'auth', 'firestore'].map(n => import(`${base}${n}.js`)));
+        ({ initializeApp } = A);
+        ({ getAuth, signInAnonymously, signInWithCustomToken, GoogleAuthProvider, OAuthProvider, signInWithPopup, linkWithPopup, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } = B);
+        ({ getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } = C);
         const app = initializeApp(cfg);
         auth = getAuth(app);
         db = getFirestore(app);
@@ -1107,7 +1121,7 @@
       const reviewsCol = collection(db, 'artifacts', appId, 'public', 'data', 'bar_reviews');
       unsubscribeReviews = onSnapshot(reviewsCol, (snapshot) => {
         const docs = [];
-        snapshot.forEach(d => docs.push({ id: d.id, ...d.data() }));
+        snapshot.forEach(d => docs.push(clean({ id: d.id, ...d.data() })));
         docs.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         barReviews = docs;
         renderActiveCrawlDetails();
@@ -1117,7 +1131,7 @@
       const suggestCol = collection(db, 'artifacts', appId, 'public', 'data', 'bar_suggestions');
       unsubscribeSuggestions = onSnapshot(suggestCol, (snapshot) => {
         const docs = [];
-        snapshot.forEach(d => docs.push({ id: d.id, ...d.data() }));
+        snapshot.forEach(d => docs.push(clean({ id: d.id, ...d.data() })));
         docs.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         suggestedBars = docs;
         renderSuggestionsList();
@@ -1130,7 +1144,7 @@
       const membersCol = collection(db, 'artifacts', appId, 'public', 'data', `squad_${code}_members`);
       unsubscribeSquad = onSnapshot(membersCol, (snapshot) => {
         const list = [];
-        snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
+        snapshot.forEach(d => list.push(clean({ id: d.id, ...d.data() })));
         squadMembers = list;
         const creator = list.find(m => m.isCreator);
         if (creator && creator.nickname) {
@@ -1144,7 +1158,7 @@
       const crawlsCol = collection(db, 'artifacts', appId, 'public', 'data', `squad_${code}_crawls`);
       unsubscribeSquadCrawls = onSnapshot(crawlsCol, (snapshot) => {
         const list = [];
-        snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
+        snapshot.forEach(d => list.push(clean({ id: d.id, ...d.data() })));
         sharedSquadCrawls = list;
         rebuildCrawlsList();
         renderCrawlList();
@@ -1672,15 +1686,25 @@
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    function isBarOpenNow(hoursStr) {
-      if (!hoursStr || /daily/i.test(hoursStr)) {
-        const h = new Date().getHours();
-        return h >= 11 || h < 2;
-      }
-      const h = new Date().getHours();
-      if (/7 AM/i.test(hoursStr) && (h >= 7 || h < 2)) return true;
-      if (/10 AM|11 AM|12 PM/i.test(hoursStr) && (h >= 11 || h < 2)) return true;
-      return h >= 12 || h < 1;
+    // Returns true, false, or null when the listed hours can't be read
+    function isBarOpenNow(hoursStr, now = new Date()) {
+      const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const toMin = (h, m, ap) => ((+h % 12) + (ap === 'PM' ? 12 : 0)) * 60 + +(m || 0);
+      const today = now.getDay(), yesterday = (today + 6) % 7;
+      const t = now.getHours() * 60 + now.getMinutes();
+      let readable = false, open = false;
+      (hoursStr || '').split('•').forEach(part => {
+        const x = part.trim().match(/^(Daily|(\w{3})(?:–(\w{3}))?) (\d+)(?::(\d+))? (AM|PM)–(\d+)(?::(\d+))? (AM|PM)$/);
+        if (!x) return;
+        readable = true;
+        const from = x[1] === 'Daily' ? 0 : days.indexOf(x[2]);
+        const to = x[1] === 'Daily' ? 6 : days.indexOf(x[3] || x[2]);
+        const has = d => (d - from + 7) % 7 <= (to - from + 7) % 7;
+        const start = toMin(x[4], x[5], x[6]), end = toMin(x[7], x[8], x[9]);
+        if (end > start) open = open || (has(today) && t >= start && t < end);
+        else open = open || (has(today) && t >= start) || (has(yesterday) && t < end);
+      });
+      return readable ? open : null;
     }
 
     function updateTabSplit() {
@@ -1783,7 +1807,8 @@
       const found = crawls.find(c => c.id === crawlId);
       if (!found) return;
       activeCrawl = found;
-      visitedStops.clear();
+      localStorage.setItem('barHopprActiveCrawl', found.id);
+      visitedStops = new Set(crawlProgress[found.id] || []);
       switchTab('map');
     }
 
@@ -1894,9 +1919,10 @@
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-xs font-black ${isVisited ? 'text-slate-400' : 'text-hopper-neon'}">#${i + 1}</span>
                   <h4 class="text-sm font-extrabold text-white truncate">${s.name}</h4>
-                  <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full ${openNow ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${openNow ? 'Open' : 'Closed'}</span>
+                  <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full ${openNow ? 'bg-emerald-500/20 text-emerald-300' : openNow === false ? 'bg-rose-500/20 text-rose-300' : 'bg-slate-600/40 text-slate-300'}">${openNow ? 'Open' : openNow === false ? 'Closed' : 'Check hours'}</span>
                 </div>
                 <p class="text-[11px] text-slate-400 truncate mt-0.5">${s.address}</p>
+                <p class="text-[10px] text-slate-400 mt-0.5">${s.hours || ''}</p>
                 <div class="flex items-center gap-2 mt-1 text-[10px] text-slate-300 flex-wrap">
                   ${s.waterAccess ? '<span class="text-cyan-300 font-bold">🚤 Water</span>' : ''}
                   <span>${s.payment || 'Cards & Cash'}</span>
@@ -1935,6 +1961,8 @@
           document.getElementById('hydrationModal').classList.remove('hidden');
         }
       }
+      saveProgress();
+      localStorage.setItem('barHopprActiveCrawl', activeCrawl.id);
       renderActiveCrawlDetails();
       initOrUpdateMap();
     };
@@ -2217,7 +2245,7 @@
       });
 
       document.querySelectorAll('#activeVibeFilterBar .vibe-filter-pill').forEach(pill => pill.addEventListener('click', () => { activeVibeFilter = pill.getAttribute('data-vibe-filter'); renderActiveCrawlDetails(); if (!viewActiveCrawl.classList.contains('hidden')) initOrUpdateMap(); }));
-      document.getElementById('resetProgressBtn').addEventListener('click', () => { visitedStops.clear(); renderActiveCrawlDetails(); initOrUpdateMap(); showToast('Progress reset'); });
+      document.getElementById('resetProgressBtn').addEventListener('click', () => { visitedStops.clear(); saveProgress(); drinkCount = 0; localStorage.setItem('barHopprDrinkCount', '0'); document.getElementById('drinkCountDisplay').textContent = 0; renderActiveCrawlDetails(); initOrUpdateMap(); showToast('Check-ins and drink count reset'); });
       document.getElementById('openFullGoogleMapsBtn').addEventListener('click', () => { updateNavAppModalUI(); navAppModal.classList.remove('hidden'); });
       document.getElementById('recenterMapBtn').addEventListener('click', fitRouteBounds);
       document.getElementById('closeNavAppModalBtn').addEventListener('click', () => navAppModal.classList.add('hidden'));
@@ -2286,7 +2314,7 @@
         if (db && currentUser) subscribeToSquad(c);
         startLocationTracking();
         renderSquadUI();
-        showToast(`Joined ${c}!`);
+        showToast(db && currentUser ? `Joined ${c}!` : `Saved ${c}, but live squad sharing is not connected yet`);
       });
       document.getElementById('pingMyLocationBtn').addEventListener('click', () => {
         if (!navigator.geolocation) {
@@ -2301,7 +2329,7 @@
             renderSquadPinsOnMap();
             renderSquadUI();
             if (map) map.setView([lastKnownCoords.lat, lastKnownCoords.lng], 14, { animate: true });
-            showToast('Location pinged to squad! 📍');
+            showToast(db && currentUser ? 'Location pinged to squad! 📍' : 'Found you, but squad sharing is not connected yet');
           },
           () => showToast('Could not get GPS — check location permissions'),
           { enableHighAccuracy: true, timeout: 10000 }
@@ -2338,7 +2366,8 @@
           note: document.getElementById('ratingNoteInput').value.trim(),
           createdAt: Date.now()
         };
-        barReviews.unshift(review);
+        barReviews.unshift(clean(review));
+        localStorage.setItem('barHopprReviews', JSON.stringify(barReviews));
         if (db && currentUser) {
           try {
             await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'bar_reviews', `rev_${Date.now()}_${currentUser.uid.slice(0, 6)}`), review);
@@ -2365,7 +2394,8 @@
           reason: document.getElementById('suggestBarReason').value.trim(),
           createdAt: Date.now()
         };
-        suggestedBars.unshift(suggestion);
+        suggestedBars.unshift(clean(suggestion));
+        localStorage.setItem('barHopprSuggestions', JSON.stringify(suggestedBars));
         if (db && currentUser) {
           try {
             await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'bar_suggestions', `sug_${Date.now()}_${currentUser.uid.slice(0, 6)}`), suggestion);
@@ -2374,7 +2404,7 @@
           }
         }
         badgeCounters.suggestions = (badgeCounters.suggestions || 0) + 1; saveBadgeCounters();
-        renderSuggestionsList(); document.getElementById('suggestBarName').value = ''; showToast(`Submitted ${name}!`);
+        renderSuggestionsList(); document.getElementById('suggestBarName').value = ''; showToast(db && currentUser ? `Submitted ${name}!` : `Saved ${name} on this phone only`);
       });
 
       // Feedback Modal Controls
@@ -2456,6 +2486,7 @@
         }
       });
 
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
       initFirebaseSquadBackend();
       updateFilterPills();
       renderCrawlList();
@@ -2463,5 +2494,6 @@
       renderActiveCrawlDetails();
     });
   </script>
+  <script src="./lang.js" defer></script>
 </body>
 </html>
