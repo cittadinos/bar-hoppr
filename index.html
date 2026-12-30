@@ -2191,21 +2191,19 @@
     window.addEventListener('DOMContentLoaded', () => {
       // Beta tester passcode gate (case-insensitive check)
       const BETA_PASSCODE = 'IDONTDRINK';
-      const betaGateBox = document.getElementById('betaGateBox');
-      const betaCodeInput = document.getElementById('betaCodeInput');
-      const betaGateError = document.getElementById('betaGateError');
-
-      if (localStorage.getItem('barHopprBetaUnlocked') === 'true' && betaGateBox) {
-        betaGateBox.classList.add('hidden');
-      }
+      const maybeShowOfficialCrawlsPopup = () => {
+        const seenCount = parseInt(localStorage.getItem('barHopprOfficialNoticeCount') || '0', 10);
+        if (seenCount < 3) {
+          localStorage.setItem('barHopprOfficialNoticeCount', String(seenCount + 1));
+          officialCrawlsPopupModal.classList.remove('hidden');
+        }
+      };
 
       enterAppBtn.addEventListener('click', () => {
         const alreadyUnlocked = localStorage.getItem('barHopprBetaUnlocked') === 'true';
         if (alreadyUnlocked) {
           splashScreen.classList.add('opacity-0', 'pointer-events-none');
-          if (localStorage.getItem('barHopprOfficialNoticeDismissed') !== 'true') {
-            officialCrawlsPopupModal.classList.remove('hidden');
-          }
+          maybeShowOfficialCrawlsPopup();
           return;
         }
 
@@ -2216,9 +2214,7 @@
           if (betaGateBox) betaGateBox.classList.add('hidden');
           splashScreen.classList.add('opacity-0', 'pointer-events-none');
           showToast('Welcome to the Bar Hoppr Beta! 🐸');
-          if (localStorage.getItem('barHopprOfficialNoticeDismissed') !== 'true') {
-            officialCrawlsPopupModal.classList.remove('hidden');
-          }
+          maybeShowOfficialCrawlsPopup();
         } else {
           if (betaGateError) betaGateError.classList.remove('hidden');
           showToast('Enter a valid beta invite code');
@@ -2226,7 +2222,6 @@
       });
 
       document.getElementById('dismissOfficialCrawlsBtn').addEventListener('click', () => {
-        localStorage.setItem('barHopprOfficialNoticeDismissed', 'true');
         officialCrawlsPopupModal.classList.add('hidden');
       });
 
