@@ -128,7 +128,7 @@
     </button>
 
     <!-- Top Title -->
-    <div class="text-center relative z-10 pt-4 sm:pt-10">
+    <div class="text-center relative z-10 pt-14 sm:pt-12">
       <h1 class="font-display text-5xl sm:text-6xl font-black tracking-tight text-white drop-shadow-[0_4px_16px_rgba(0,0,0,0.8)]">
         Bar <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-lime-300 to-amber-400">Hoppr</span>
       </h1>
@@ -1999,6 +1999,39 @@
     }
     window.submitCustomCrawlFeedback = submitCustomCrawlFeedback;
 
+    async function deleteCustomCrawl(crawlId) {
+      const target = customCrawls.find(c => c.id === crawlId);
+      const title = target ? target.title : 'this custom crawl';
+
+      customCrawls = customCrawls.filter(c => c.id !== crawlId);
+      localStorage.setItem('barHopprCustomCrawls', JSON.stringify(customCrawls));
+
+      if (db && currentUser && currentSquadCode) {
+        try {
+          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', `squad_${currentSquadCode}_crawls`, crawlId));
+        } catch (err) {
+          console.error('Error deleting squad crawl:', err);
+        }
+      }
+      sharedSquadCrawls = sharedSquadCrawls.filter(c => c.id !== crawlId);
+
+      if (crawlProgress[crawlId]) {
+        delete crawlProgress[crawlId];
+        localStorage.setItem('barHopprProgress', JSON.stringify(crawlProgress));
+      }
+
+      rebuildCrawlsList();
+      if (activeCrawl && activeCrawl.id === crawlId) {
+        activeCrawl = crawls[0] || DEFAULT_CRAWLS[0];
+        localStorage.setItem('barHopprActiveCrawl', activeCrawl.id);
+        visitedStops = new Set(crawlProgress[activeCrawl.id] || []);
+      }
+
+      renderCrawlList();
+      showToast(`Deleted "${title}"`);
+    }
+    window.deleteCustomCrawl = deleteCustomCrawl;
+
     function buildOnDemandNearbyCrawl() {
       const allStops = [];
       const seen = new Set();
@@ -2094,6 +2127,7 @@
                     ? `<div class="flex items-center gap-1.5">
                          <button type="button" onclick="event.stopPropagation(); submitCustomCrawlFeedback(crawls.find(x => x.id === '${c.id}'))" class="px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-400/40 text-[10px] font-bold text-sky-200">Submit</button>
                          <button type="button" onclick="event.stopPropagation(); shareCustomCrawlWithSquad(crawls.find(x => x.id === '${c.id}'))" class="px-2.5 py-1 rounded-lg bg-purple-500/20 border border-purple-400/40 text-[10px] font-bold text-purple-200">Share w/ Squad</button>
+                         <button type="button" onclick="event.stopPropagation(); deleteCustomCrawl('${c.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-400/40 text-[10px] font-bold text-rose-200">Delete</button>
                        </div>`
                     : `<span class="text-xs font-extrabold text-hopper-neon">Open Route →</span>`}
                 </div>
