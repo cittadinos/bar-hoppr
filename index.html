@@ -1153,6 +1153,106 @@
     let crawls = [...DEFAULT_CRAWLS, ...EXPANSION_PACKS.filter(p => purchasedPackIds.has(p.id)), ...customCrawls];
     let activeCrawl = crawls.find(c => c.id === localStorage.getItem('barHopprActiveCrawl')) || crawls[6];
 
+    // Live Google Sheets CSV Route Sync
+    const GOOGLE_SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRhpuVOEsO5o3OOk3jTDBepJMUEfhxaMJedxmIk5PKepPF61wAWujx-NirY3WnYVUtYTlqEbszQbsr9/pub?output=csv';
+    let sheetCrawls = [];
+
+    function parseCsvLine(line) {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"' && line[i + 1] === '"') { current += '"'; i++; }
+        else if (ch === '"') { inQuotes = !inQuotes; }
+        else if (ch === ',' && !inQuotes) { result.push(current.trim()); current = ''; }
+        else { current += ch; }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    async function syncCrawlsFromGoogleSheet() {
+      try {
+        const res = await fetch(`${GOOGLE_SHEET_CSV_URL}&t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const text = await res.text();
+        const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+        if (lines.length < 2) return;
+
+        const headers = parseCsvLine(lines[0]).map(h => h.toLowerCase().trim());
+        const findCol = (...names) => headers.findIndex(h => names.some(n => h.includes(n)));
+
+        const iCrawl = findCol('crawl', 'route', 'tour');
+        const iBar = findCol('bar', 'stop', 'name', 'venue');
+        const iAddr = findCol('address', 'location', 'street');
+        const iCounty = findCol('county', 'area', 'town');
+        const iWater = findCol('water', 'boat', 'lake');
+        const iHours = findCol('hour', 'open');
+        const iPay = findCol('pay', 'card', 'cash');
+        const iLat = findCol('lat');
+        const iLng = findCol('lng', 'lon');
+        const iTime = findCol('est', 'time', 'duration');
+        const iDesc = findCol('desc', 'note');
+
+        if (iBar === -1) return;
+
+        const grouped = new Map();
+        for (let r = 1; r < lines.length; r++) {
+          const cols = parseCsvLine(lines[r]);
+          const barName = clean(cols[iBar] || '');
+          if (!barName) continue;
+          const crawlTitle = clean((iCrawl >= 0 && cols[iCrawl]) ? cols[iCrawl] : 'Live Sheet Crawl');
+          const crawlId = crawlTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'live-sheet-crawl';
+          const lat = iLat >= 0 ? parseFloat(cols[iLat]) : NaN;
+          const lng = iLng >= 0 ? parseFloat(cols[iLng]) : NaN;
+          const waterVal = (iWater >= 0 ? (cols[iWater] || '') : '').toLowerCase();
+          const waterAccess = ['yes', 'true', '1', 'y', 'water', 'boat'].some(w => waterVal.includes(w));
+          const payVal = (iPay >= 0 ? (cols[iPay] || '') : '').trim() || 'Cards & Cash';
+
+          if (!grouped.has(crawlId)) {
+            grouped.set(crawlId, {
+              id: crawlId,
+              title: crawlTitle,
+              primaryCounty: clean((iCounty >= 0 && cols[iCounty]) ? cols[iCounty] : 'Lake'),
+              badge: '📋 Live Route',
+              description: clean((iDesc >= 0 && cols[iDesc]) ? cols[iDesc] : 'Synced live from the Bar Hoppr route spreadsheet.'),
+              estimatedTime: clean((iTime >= 0 && cols[iTime]) ? cols[iTime] : '3–5 hrs'),
+              stops: []
+            });
+          }
+
+          grouped.get(crawlId).stops.push({
+            name: barName,
+            address: clean((iAddr >= 0 && cols[iAddr]) ? cols[iAddr] : ''),
+            county: clean((iCounty >= 0 && cols[iCounty]) ? cols[iCounty] : 'Lake'),
+            waterAccess,
+            hours: clean((iHours >= 0 && cols[iHours]) ? cols[iHours] : ''),
+            payment: clean(payVal),
+            lat: Number.isFinite(lat) ? lat : 42.3292,
+            lng: Number.isFinite(lng) ? lng : -88.1662
+          });
+        }
+
+        if (grouped.size > 0) {
+          sheetCrawls = [...grouped.values()];
+          rebuildCrawlsList();
+          renderCrawlList();
+          if (activeCrawl && !viewActiveCrawl.classList.contains('hidden')) {
+            const updated = crawls.find(c => c.id === activeCrawl.id);
+            if (updated) {
+              activeCrawl = updated;
+              renderActiveCrawlDetails();
+              initOrUpdateMap();
+            }
+          }
+          showToast(`Synced ${sheetCrawls.length} live crawl${sheetCrawls.length === 1 ? '' : 's'} from Sheet ✓`);
+        }
+      } catch (err) {
+        console.warn('Google Sheet sync skipped:', err);
+      }
+    }
+
     const crawlProgress = JSON.parse(localStorage.getItem('barHopprProgress') || '{}');
     let visitedStops = new Set(crawlProgress[activeCrawl.id] || []);
     const crawlSkipped = JSON.parse(localStorage.getItem('barHopprSkipped') || '{}');
@@ -1868,7 +1968,7 @@
 
     function rebuildCrawlsList() {
       const seen = new Set();
-      const combined = [...DEFAULT_CRAWLS, ...EXPANSION_PACKS.filter(p => purchasedPackIds.has(p.id)), ...customCrawls, ...sharedSquadCrawls];
+      const combined = [...sheetCrawls, ...DEFAULT_CRAWLS, ...EXPANSION_PACKS.filter(p => purchasedPackIds.has(p.id)), ...customCrawls, ...sharedSquadCrawls];
       crawls = combined.filter(c => { if (!c || !c.id || seen.has(c.id)) return false; seen.add(c.id); return true; });
     }
 
@@ -2700,6 +2800,7 @@
       document.getElementById('closeLangModalBtn').addEventListener('click', () => langModal.classList.add('hidden'));
 
       initFirebaseSquadBackend();
+      syncCrawlsFromGoogleSheet();
       updateFiltersUI();
       renderCrawlList();
       renderBadgesStats();
