@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#090d16" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>Bar Hoppr | Bar Crawl Companion</title>
+  <title>Bar Hoppr | Northern Illinois Pub Crawl Companion</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
 
@@ -81,6 +81,7 @@
       border: 3px solid #060911; box-shadow: 0 0 14px rgba(74, 222, 128, 0.65);
     }
     .custom-pin.visited { background: linear-gradient(135deg, #64748b, #475569); color: #f8fafc; box-shadow: none; }
+    .custom-pin.skipped { background: linear-gradient(135deg, #334155, #1e293b); color: #94a3b8; border-color: #64748b; box-shadow: none; opacity: 0.7; }
     .custom-pin.next-stop { background: linear-gradient(135deg, #fbbf24, #f59e0b); box-shadow: 0 0 18px rgba(251, 191, 36, 0.85); transform: scale(1.18); }
     .leaflet-popup-content-wrapper { background: #131b2e !important; color: #f8fafc !important; border: 1px solid #2d3b5e; border-radius: 14px !important; }
     .leaflet-popup-tip { background: #131b2e !important; }
@@ -115,19 +116,19 @@
 </head>
 <body class="min-h-screen flex flex-col items-center justify-start bg-night-950 selection:bg-hopper-green selection:text-night-950">
 
-  <!-- 1. SPLASH SCREEN (Solid opaque background so app never shows through) -->
-  <div id="splashScreen" class="fixed inset-0 z-50 flex flex-col items-center justify-between px-6 py-6 sm:py-10 bg-[radial-gradient(circle_at_top,#132a24_0%,#090d16_52%,#05070c_100%)] transition-opacity duration-500 overflow-y-auto">
+  <!-- 1. SOLID OPAQUE SPLASH SCREEN -->
+  <div id="splashScreen" class="fixed inset-0 z-50 flex flex-col items-center justify-between px-6 py-6 bg-[#070b14] bg-[radial-gradient(circle_at_top,#132a24_0%,#090d16_52%,#05070c_100%)] transition-opacity duration-500 overflow-y-auto">
     <div class="pointer-events-none absolute -top-20 -left-20 w-80 h-80 rounded-full bg-emerald-500/20 blur-3xl"></div>
     <div class="pointer-events-none absolute top-1/3 -right-24 w-72 h-72 rounded-full bg-amber-500/15 blur-3xl"></div>
     <div class="pointer-events-none absolute -bottom-24 left-1/4 w-80 h-80 rounded-full bg-purple-600/20 blur-3xl"></div>
 
     <!-- Splash Screen Language Picker Button -->
-    <button id="splashLangModalBtn" type="button" class="absolute top-6 right-5 z-20 px-2.5 py-2 rounded-xl bg-fuchsia-500/15 hover:bg-fuchsia-500/25 border border-fuchsia-400/40 text-xs font-extrabold text-fuchsia-200 flex items-center gap-1.5 backdrop-blur-md transition active:scale-95" title="Choose Language">
+    <button id="splashLangModalBtn" type="button" class="absolute top-5 right-5 z-20 px-2.5 py-2 rounded-xl bg-fuchsia-500/15 hover:bg-fuchsia-500/25 border border-fuchsia-400/40 text-xs font-extrabold text-fuchsia-200 flex items-center gap-1.5 backdrop-blur-md transition active:scale-95" title="Choose Language">
       <i class="ph-fill ph-translate text-fuchsia-300 text-base"></i>
       <span id="splashLangCode" class="text-[11px] uppercase">EN</span>
     </button>
 
-    <!-- Top Title -->
+    <!-- Top Title (padded down to clear language picker on mobile) -->
     <div class="text-center relative z-10 pt-14 sm:pt-12">
       <h1 class="font-display text-5xl sm:text-6xl font-black tracking-tight text-white drop-shadow-[0_4px_16px_rgba(0,0,0,0.8)]">
         Bar <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-lime-300 to-amber-400">Hoppr</span>
@@ -137,22 +138,22 @@
       </p>
     </div>
 
-    <!-- Centered Frog & Description -->
-    <div class="flex flex-col items-center text-center my-auto max-w-sm relative z-10">
-      <div class="relative flex items-center justify-center mb-4 pt-12">
-        <div class="absolute w-56 h-56 rounded-full bg-emerald-500/25 blur-3xl"></div>
-        <div class="absolute w-40 h-40 rounded-full bg-amber-500/20 blur-2xl translate-x-10 -translate-y-4"></div>
+    <!-- Centered Frog & Thought Bubble -->
+    <div class="flex flex-col items-center text-center my-auto max-w-sm relative z-10 pt-10">
+      <div class="relative flex items-center justify-center mb-3">
+        <div class="absolute w-52 h-52 rounded-full bg-emerald-500/25 blur-3xl"></div>
+        <div class="absolute w-36 h-36 rounded-full bg-amber-500/20 blur-2xl translate-x-10 -translate-y-4"></div>
 
-        <!-- Centered Thought Bubble Above Frog's Head -->
-        <div class="hiccup-badge absolute top-0 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-none">
-          <div class="bg-zinc-950 border-2 border-amber-500/80 text-amber-400 text-xs font-extrabold px-3.5 py-1.5 rounded-full shadow-[0_0_18px_rgba(245,158,11,0.4)] tracking-wide uppercase whitespace-nowrap">
+        <!-- Centered Thought Bubble Above Head -->
+        <div class="hiccup-badge absolute -top-11 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center whitespace-nowrap">
+          <div class="bg-zinc-950 border-2 border-amber-500/80 text-amber-400 text-xs font-extrabold px-3.5 py-1.5 rounded-full shadow-[0_0_18px_rgba(245,158,11,0.4)] tracking-wide uppercase">
             Last Call? Never. 🥃
           </div>
           <div class="w-3 h-3 rounded-full bg-zinc-950 border-2 border-amber-500/80 mt-0.5 shadow-[0_0_10px_rgba(245,158,11,0.3)]"></div>
           <div class="w-2 h-2 rounded-full bg-zinc-950 border border-amber-500/80 mt-1 shadow-[0_0_8px_rgba(245,158,11,0.25)]"></div>
         </div>
 
-        <!-- Original Gritty Biker/Dive-Bar Frog Mascot SVG -->
+        <!-- Gritty Biker/Dive-Bar Frog Mascot SVG -->
         <svg id="frogMascotSvg" class="w-44 h-44 sm:w-56 sm:h-56 relative z-10 frog-sway drop-shadow-[0_18px_28px_rgba(0,0,0,0.85)]" viewBox="0 0 260 250" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Gritty Hoppr Frog Mascot">
           <defs>
             <linearGradient id="frogSkin" x1="60" y1="40" x2="180" y2="190" gradientUnits="userSpaceOnUse">
@@ -176,34 +177,27 @@
               <stop offset="100%" stop-color="#0c0a09" stop-opacity="0"/>
             </radialGradient>
           </defs>
-          <!-- Dive Bar Interior Background -->
           <g clip-path="url(#barSceneClip)">
             <rect x="10" y="10" width="240" height="222" fill="url(#barWallGrad)"/>
             <rect x="10" y="10" width="240" height="222" fill="url(#barLampGlow)"/>
-            <!-- Hanging Pendant Lamp -->
             <line x1="126" y1="10" x2="126" y2="28" stroke="#78716c" stroke-width="2"/>
             <path d="M108 38C108 26 144 26 144 38H108Z" fill="#292524" stroke="#f59e0b" stroke-width="1.5"/>
             <ellipse cx="126" cy="38" rx="14" ry="3.5" fill="#fde68a" fill-opacity="0.9"/>
-            <!-- Backlit Bar Shelves -->
             <rect x="24" y="72" width="212" height="4" rx="2" fill="#451a03" stroke="#78350f" stroke-width="1"/>
             <rect x="24" y="114" width="212" height="4" rx="2" fill="#451a03" stroke="#78350f" stroke-width="1"/>
-            <!-- Liquor Bottles (Left Shelf) -->
             <rect x="34" y="48" width="9" height="24" rx="2" fill="#15803d" fill-opacity="0.85"/>
             <rect x="36.5" y="41" width="4" height="7" fill="#a8a29e"/>
             <rect x="46" y="43" width="10" height="29" rx="2" fill="#b45309" fill-opacity="0.9"/>
             <rect x="49" y="36" width="4" height="7" fill="#d6d3d1"/>
             <rect x="59" y="51" width="8" height="21" rx="2" fill="#7c2d12" fill-opacity="0.9"/>
-            <!-- Liquor Bottles (Right Shelf) -->
             <rect x="192" y="45" width="9" height="27" rx="2" fill="#0369a1" fill-opacity="0.8"/>
             <rect x="194.5" y="38" width="4" height="7" fill="#d6d3d1"/>
             <rect x="204" y="50" width="10" height="22" rx="2" fill="#92400e" fill-opacity="0.9"/>
             <rect x="207" y="43" width="4" height="7" fill="#fbbf24"/>
             <rect x="217" y="42" width="8" height="30" rx="2" fill="#9f1239" fill-opacity="0.85"/>
-            <!-- Wooden Bar Counter -->
             <rect x="10" y="182" width="240" height="50" fill="#3b1d0a"/>
             <rect x="10" y="182" width="240" height="9" fill="#78350f" stroke="#92400e" stroke-width="1"/>
           </g>
-          <!-- Subtle Rounded Frame Border -->
           <rect x="10" y="10" width="240" height="222" rx="34" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="2"/>
           <ellipse cx="126" cy="216" rx="92" ry="18" fill="#090d16" stroke="#22c55e" stroke-width="2" stroke-dasharray="10 6"/>
           <ellipse cx="126" cy="216" rx="72" ry="11" fill="#14532d" fill-opacity="0.55"/>
@@ -258,12 +252,12 @@
         </svg>
       </div>
 
-      <p class="mt-2 text-slate-300 text-sm leading-relaxed max-w-xs">
+      <p class="mt-1 text-slate-300 text-xs sm:text-sm leading-relaxed max-w-xs">
         Lock in a curated pub crawl, track every stop, and summon a ride to the next stop.
       </p>
     </div>
 
-    <div class="w-full max-w-md space-y-3 relative z-10">
+    <div class="w-full max-w-md space-y-2.5 relative z-10 pb-2">
       <div id="betaGateBox" class="space-y-2">
         <input
           id="betaCodeInput"
@@ -275,7 +269,7 @@
           Invalid invite code. Try again!
         </p>
       </div>
-      <button id="enterAppBtn" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 via-green-500 to-amber-500 hover:brightness-110 text-night-950 font-black text-lg shadow-[0_8px_28px_rgba(34,197,94,0.45)] active:scale-[0.98] transition-all flex items-center justify-center gap-2.5">
+      <button id="enterAppBtn" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 via-green-500 to-amber-500 hover:brightness-110 text-night-950 font-black text-lg shadow-[0_8px_28px_rgba(34,197,94,0.45)] active:scale-[0.98] transition-all flex items-center justify-center gap-2.5">
         <span>Hit The Crawl</span>
         <i class="ph-bold ph-arrow-right text-xl"></i>
       </button>
@@ -318,24 +312,29 @@
 
     <!-- VIEW A: CRAWLS LIST -->
     <main id="viewCrawls" class="flex-1 px-4 pt-4 space-y-4">
-      <!-- Top Action Row: My Custom | My Squad | Filters -->
-      <div class="flex items-center gap-2">
-        <button id="myCustomBtn" type="button" class="px-3 py-2.5 rounded-xl bg-night-800 border border-purple-500/40 text-purple-300 text-xs font-extrabold whitespace-nowrap active:scale-95 transition">
-          ✂️ My Custom
+      <!-- Top Action Bar: My Custom | My Squad | Filters -->
+      <div class="grid grid-cols-3 gap-2">
+        <button id="topCustomBtn" type="button" class="px-2.5 py-2.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/40 text-xs font-extrabold text-purple-200 flex items-center justify-center gap-1.5 transition active:scale-95">
+          <span>✂️</span><span>My Custom</span>
         </button>
-        <button id="mySquadTopBtn" type="button" class="px-3 py-2.5 rounded-xl bg-purple-500/15 border border-purple-400/40 text-purple-200 text-xs font-extrabold whitespace-nowrap active:scale-95 transition">
-          👥 My Squad
+        <button id="topSquadBtn" type="button" class="px-2.5 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-xs font-extrabold text-emerald-200 flex items-center justify-center gap-1.5 transition active:scale-95">
+          <span>👥</span><span>My Squad</span>
         </button>
-        <button id="openFilterModalBtn" type="button" class="flex-1 px-3 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 text-xs font-extrabold flex items-center justify-between gap-1 active:scale-95 transition min-w-0">
-          <span>⚙️ Filters</span>
-          <span id="activeFilterBadge" class="px-1.5 py-0.5 rounded-md bg-night-900/80 text-[10px] text-emerald-300 truncate max-w-[80px]">All</span>
+        <button id="openFiltersModalBtn" type="button" class="px-2.5 py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-xs font-extrabold text-sky-200 flex items-center justify-center gap-1.5 transition active:scale-95">
+          <i class="ph-bold ph-sliders-horizontal text-sm"></i><span>Filters</span>
         </button>
       </div>
 
       <!-- On-Demand Nearby Crawl (GPS) Builder -->
-      <button id="onDemandCrawlBtn" type="button" class="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-sky-500/20 to-emerald-500/20 border border-sky-400/40 text-sky-100 text-xs font-extrabold flex items-center justify-center gap-2 hover:border-sky-300/60 active:scale-[0.98] transition">
-        <span>📍 Build On-Demand Nearby Crawl (GPS)</span>
+      <button id="onDemandCrawlBtn" type="button" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-500/20 via-cyan-500/20 to-amber-500/20 hover:brightness-110 border border-emerald-400/40 text-xs font-extrabold text-white flex items-center justify-center gap-2 shadow transition active:scale-[0.98]">
+        <span>📍</span><span>Build On-Demand Nearby Crawl (GPS)</span>
       </button>
+
+      <!-- Active Filter Summary Badge -->
+      <div id="activeFiltersBanner" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-night-900/90 border border-sky-500/30 text-[11px] text-sky-200">
+        <span id="activeFiltersSummary" class="truncate font-semibold">Filters active</span>
+        <button id="clearAllFiltersBtn" type="button" class="shrink-0 font-black text-rose-300 hover:text-rose-200">Clear</button>
+      </div>
 
       <div id="crawlListContainer" class="space-y-3.5"></div>
 
@@ -405,11 +404,6 @@
         </div>
 
         <div class="w-full h-2 rounded-full bg-night-800 overflow-hidden"><div id="crawlProgressBar" class="h-full bg-gradient-to-r from-hopper-green to-hopper-gold transition-all duration-300" style="width: 0%"></div></div>
-
-        <div id="activeSquadStrip" class="hidden pt-1 flex items-center justify-between gap-2 border-t border-slate-800/80">
-          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar" id="activeSquadAvatars"></div>
-          <button onclick="openSquadModal()" class="shrink-0 px-2.5 py-1 rounded-lg bg-purple-500/20 border border-purple-400/40 text-[11px] font-bold text-purple-200">Manage</button>
-        </div>
       </div>
 
       <div class="relative w-full h-64 sm:h-72 border-b border-slate-800 z-10 overflow-hidden">
@@ -436,7 +430,6 @@
         <div>
           <h3 id="nextStopName" class="text-base font-extrabold text-white">Bar Name</h3>
           <p id="nextStopAddress" class="text-xs text-slate-300 truncate">123 Main St</p>
-          <p id="nextStopDistance" class="text-[11px] text-emerald-300 font-semibold mt-0.5 hidden"></p>
         </div>
         <div id="nextStopRideButtons" class="grid grid-cols-2 gap-2.5 pt-1">
           <a id="nextStopUberBtn" href="#" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl bg-black hover:bg-zinc-900 border border-zinc-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow transition active:scale-95"><span class="font-black tracking-tight text-sm">Uber</span><span class="text-zinc-300 font-medium">Ride Next</span><i class="ph-bold ph-arrow-up-right text-zinc-400"></i></a>
@@ -464,80 +457,79 @@
       <button id="navSuggestBtn" class="nav-tab flex flex-col items-center gap-1 text-cyan-300 hover:text-cyan-200 font-semibold text-[11px] transition"><i class="ph-bold ph-plus-circle text-xl"></i><span>Suggest</span></button>
       <button id="navSquadBtn" class="nav-tab flex flex-col items-center gap-1 text-purple-300 hover:text-purple-200 font-semibold text-[11px] transition relative">
         <i class="ph-bold ph-users-three text-xl"></i><span>Squad</span>
-        <span id="navSquadDot" class="hidden absolute top-0 right-1 w-2 h-2 rounded-full bg-purple-400 animate-ping"></span>
       </button>
     </nav>
   </div>
 
   <!-- MODALS -->
-  <!-- Dismissible Official Bar Crawls Pop-Up Modal -->
-  <div id="officialCrawlsPopupModal" class="hidden fixed inset-0 z-[72] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-gradient-to-b from-emerald-950 to-night-950 border border-emerald-400/60 rounded-3xl p-6 text-center space-y-4 shadow-[0_0_40px_rgba(34,197,94,0.25)]">
-      <div class="text-5xl">🐸🍻</div>
-      <div class="space-y-1.5">
-        <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-[10px] font-black uppercase tracking-wider text-amber-300">
-          <i class="ph-fill ph-flame"></i>
-          <span>9 Official Routes Included</span>
-        </div>
-        <h3 class="text-xl font-black text-white">Official Bar Crawls</h3>
-        <p class="text-xs text-slate-300 leading-relaxed">
-          Pick an included town route below or unlock bonus bar crawl packs in the <span class="text-amber-300 font-semibold">Route Store</span>.
-        </p>
+  <!-- Dismissible Official Bar Crawls Notice Pop-Up (first 3 opens) -->
+  <div id="officialNoticeModal" class="hidden fixed inset-0 z-[80] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-gradient-to-b from-emerald-950 via-night-900 to-night-950 border border-emerald-400/60 rounded-3xl p-6 text-center space-y-4 shadow-[0_0_40px_rgba(34,197,94,0.25)]">
+      <div class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-amber-400">
+        <i class="ph-fill ph-flame"></i>
+        <span>9 Official Routes Included</span>
       </div>
-      <button id="dismissOfficialCrawlsBtn" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-green-500 hover:brightness-110 text-night-950 font-black text-sm shadow transition active:scale-95">
-        Got It, Let's Hop! 🐸
-      </button>
+      <h3 class="text-xl font-black text-white">Official Bar Crawls</h3>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Pick an included town route below, build an on-demand GPS crawl, or unlock bonus bar crawl packs in the <span class="text-amber-300 font-semibold">Route Store</span>.
+      </p>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button id="officialNoticeStoreBtn" type="button" class="py-3 rounded-2xl bg-gradient-to-b from-amber-400 to-amber-600 text-night-950 font-black text-xs shadow transition active:scale-95">Get Packs</button>
+        <button id="dismissOfficialNoticeBtn" type="button" class="py-3 rounded-2xl bg-emerald-500 text-night-950 font-black text-xs shadow transition active:scale-95">Got It</button>
+      </div>
     </div>
   </div>
 
-  <!-- Crawl Filters Pop-Up Modal -->
-  <div id="crawlFilterModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-    <div class="w-full max-w-md bg-gradient-to-b from-night-900 to-night-950 border border-emerald-500/40 rounded-3xl p-5 space-y-4">
+  <!-- Filters Modal -->
+  <div id="filtersModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-md max-h-[88vh] overflow-y-auto bg-gradient-to-b from-night-900 to-night-950 border border-sky-500/40 rounded-3xl p-5 space-y-4">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="font-extrabold text-base text-white">Filter Crawls</h3>
-          <p class="text-[11px] text-emerald-300 font-medium">Choose a category, vibe, or route option</p>
+          <h3 class="font-extrabold text-base text-white">Filter Bar Crawls</h3>
+          <p class="text-[11px] text-sky-300 font-medium">Narrow by category, vibe, or route type</p>
         </div>
-        <button id="closeFilterModalBtn" type="button" class="p-1.5 rounded-lg bg-night-800 text-slate-400 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
+        <button id="closeFiltersModalBtn" type="button" class="p-1.5 rounded-lg bg-night-800 text-slate-400 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
       </div>
 
       <!-- Category Section -->
       <div class="space-y-2">
-        <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Category</div>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" data-filter="all" class="filter-pill px-3 py-2.5 rounded-xl text-xs font-bold bg-hopper-green text-night-950 transition">All Crawls</button>
-          <button type="button" data-filter="water" class="filter-pill px-3 py-2.5 rounded-xl text-xs font-semibold bg-night-800/90 text-cyan-300 border border-cyan-500/40 transition">🌊 Water Access Only</button>
-          <button type="button" data-filter="purchased" class="filter-pill px-3 py-2.5 rounded-xl text-xs font-semibold bg-night-800/90 text-amber-300 border border-amber-500/30 transition col-span-2">⭐ Bonus Packs</button>
+        <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Category</div>
+        <div class="grid grid-cols-2 gap-2" id="modalCategoryFilterGrid">
+          <button type="button" data-filter="all" class="modal-filter-pill py-2.5 px-3 rounded-xl text-xs font-extrabold bg-hopper-green text-night-950 transition">All Crawls</button>
+          <button type="button" data-filter="custom" class="modal-filter-pill py-2.5 px-3 rounded-xl text-xs font-bold bg-night-800 text-purple-300 border border-purple-500/40 transition">✂️ My Custom</button>
+          <button type="button" data-filter="purchased" class="modal-filter-pill py-2.5 px-3 rounded-xl text-xs font-bold bg-night-800 text-amber-300 border border-amber-500/40 transition">⭐ Bonus Packs</button>
+          <button type="button" id="modalWaterToggleBtn" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-night-800 text-cyan-300 border border-cyan-500/40 transition flex items-center justify-center gap-1.5">
+            <i class="ph-bold ph-waves"></i><span>Water Access Only</span>
+          </button>
         </div>
 
         <div class="pt-2 space-y-1.5">
-          <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Vibe</div>
-          <div id="homeVibeFilterBar" class="grid grid-cols-2 gap-2">
-            <button type="button" data-home-vibe="Divey" class="home-vibe-pill px-3 py-2 rounded-xl text-xs font-bold bg-night-800/90 text-slate-300 border border-slate-700 transition">🍺 Divey</button>
-            <button type="button" data-home-vibe="Bougie" class="home-vibe-pill px-3 py-2 rounded-xl text-xs font-bold bg-night-800/90 text-slate-300 border border-slate-700 transition">🥂 Bougie</button>
-            <button type="button" data-home-vibe="Cozy" class="home-vibe-pill px-3 py-2 rounded-xl text-xs font-bold bg-night-800/90 text-slate-300 border border-slate-700 transition">🔥 Cozy</button>
-            <button type="button" data-home-vibe="Dirty" class="home-vibe-pill px-3 py-2 rounded-xl text-xs font-bold bg-night-800/90 text-slate-300 border border-slate-700 transition">🧼 Dirty</button>
-            <button type="button" data-home-vibe="Pricey" class="home-vibe-pill px-3 py-2 rounded-xl text-xs font-bold bg-night-800/90 text-slate-300 border border-slate-700 transition col-span-2">💰 Pricey</button>
+          <div class="text-[11px] font-bold text-fuchsia-300">Filter by Vibe</div>
+          <div class="grid grid-cols-3 gap-1.5" id="modalVibeFilterGrid">
+            <button type="button" data-home-vibe="" class="home-vibe-pill py-2 px-2 rounded-xl text-[11px] font-extrabold bg-fuchsia-500 text-white transition">All Vibes</button>
+            <button type="button" data-home-vibe="Divey" class="home-vibe-pill py-2 px-2 rounded-xl text-[11px] font-bold bg-night-800 text-slate-300 border border-slate-700 transition">🍺 Divey</button>
+            <button type="button" data-home-vibe="Bougie" class="home-vibe-pill py-2 px-2 rounded-xl text-[11px] font-bold bg-night-800 text-slate-300 border border-slate-700 transition">🥂 Bougie</button>
+            <button type="button" data-home-vibe="Cozy" class="home-vibe-pill py-2 px-2 rounded-xl text-[11px] font-bold bg-night-800 text-slate-300 border border-slate-700 transition">🔥 Cozy</button>
+            <button type="button" data-home-vibe="Dirty" class="home-vibe-pill py-2 px-2 rounded-xl text-[11px] font-bold bg-night-800 text-slate-300 border border-slate-700 transition">🧼 Dirty</button>
+            <button type="button" data-home-vibe="Pricey" class="home-vibe-pill py-2 px-2 rounded-xl text-[11px] font-bold bg-night-800 text-slate-300 border border-slate-700 transition">💰 Pricey</button>
           </div>
         </div>
       </div>
 
       <!-- Route Options Section -->
       <div class="space-y-2 pt-2 border-t border-slate-800">
-        <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Route Options</div>
-        <label class="flex items-center justify-between p-3 rounded-xl bg-night-800/80 border border-slate-700 cursor-pointer">
-          <span class="text-xs font-bold text-sky-300">🚆 Train Crawls Only</span>
-          <input id="trainCrawlsToggle" type="checkbox" class="accent-sky-400 w-4 h-4" />
-        </label>
-        <label class="flex items-center justify-between p-3 rounded-xl bg-night-800/80 border border-slate-700 cursor-pointer">
-          <span class="text-xs font-bold text-teal-300">🚤 Boat Crawl Only</span>
-          <input id="boatCrawlsToggle" type="checkbox" class="accent-teal-400 w-4 h-4" />
-        </label>
+        <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Route Options</div>
+        <button type="button" id="modalTrainToggleBtn" class="w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-night-800 text-sky-300 border border-sky-500/40 flex items-center justify-between transition">
+          <span>🚆 Train Crawls Only</span><span id="modalTrainCheck" class="text-[10px] font-black text-slate-500">OFF</span>
+        </button>
+        <button type="button" id="modalBoatToggleBtn" class="w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-night-800 text-cyan-300 border border-cyan-500/40 flex items-center justify-between transition">
+          <span>🚤 Boat Crawl Only</span><span id="modalBoatCheck" class="text-[10px] font-black text-slate-500">OFF</span>
+        </button>
       </div>
 
-      <div class="flex gap-2 pt-1">
-        <button id="clearFiltersBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-night-800 border border-slate-700 text-xs font-bold text-slate-300">Clear All</button>
-        <button id="applyFiltersBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-night-950 font-black text-xs">Apply Filters</button>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button type="button" id="resetModalFiltersBtn" class="py-2.5 rounded-xl bg-night-800 border border-slate-700 text-xs font-bold text-slate-300">Reset All</button>
+        <button type="button" id="applyModalFiltersBtn" class="py-2.5 rounded-xl bg-sky-400 text-night-950 font-black text-xs">Show Results</button>
       </div>
     </div>
   </div>
@@ -612,6 +604,7 @@
     </div>
   </div>
 
+  <!-- Navigation App Modal -->
   <div id="navAppModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
     <div class="w-full max-w-md bg-gradient-to-b from-night-900 to-night-950 border border-sky-500/40 rounded-3xl p-5 space-y-4">
       <div class="flex items-center justify-between">
@@ -628,14 +621,23 @@
     </div>
   </div>
 
+  <!-- Customize & Add Nearby Bars Modal -->
   <div id="customizeCrawlModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-    <div class="w-full max-w-md max-h-[88vh] flex flex-col bg-gradient-to-b from-night-900 to-night-950 border border-purple-500/40 rounded-3xl p-5 space-y-3.5">
+    <div class="w-full max-w-md max-h-[88vh] flex flex-col bg-gradient-to-b from-night-900 to-night-950 border border-purple-500/40 rounded-3xl p-5 space-y-3">
       <div class="flex items-center justify-between shrink-0">
-        <div><h3 class="font-extrabold text-base text-white">Customize & Shorten Crawl</h3><p class="text-[11px] text-purple-300">Uncheck bars to skip & save for your squad</p></div>
+        <div><h3 class="font-extrabold text-base text-white">Customize & Shorten Crawl</h3><p class="text-[11px] text-purple-300">Uncheck bars to skip or add nearby bars via GPS</p></div>
         <button id="closeCustomizeModalBtn" type="button" class="p-1.5 rounded-lg bg-night-800 text-slate-400 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
       </div>
       <input id="customCrawlNameInput" type="text" placeholder="e.g., Short Saturday Hop" class="w-full px-3.5 py-2.5 rounded-xl bg-night-950 border border-slate-700 text-sm text-white shrink-0" />
-      <div class="flex-1 overflow-y-auto space-y-2 pr-1" id="customizeStopsChecklist"></div>
+      <div class="flex-1 overflow-y-auto space-y-3 pr-1">
+        <div class="space-y-2" id="customizeStopsChecklist"></div>
+        <div class="pt-2 border-t border-slate-800 space-y-2">
+          <button id="findNearbyBarsToAddBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-xs font-extrabold text-cyan-200 flex items-center justify-center gap-1.5 transition">
+            <span>📍</span><span>Search Nearby Bars (GPS) to Add</span>
+          </button>
+          <div id="nearbyBarsToAddList" class="space-y-1.5 hidden"></div>
+        </div>
+      </div>
       <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-purple-950/40 border border-purple-500/30 cursor-pointer shrink-0">
         <input id="shareWithSquadCheckbox" type="checkbox" checked class="w-4 h-4 accent-purple-500 rounded" />
         <span class="text-xs font-semibold text-purple-200">Share privately with my active Squad (<span id="customizeSquadCodeLabel">None</span>)</span>
@@ -644,6 +646,7 @@
     </div>
   </div>
 
+  <!-- Food / Munchies Modal -->
   <div id="foodModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
     <div class="w-full max-w-md bg-gradient-to-b from-night-900 to-night-950 border border-amber-500/40 rounded-3xl p-5 space-y-4">
       <div class="flex items-center justify-between">
@@ -670,7 +673,7 @@
     </div>
   </div>
 
-  <!-- Live Crawl Squad Modal with Current Squad Members preview under Join Code -->
+  <!-- Squad Modal -->
   <div id="squadModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
     <div class="w-full max-w-md max-h-[88vh] overflow-y-auto bg-gradient-to-b from-night-900 to-night-950 border border-purple-500/40 rounded-3xl p-5 space-y-4">
       <div class="flex items-center justify-between">
@@ -684,10 +687,9 @@
           <input id="joinCodeInput" type="text" placeholder="Enter 6-letter code" class="flex-1 px-3 py-2.5 rounded-xl bg-night-950 border border-slate-700 text-xs text-white uppercase" />
           <button id="joinSquadBtn" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-500 text-night-950 font-black text-xs">Join</button>
         </div>
-        <!-- Current Squad Members Preview directly under Join Code -->
-        <div class="pt-2 border-t border-slate-800 space-y-1.5">
-          <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Current Squad Members</div>
-          <div id="squadJoinMembersPreview" class="space-y-1.5 text-[11px] text-slate-400">No squad joined yet. Create or enter a code above!</div>
+        <div class="pt-2 border-t border-slate-800/80 space-y-1.5">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Current Squad Members</div>
+          <div id="squadJoinMembersPreview" class="text-[11px] text-slate-400 italic">No active squad yet. Create or join a code above!</div>
         </div>
       </div>
       <div id="squadActiveSection" class="hidden space-y-3">
@@ -722,6 +724,7 @@
     </div>
   </div>
 
+  <!-- Route Store Modal -->
   <div id="storeModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
     <div class="w-full max-w-md max-h-[85vh] overflow-y-auto bg-gradient-to-b from-night-900 to-night-950 border border-amber-500/40 rounded-3xl p-5 space-y-4">
       <div class="flex items-center justify-between">
@@ -733,6 +736,7 @@
     </div>
   </div>
 
+  <!-- Rating Modal -->
   <div id="ratingModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
     <div class="w-full max-w-md max-h-[90vh] overflow-y-auto bg-gradient-to-b from-night-900 to-night-950 border border-emerald-500/40 rounded-3xl p-5 space-y-4">
       <div class="flex items-center justify-between">
@@ -741,13 +745,14 @@
       </div>
       <div class="space-y-1.5"><div class="flex justify-between text-xs"><span class="font-bold text-white">🚽 Bathroom Quality</span><span id="bathroomScoreLabel" class="text-amber-300 font-bold">Select rating</span></div><div class="flex gap-1.5" id="bathroomStars"><button type="button" data-star="1" class="star-btn flex-1 py-2 rounded-xl bg-night-950 border border-slate-700 text-slate-400 font-bold text-sm">1★</button><button type="button" data-star="2" class="star-btn flex-1 py-2 rounded-xl bg-night-950 border border-slate-700 text-slate-400 font-bold text-sm">2★</button><button type="button" data-star="3" class="star-btn flex-1 py-2 rounded-xl bg-night-950 border border-slate-700 text-slate-400 font-bold text-sm">3★</button><button type="button" data-star="4" class="star-btn flex-1 py-2 rounded-xl bg-night-950 border border-slate-700 text-slate-400 font-bold text-sm">4★</button><button type="button" data-star="5" class="star-btn flex-1 py-2 rounded-xl bg-night-950 border border-slate-700 text-slate-400 font-bold text-sm">5★</button></div></div>
       <div class="space-y-2"><div class="flex items-center justify-between"><span class="text-xs font-bold text-white">🍔 Serves Food?</span><div class="flex gap-1.5"><button type="button" id="foodAvailYesBtn" class="px-3 py-1 rounded-lg bg-emerald-500 text-night-950 text-xs font-extrabold">Yes</button><button type="button" id="foodAvailNoBtn" class="px-3 py-1 rounded-lg bg-night-950 border border-slate-700 text-slate-400 text-xs font-bold">No</button></div></div><div id="foodQualitySection" class="space-y-1.5"><div class="flex justify-between text-xs"><span class="text-slate-300">Food Rating</span><span id="foodScoreLabel" class="text-orange-300 font-bold">Select rating</span></div><div class="flex gap-1.5" id="foodStars"><button type="button" data-star="1" class="fstar-btn flex-1 py-2 rounded-xl bg-night-950 border border-slate-700 text-slate-400 font-bold text-sm">1★</button><button type="button" data-star="2" class="fstar-btn flex-1 py-2 rounded-xl bg-night-950 border border-slate-700 text-slate-400 font-bold text-sm">2★</button><button type="button" data-star="3" class="fstar-btn flex-1 py-2 rounded-xl bg-night-950 border border-slate-700 text-slate-400 font-bold text-sm">3★</button><button type="button" data-star="4" class="fstar-btn flex-1 py-2 rounded-xl bg-night-950 border border-slate-700 text-slate-400 font-bold text-sm">4★</button><button type="button" data-star="5" class="fstar-btn flex-1 py-2 rounded-xl bg-night-950 border border-slate-700 text-slate-400 font-bold text-sm">5★</button></div></div></div>
-      <div class="space-y-1.5"><div class="flex justify-between text-xs"><span class="font-bold text-white">🏷️ Vibe</span><span id="vibeLabelStatus" class="text-fuchsia-300 font-bold">Optional</span></div><div class="grid grid-cols-2 gap-2" id="vibeButtons"><button type="button" data-vibe="Divey" class="vibe-btn py-2 px-3 rounded-xl bg-night-950 border border-slate-700 text-slate-300 font-bold text-xs">🍺 Divey</button><button type="button" data-vibe="Bougie" class="vibe-btn py-2 px-3 rounded-xl bg-night-950 border border-slate-700 text-slate-300 font-bold text-xs">🥂 Bougie</button><button type="button" data-vibe="Cozy" class="vibe-btn py-2 px-3 rounded-xl bg-night-950 border border-slate-700 text-slate-300 font-bold text-xs">🔥 Cozy</button><button type="button" data-vibe="Dirty" class="vibe-btn py-2 px-3 rounded-xl bg-night-950 border border-slate-700 text-slate-300 font-bold text-xs">🧼 Dirty</button><button type="button" data-vibe="Pricey" class="vibe-btn py-2 px-3 rounded-xl bg-night-950 border border-slate-700 text-slate-300 font-bold text-xs col-span-2">💰 Pricey</button></div></div>
+      <div class="space-y-1.5"><div class="flex justify-between text-xs"><span class="font-bold text-white">🏷️ Vibe</span><span id="vibeLabelStatus" class="text-fuchsia-300 font-bold">Optional</span></div><div class="grid grid-cols-3 gap-2" id="vibeButtons"><button type="button" data-vibe="Divey" class="vibe-btn py-2 px-2 rounded-xl bg-night-950 border border-slate-700 text-slate-300 font-bold text-xs">🍺 Divey</button><button type="button" data-vibe="Bougie" class="vibe-btn py-2 px-2 rounded-xl bg-night-950 border border-slate-700 text-slate-300 font-bold text-xs">🥂 Bougie</button><button type="button" data-vibe="Cozy" class="vibe-btn py-2 px-2 rounded-xl bg-night-950 border border-slate-700 text-slate-300 font-bold text-xs">🔥 Cozy</button><button type="button" data-vibe="Dirty" class="vibe-btn py-2 px-2 rounded-xl bg-night-950 border border-slate-700 text-slate-300 font-bold text-xs">🧼 Dirty</button><button type="button" data-vibe="Pricey" class="vibe-btn py-2 px-2 rounded-xl bg-night-950 border border-slate-700 text-slate-300 font-bold text-xs">💰 Pricey</button></div></div>
       <textarea id="ratingNoteInput" rows="2" placeholder="Optional quick tip..." class="w-full px-3 py-2 rounded-xl bg-night-950 border border-slate-700 text-xs text-white"></textarea>
       <button id="submitRatingBtn" type="button" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-green-500 text-night-950 font-black text-sm">Submit Rating</button>
       <div class="space-y-2 pt-2 border-t border-slate-800"><div class="text-xs font-bold text-slate-400">Community Reviews</div><div id="barReviewsList" class="space-y-2"></div></div>
     </div>
   </div>
 
+  <!-- Suggest Bar Modal -->
   <div id="suggestModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
     <div class="w-full max-w-md max-h-[88vh] overflow-y-auto bg-gradient-to-b from-night-900 to-night-950 border border-cyan-500/40 rounded-3xl p-5 space-y-3.5">
       <div class="flex items-center justify-between">
@@ -773,13 +778,11 @@
         </div>
         <button id="closeFeedbackModalBtn" type="button" class="p-1.5 rounded-lg bg-night-800 text-slate-400 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
       </div>
-
       <div class="grid grid-cols-3 gap-2" id="feedbackTypeButtons">
         <button type="button" data-fb-type="Love It" class="fb-type-btn py-2 px-2 rounded-xl bg-sky-500/20 border border-sky-400 text-sky-200 font-extrabold text-[11px] transition">😍 Love It</button>
         <button type="button" data-fb-type="Bug Report" class="fb-type-btn py-2 px-2 rounded-xl bg-night-950 border border-slate-700 text-slate-300 font-bold text-[11px] transition">🐛 Bug</button>
         <button type="button" data-fb-type="Improvement" class="fb-type-btn py-2 px-2 rounded-xl bg-night-950 border border-slate-700 text-slate-300 font-bold text-[11px] transition">💡 Idea</button>
       </div>
-
       <div class="space-y-1.5">
         <div class="flex justify-between text-xs"><span class="font-bold text-white">How do you like Bar Hoppr?</span><span id="feedbackRatingLabel" class="text-amber-300 font-bold">Optional</span></div>
         <div class="flex gap-1.5" id="feedbackStars">
@@ -790,7 +793,6 @@
           <button type="button" data-fb-star="5" class="fb-star-btn flex-1 py-2 rounded-xl bg-night-950 border border-slate-700 text-slate-400 font-bold text-sm">5★</button>
         </div>
       </div>
-
       <textarea id="feedbackMessageInput" rows="3" placeholder="Tell us what you love, what broke, or what we should add..." class="w-full px-3 py-2.5 rounded-xl bg-night-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400"></textarea>
       <input id="feedbackContactInput" type="text" placeholder="Your name or email (optional)" class="w-full px-3 py-2.5 rounded-xl bg-night-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400" />
       <button id="submitFeedbackBtn" type="button" class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-400 to-blue-500 text-night-950 font-black text-sm shadow transition active:scale-95">Send Feedback</button>
@@ -901,14 +903,13 @@
   </div>
 
   <!-- Toast Notification Banner -->
-  <div id="toastBanner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[60] max-w-sm w-[90%] px-4 py-2.5 rounded-2xl bg-night-800/95 border border-emerald-400/50 text-xs font-extrabold text-white text-center shadow-[0_8px_24px_rgba(0,0,0,0.6)]">
+  <div id="toastBanner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[90] max-w-sm w-[90%] px-4 py-2.5 rounded-2xl bg-night-800/95 border border-emerald-400/50 text-xs font-extrabold text-white text-center shadow-[0_8px_24px_rgba(0,0,0,0.6)]">
     <span id="toastMessage"></span>
   </div>
 
   <script type="module">
     let initializeApp, getAuth, signInAnonymously, signInWithCustomToken, GoogleAuthProvider, OAuthProvider, signInWithPopup, linkWithPopup, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection;
 
-    // Strips characters that could inject HTML from data other people typed
     const clean = v => typeof v === 'string' ? v.replace(/[<>"`\\]/g, '')
       : Array.isArray(v) ? v.map(clean)
       : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === 'id' && typeof x === 'string' ? x.replace(/[^\w-]/g, '') : clean(x)]))
@@ -950,7 +951,7 @@
         { name: "Yvonne's The Other Place", address: '25400 W Cedar Lake Rd, Ingleside, IL 60041', county: 'Lake', waterAccess: false, hours: 'Daily 6 AM–2 AM', payment: 'Cards & Cash', lat: 42.3719, lng: -88.1513 },
         { name: "Roy's Long Lake Inn", address: '24801 N Sunset Ave, Ingleside, IL 60041', county: 'Lake', waterAccess: true, hours: 'Daily 11 AM–2 AM', payment: 'Cash Only', lat: 42.3792, lng: -88.1367 }
       ]},
-      { id: 'island-lake-crawl', title: 'Island Lake Crawl', primaryCounty: 'McHenry', badge: '🏝️ Fox River & Island Lake', description: '8-stop river & lake hop stretching from McHenry & Holiday Hills through Island Lake & Port Barrington.', estimatedTime: '4–5 hrs', stops: [
+      { id: 'island-lake-crawl', title: 'Island Lake Crawl', primaryCounty: 'McHenry', badge: '🏝️ Fox River & Island Lake', description: '7-stop river & lake hop stretching from McHenry & Holiday Hills through Island Lake & Port Barrington.', estimatedTime: '4–5 hrs', stops: [
         { name: 'Bolt On Inn', address: '1728 W Wright Rd, McHenry, IL 60050', county: 'McHenry', waterAccess: false, hours: 'Daily 11 AM–2 AM', payment: 'Cash Only', lat: 42.2965, lng: -88.2486 },
         { name: "Kief's Reef", address: '3505 S Wright Rd, McHenry, IL 60050', county: 'McHenry', waterAccess: true, hours: 'Daily 10:30 AM–2 AM', payment: 'Cards & Cash', lat: 42.2979, lng: -88.2341 },
         { name: 'Riverside Pub', address: '1625 Route 176, Crystal Lake, IL 60014', county: 'McHenry', waterAccess: true, hours: 'Daily 8 AM–2 AM', payment: 'Cards & Cash', lat: 42.2669, lng: -88.2255 },
@@ -1102,20 +1103,25 @@
     let sharedSquadCrawls = [];
     let crawls = [...DEFAULT_CRAWLS, ...EXPANSION_PACKS.filter(p => purchasedPackIds.has(p.id)), ...customCrawls];
     let activeCrawl = crawls.find(c => c.id === localStorage.getItem('barHopprActiveCrawl')) || crawls[6];
+
     const crawlProgress = JSON.parse(localStorage.getItem('barHopprProgress') || '{}');
     let visitedStops = new Set(crawlProgress[activeCrawl.id] || []);
+    const crawlSkipped = JSON.parse(localStorage.getItem('barHopprSkipped') || '{}');
+    let skippedStops = new Set(crawlSkipped[activeCrawl.id] || []);
+
     function saveProgress() {
       crawlProgress[activeCrawl.id] = [...visitedStops];
       localStorage.setItem('barHopprProgress', JSON.stringify(crawlProgress));
+      crawlSkipped[activeCrawl.id] = [...skippedStops];
+      localStorage.setItem('barHopprSkipped', JSON.stringify(crawlSkipped));
     }
 
-    // Filters State
     let currentFilter = 'all';
     let waterAccessOnly = false;
-    let cardsAcceptedOnly = false;
     let trainCrawlsOnly = false;
     let boatCrawlsOnly = false;
     let homeVibeFilter = '';
+    let cardsAcceptedOnly = false;
     let activeVibeFilter = '';
     let ddModeActive = false;
     let drinkCount = parseInt(localStorage.getItem('barHopprDrinkCount') || '0', 10);
@@ -1135,8 +1141,9 @@
     let squadLocalMembers = JSON.parse(localStorage.getItem('barHopprSquadMembers') || '[]');
     let barReviews = JSON.parse(localStorage.getItem('barHopprReviews') || '[]'), suggestedBars = JSON.parse(localStorage.getItem('barHopprSuggestions') || '[]');
     let activeRatingStop = null, selectedBathroomScore = 0, selectedFoodAvailable = true, selectedFoodScore = 0, selectedVibe = '';
+    let nearbyCandidateBars = [];
 
-    // 20 Badge Progress Trackers
+    // 20 Badge Progress Trackers (permanently remembered)
     let allTimeCheckIns = new Set(JSON.parse(localStorage.getItem('barHopprAllTimeCheckIns') || '[]'));
     let waterCheckIns = new Set(JSON.parse(localStorage.getItem('barHopprWaterCheckIns') || '[]'));
     let cashOnlyCheckIns = new Set(JSON.parse(localStorage.getItem('barHopprCashCheckIns') || '[]'));
@@ -1174,8 +1181,8 @@
     const badgesModal = document.getElementById('badgesModal');
     const accountModal = document.getElementById('accountModal');
     const langModal = document.getElementById('langModal');
-    const crawlFilterModal = document.getElementById('crawlFilterModal');
-    const officialCrawlsPopupModal = document.getElementById('officialCrawlsPopupModal');
+    const filtersModal = document.getElementById('filtersModal');
+    const officialNoticeModal = document.getElementById('officialNoticeModal');
     let selectedFeedbackType = 'Love It';
     let selectedFeedbackRating = 0;
     const toastBanner = document.getElementById('toastBanner');
@@ -1217,6 +1224,17 @@
       return `https://lyft.com/ride?id=lyft&destination[latitude]=${stop.lat}&destination[longitude]=${stop.lng}`;
     }
 
+    function getAllUniqueBars() {
+      const mapByKey = new Map();
+      [...DEFAULT_CRAWLS, ...EXPANSION_PACKS].forEach(c => {
+        (c.stops || []).forEach(s => {
+          const key = s.name.toLowerCase().trim();
+          if (!mapByKey.has(key)) mapByKey.set(key, s);
+        });
+      });
+      return [...mapByKey.values()];
+    }
+
     function getFilteredActiveStops() {
       if (!activeCrawl) return [];
       return activeCrawl.stops
@@ -1245,14 +1263,14 @@
     async function initFirebaseSquadBackend() {
       try {
         const cfg = {
-          apiKey: "AIzaSy...",
+          apiKey: "AIzaSyAaEPolxu1RboIvYS4FVHpgz3h9h8T2RN0",
           authDomain: "bar-hoppr.firebaseapp.com",
           projectId: "bar-hoppr",
           storageBucket: "bar-hoppr.firebasestorage.app",
-          messagingSenderId: "1234567890",
-          appId: "1:1234567890:web:abcdef..."
+          messagingSenderId: "482588213803",
+          appId: "1:482588213803:web:ea6321a57b3f77033ae06e",
+          measurementId: "G-PEK8LSG1RB"
         };
-        if (cfg.apiKey.endsWith('...')) return;
         const base = 'https://www.gstatic.com/firebasejs/11.6.1/firebase-';
         const [A, B, C] = await Promise.all(['app', 'auth', 'firestore'].map(n => import(`${base}${n}.js`)));
         ({ initializeApp } = A);
@@ -1341,6 +1359,7 @@
         if (Array.isArray(data.countyCheckIns)) { data.countyCheckIns.forEach(x => countyCheckIns.add(x)); localStorage.setItem('barHopprCountyCheckIns', JSON.stringify([...countyCheckIns])); }
         if (Array.isArray(data.trainStopCheckIns)) { data.trainStopCheckIns.forEach(x => trainStopCheckIns.add(x)); localStorage.setItem('barHopprTrainCheckIns', JSON.stringify([...trainStopCheckIns])); }
         if (Array.isArray(data.completedCrawlIds)) { data.completedCrawlIds.forEach(x => completedCrawlIds.add(x)); localStorage.setItem('barHopprCompletedCrawls', JSON.stringify([...completedCrawlIds])); }
+        if (Array.isArray(data.seenUnlockedBadges)) { data.seenUnlockedBadges.forEach(x => seenUnlockedBadges.add(x)); localStorage.setItem('barHopprSeenBadges', JSON.stringify([...seenUnlockedBadges])); }
         if (data.badgeCounters && typeof data.badgeCounters === 'object') { badgeCounters = { ...badgeCounters, ...data.badgeCounters }; localStorage.setItem('barHopprBadgeCounters', JSON.stringify(badgeCounters)); }
         renderBadgesStats();
       }, (err) => console.error('Cloud progress sync error:', err));
@@ -1356,6 +1375,7 @@
           countyCheckIns: [...countyCheckIns],
           trainStopCheckIns: [...trainStopCheckIns],
           completedCrawlIds: [...completedCrawlIds],
+          seenUnlockedBadges: [...seenUnlockedBadges],
           badgeCounters,
           updatedAt: Date.now()
         }, { merge: true });
@@ -1378,7 +1398,9 @@
         if (r.vibe) vibeCounts[r.vibe] = (vibeCounts[r.vibe] || 0) + 1;
       });
       let topVibe = null, maxVibe = 0;
-      Object.entries(vibeCounts).forEach(([v, c]) => { if (c > maxVibe) { maxVibe = c; topVibe = v; } });
+      Object.entries(vibeCounts).forEach(([v, c]) => {
+        if (c > maxVibe) { maxVibe = c; topVibe = v; }
+      });
       return {
         count: matches.length,
         avgBathroom: (bathSum / matches.length).toFixed(1),
@@ -1410,8 +1432,7 @@
         const val = parseInt(btn.getAttribute('data-star'), 10);
         btn.className = val <= selectedBathroomScore ? 'star-btn flex-1 py-2 rounded-xl bg-amber-400 text-night-950 font-black text-sm' : 'star-btn flex-1 py-2 rounded-xl bg-night-950 border border-slate-700 text-slate-400 font-bold text-sm';
       });
-      const foodSec = document.getElementById('foodQualitySection');
-      foodSec.classList.toggle('hidden', !selectedFoodAvailable);
+      document.getElementById('foodQualitySection').classList.toggle('hidden', !selectedFoodAvailable);
       document.getElementById('foodAvailYesBtn').className = selectedFoodAvailable ? 'px-3 py-1 rounded-lg bg-emerald-500 text-night-950 text-xs font-extrabold' : 'px-3 py-1 rounded-lg bg-night-950 border border-slate-700 text-slate-400 text-xs font-bold';
       document.getElementById('foodAvailNoBtn').className = !selectedFoodAvailable ? 'px-3 py-1 rounded-lg bg-rose-500/20 border border-rose-500/50 text-rose-300 text-xs font-extrabold' : 'px-3 py-1 rounded-lg bg-night-950 border border-slate-700 text-slate-400 text-xs font-bold';
       document.querySelectorAll('#foodStars .fstar-btn').forEach(btn => {
@@ -1420,10 +1441,7 @@
       });
       document.getElementById('vibeLabelStatus').textContent = selectedVibe || 'Optional';
       document.querySelectorAll('#vibeButtons .vibe-btn').forEach(btn => {
-        const isPricey = btn.getAttribute('data-vibe') === 'Pricey';
-        btn.className = btn.getAttribute('data-vibe') === selectedVibe
-          ? `vibe-btn py-2 px-3 rounded-xl bg-fuchsia-500 border border-fuchsia-300 text-white font-black text-xs${isPricey ? ' col-span-2' : ''}`
-          : `vibe-btn py-2 px-3 rounded-xl bg-night-950 border border-slate-700 text-slate-300 font-bold text-xs${isPricey ? ' col-span-2' : ''}`;
+        btn.className = btn.getAttribute('data-vibe') === selectedVibe ? 'vibe-btn py-2 px-2 rounded-xl bg-fuchsia-500 border border-fuchsia-300 text-white font-black text-xs' : 'vibe-btn py-2 px-2 rounded-xl bg-night-950 border border-slate-700 text-slate-300 font-bold text-xs';
       });
     }
 
@@ -1470,12 +1488,18 @@
         { icon: '🍔', title: 'Midnight Munchies', desc: 'Use Munchies finder', unlocked: !!badgeCounters.munchiesUsed }
       ];
 
-      const unlockedCount = badges.filter(b => b.unlocked).length;
-      const badgesHtml = badges.map(b => `
-        <div class="p-2.5 rounded-xl border flex items-center gap-2.5 ${b.unlocked ? 'bg-emerald-950/40 border-emerald-500/40 text-white' : 'bg-night-950/70 border-slate-800/80 opacity-55 text-slate-400'}">
+      const unlockedCount = badges.filter(b => {
+        if (b.unlocked) seenUnlockedBadges.add(b.title);
+        return b.unlocked || seenUnlockedBadges.has(b.title);
+      }).length;
+      const badgesHtml = badges.map(b => {
+        const isUnlocked = b.unlocked || seenUnlockedBadges.has(b.title);
+        return `
+        <div class="p-2.5 rounded-xl border flex items-center gap-2.5 ${isUnlocked ? 'bg-emerald-950/40 border-emerald-500/40 text-white' : 'bg-night-950/70 border-slate-800/80 opacity-55 text-slate-400'}">
           <span class="text-xl">${b.icon}</span>
-          <div class="min-w-0"><div class="text-[11px] font-extrabold truncate">${b.title}</div><div class="text-[9px] text-slate-400 truncate">${b.unlocked ? 'Unlocked!' : b.desc}</div></div>
-        </div>`).join('');
+          <div class="min-w-0"><div class="text-[11px] font-extrabold truncate">${b.title}</div><div class="text-[9px] text-slate-400 truncate">${isUnlocked ? 'Unlocked!' : b.desc}</div></div>
+        </div>`;
+      }).join('');
 
       document.getElementById('badgesUnlockedCount').textContent = `${unlockedCount}/20 Badges`;
       document.getElementById('totalCheckinsBadge').textContent = `${count} Check-In${count === 1 ? '' : 's'}`;
@@ -1503,6 +1527,7 @@
         });
         if (newlyUnlocked) {
           localStorage.setItem('barHopprSeenBadges', JSON.stringify([...seenUnlockedBadges]));
+          saveUserCloudProgress();
           showNextBadgePopup();
         }
       }
@@ -1553,9 +1578,7 @@
       const stop = displayed[displayIndex];
       if (!stop || !map) return;
       map.setView([stop.lat, stop.lng], 15, { animate: true });
-      if (mapMarkers[displayIndex]) {
-        mapMarkers[displayIndex].openPopup();
-      }
+      if (mapMarkers[displayIndex]) mapMarkers[displayIndex].openPopup();
     }
 
     function initOrUpdateMap() {
@@ -1580,11 +1603,7 @@
       const nextItem = getNextFilteredStop(displayedStops);
       const squadBarNames = new Set();
       if (currentSquadCode) {
-        const myEntry = {
-          nickname: myNickname || 'You',
-          lat: lastKnownCoords ? lastKnownCoords.lat : null,
-          lng: lastKnownCoords ? lastKnownCoords.lng : null
-        };
+        const myEntry = { nickname: myNickname || 'You', lat: lastKnownCoords ? lastKnownCoords.lat : null, lng: lastKnownCoords ? lastKnownCoords.lng : null };
         const activeMembers = squadMembers.length > 0 ? squadMembers : [myEntry, ...squadLocalMembers.filter(m => m.nickname !== myEntry.nickname)];
         activeMembers.forEach(member => {
           const atBar = findNearestCrawlBar(member.lat, member.lng);
@@ -1593,11 +1612,12 @@
       }
       displayedStops.forEach((stop, i) => {
         const isVisited = visitedStops.has(stop.originalIndex);
+        const isSkipped = skippedStops.has(stop.originalIndex);
         const isNext = nextItem && nextItem.stop.originalIndex === stop.originalIndex;
         const hasSquadHere = squadBarNames.has(stop.name);
-        const icon = L.divIcon({ className: '', html: `<div class="custom-pin ${isVisited ? 'visited' : isNext ? 'next-stop' : ''} ${hasSquadHere ? 'squad-at-bar' : ''}">${isVisited ? '✓' : i + 1}</div>`, iconSize: [34, 34], iconAnchor: [17, 17] });
+        const icon = L.divIcon({ className: '', html: `<div class="custom-pin ${isVisited ? 'visited' : isSkipped ? 'skipped' : isNext ? 'next-stop' : ''} ${hasSquadHere ? 'squad-at-bar' : ''}">${isVisited ? '✓' : isSkipped ? '↷' : i + 1}</div>`, iconSize: [34, 34], iconAnchor: [17, 17] });
         const marker = L.marker([stop.lat, stop.lng], { icon }).addTo(map);
-        marker.bindPopup(`<b>${i + 1}. ${stop.name}</b><br/>${stop.address}${hasSquadHere ? '<br/><span style="color:#f0abfc;font-weight:800;">🟣 Squad Member Here!</span>' : ''}`);
+        marker.bindPopup(`<b>${i + 1}. ${stop.name}</b><br/>${stop.address}${isSkipped ? '<br/><span style="color:#94a3b8;">Skipped</span>' : ''}${hasSquadHere ? '<br/><span style="color:#f0abfc;font-weight:800;">🟣 Squad Member Here!</span>' : ''}`);
         mapMarkers.push(marker);
       });
       renderSquadPinsOnMap();
@@ -1620,28 +1640,14 @@
       squadMarkers.forEach(m => map.removeLayer(m));
       squadMarkers = [];
       if (!currentSquadCode) return;
-
-      const myEntry = {
-        id: currentUser ? currentUser.uid : 'local-me',
-        nickname: myNickname || 'You',
-        color: myColor,
-        lat: lastKnownCoords ? lastKnownCoords.lat : null,
-        lng: lastKnownCoords ? lastKnownCoords.lng : null,
-        status: activeCrawl ? `On ${activeCrawl.title}` : 'Online'
-      };
+      const myEntry = { id: currentUser ? currentUser.uid : 'local-me', nickname: myNickname || 'You', color: myColor, lat: lastKnownCoords ? lastKnownCoords.lat : null, lng: lastKnownCoords ? lastKnownCoords.lng : null, status: activeCrawl ? `On ${activeCrawl.title}` : 'Online' };
       const members = squadMembers.length > 0 ? squadMembers : [myEntry, ...squadLocalMembers.filter(m => m.nickname !== myEntry.nickname)];
-
       members.forEach(member => {
         if (typeof member.lat !== 'number' || typeof member.lng !== 'number') return;
         const atBar = findNearestCrawlBar(member.lat, member.lng);
         const initials = (member.nickname || 'HP').slice(0, 2).toUpperCase();
         const bgColor = member.color || '#a855f7';
-        const icon = L.divIcon({
-          className: '',
-          html: `<div class="squad-marker-pin" style="background:${bgColor}">${initials}</div>`,
-          iconSize: [30, 30],
-          iconAnchor: [15, 15]
-        });
+        const icon = L.divIcon({ className: '', html: `<div class="squad-marker-pin" style="background:${bgColor}">${initials}</div>`, iconSize: [30, 30], iconAnchor: [15, 15] });
         const marker = L.marker([member.lat, member.lng], { icon, zIndexOffset: 500 }).addTo(map);
         marker.bindPopup(`<b>${member.nickname || 'Hopper'}</b><br/>${atBar ? `🍻 Currently at <b>${atBar.name}</b>` : (member.status || 'Live GPS')}`);
         squadMarkers.push(marker);
@@ -1653,38 +1659,21 @@
       if (!db || !currentUser || !currentSquadCode) return;
       try {
         await setDoc(doc(db, 'artifacts', appId, 'public', 'data', `squad_${currentSquadCode}_members`, currentUser.uid), {
-          nickname: myNickname || 'Hopper',
-          color: myColor,
-          isCreator: isSquadCreator,
+          nickname: myNickname || 'Hopper', color: myColor, isCreator: isSquadCreator,
           status: activeCrawl ? `On ${activeCrawl.title}` : 'Online',
-          lat: lastKnownCoords ? lastKnownCoords.lat : null,
-          lng: lastKnownCoords ? lastKnownCoords.lng : null,
-          updatedAt: Date.now()
+          lat: lastKnownCoords ? lastKnownCoords.lat : null, lng: lastKnownCoords ? lastKnownCoords.lng : null, updatedAt: Date.now()
         }, { merge: true });
-      } catch (err) {
-        console.error('Squad presence sync error:', err);
-      }
+      } catch (err) { console.error('Squad presence sync error:', err); }
     }
 
     function startLocationTracking() {
       const gpsStatusEl = document.getElementById('gpsStatusTitle');
-      if (!navigator.geolocation) {
-        if (gpsStatusEl) gpsStatusEl.textContent = 'GPS Unavailable';
-        return;
-      }
+      if (!navigator.geolocation) { if (gpsStatusEl) gpsStatusEl.textContent = 'GPS Unavailable'; return; }
       if (geoWatchId !== null) navigator.geolocation.clearWatch(geoWatchId);
       if (gpsStatusEl) gpsStatusEl.textContent = 'Locating...';
       geoWatchId = navigator.geolocation.watchPosition(
-        (pos) => {
-          lastKnownCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-          if (gpsStatusEl) gpsStatusEl.textContent = 'GPS Live ✓';
-          syncMySquadPresence();
-          renderSquadPinsOnMap();
-          renderSquadUI();
-        },
-        () => {
-          if (gpsStatusEl) gpsStatusEl.textContent = 'GPS Permission Off';
-        },
+        (pos) => { lastKnownCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude }; if (gpsStatusEl) gpsStatusEl.textContent = 'GPS Live ✓'; syncMySquadPresence(); renderSquadPinsOnMap(); renderSquadUI(); },
+        () => { if (gpsStatusEl) gpsStatusEl.textContent = 'GPS Permission Off'; },
         { enableHighAccuracy: true, maximumAge: 15000, timeout: 10000 }
       );
     }
@@ -1692,117 +1681,70 @@
     function renderSquadUI() {
       document.getElementById('squadJoinSection').classList.toggle('hidden', !!currentSquadCode);
       document.getElementById('squadActiveSection').classList.toggle('hidden', !currentSquadCode);
-      const joinPreview = document.getElementById('squadJoinMembersPreview');
+      const previewEl = document.getElementById('squadJoinMembersPreview');
+      if (previewEl) {
+        previewEl.textContent = currentSquadCode ? `Active squad: ${currentSquadCode}` : 'No active squad yet. Create or join a code above!';
+      }
       if (currentSquadCode) {
         document.getElementById('activeSquadCodeDisplay').textContent = currentSquadCode;
         const creatorEl = document.getElementById('activeSquadCreatorDisplay');
-        if (creatorEl) {
-          creatorEl.textContent = isSquadCreator
-            ? `👑 Created by: ${myNickname || 'You'}`
-            : `Created by: ${squadCreatorName || 'Squad Leader'}`;
-        }
-
+        if (creatorEl) creatorEl.textContent = isSquadCreator ? `👑 Created by: ${myNickname || 'You'}` : `Created by: ${squadCreatorName || 'Squad Leader'}`;
         const displayName = myNickname || 'You';
-        const myEntry = {
-          id: currentUser ? currentUser.uid : 'local-me',
-          nickname: displayName,
-          color: myColor,
-          isCreator: isSquadCreator,
-          lat: lastKnownCoords ? lastKnownCoords.lat : null,
-          lng: lastKnownCoords ? lastKnownCoords.lng : null,
-          status: activeCrawl ? `On ${activeCrawl.title}` : 'Online'
-        };
-
-        const allMembers = squadMembers.length > 0
-          ? squadMembers
-          : [myEntry, ...squadLocalMembers.filter(m => m.nickname !== displayName)];
-
+        const myEntry = { id: currentUser ? currentUser.uid : 'local-me', nickname: displayName, color: myColor, isCreator: isSquadCreator, lat: lastKnownCoords ? lastKnownCoords.lat : null, lng: lastKnownCoords ? lastKnownCoords.lng : null, status: activeCrawl ? `On ${activeCrawl.title}` : 'Online' };
+        const allMembers = squadMembers.length > 0 ? squadMembers : [myEntry, ...squadLocalMembers.filter(m => m.nickname !== displayName)];
         const countEl = document.getElementById('squadMemberCount');
         if (countEl) countEl.textContent = `${allMembers.length} Member${allMembers.length === 1 ? '' : 's'}`;
-
-        const membersHtml = allMembers.map(member => {
-          const name = member.nickname || 'Hopper';
-          const initials = name.slice(0, 2).toUpperCase();
-          const bgColor = member.color || '#a855f7';
-          const roleLabel = member.isCreator ? '👑 Creator' : 'Member';
-          const roleClass = member.isCreator ? 'text-amber-300' : 'text-emerald-300';
-          const atBar = findNearestCrawlBar(member.lat, member.lng);
-          const statusText = atBar ? `🍻 At ${atBar.name}` : (member.status || 'Online');
-          const statusClass = atBar ? 'text-fuchsia-300 font-bold' : 'text-slate-400';
-          const locText = (typeof member.lat === 'number' && typeof member.lng === 'number')
-            ? `📍 ${member.lat.toFixed(4)}, ${member.lng.toFixed(4)}`
-            : '📍 No GPS ping yet';
-          return `
-            <div class="p-2.5 rounded-xl bg-night-950/90 border border-purple-500/30 flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-7 h-7 rounded-full shrink-0 flex items-center justify-center text-[10px] font-black text-white shadow" style="background:${bgColor}">${initials}</span>
-                <div class="min-w-0">
-                  <div class="text-xs font-bold text-white truncate">${name}${member.id === (currentUser ? currentUser.uid : 'local-me') ? ' (You)' : ''}</div>
-                  <div class="text-[10px] ${statusClass} truncate">${statusText} • ${locText}</div>
-                </div>
-              </div>
-              <span class="shrink-0 text-[10px] font-extrabold ${roleClass}">${roleLabel}</span>
-            </div>`;
-        }).join('');
-
         const membersList = document.getElementById('squadMembersList');
-        if (membersList) membersList.innerHTML = membersHtml;
-        if (joinPreview) joinPreview.innerHTML = membersHtml;
-      } else if (joinPreview) {
-        joinPreview.textContent = 'No squad joined yet. Create or enter a code above!';
+        if (membersList) {
+          membersList.innerHTML = allMembers.map(member => {
+            const name = member.nickname || 'Hopper';
+            const initials = name.slice(0, 2).toUpperCase();
+            const bgColor = member.color || '#a855f7';
+            const roleLabel = member.isCreator ? '👑 Creator' : 'Member';
+            const roleClass = member.isCreator ? 'text-amber-300' : 'text-emerald-300';
+            const atBar = findNearestCrawlBar(member.lat, member.lng);
+            const statusText = atBar ? `🍻 At ${atBar.name}` : (member.status || 'Online');
+            const statusClass = atBar ? 'text-fuchsia-300 font-bold' : 'text-slate-400';
+            const locText = (typeof member.lat === 'number' && typeof member.lng === 'number') ? `📍 ${member.lat.toFixed(4)}, ${member.lng.toFixed(4)}` : '📍 No GPS ping yet';
+            return `<div class="p-2.5 rounded-xl bg-night-950/90 border border-purple-500/30 flex items-center justify-between gap-2"><div class="flex items-center gap-2.5 min-w-0"><span class="w-7 h-7 rounded-full shrink-0 flex items-center justify-center text-[10px] font-black text-white shadow" style="background:${bgColor}">${initials}</span><div class="min-w-0"><div class="text-xs font-bold text-white truncate">${name}${member.id === (currentUser ? currentUser.uid : 'local-me') ? ' (You)' : ''}</div><div class="text-[10px] ${statusClass} truncate">${statusText} • ${locText}</div></div></div><span class="shrink-0 text-[10px] font-extrabold ${roleClass}">${roleLabel}</span></div>`;
+          }).join('');
+        }
       }
     }
 
     async function leaveCurrentSquad() {
       if (geoWatchId !== null && navigator.geolocation) { navigator.geolocation.clearWatch(geoWatchId); geoWatchId = null; }
-      if (db && currentUser && currentSquadCode) {
-        try { await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', `squad_${currentSquadCode}_members`, currentUser.uid)); } catch (e) {}
-      }
+      if (db && currentUser && currentSquadCode) { try { await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', `squad_${currentSquadCode}_members`, currentUser.uid)); } catch (e) {} }
       if (unsubscribeSquad) { unsubscribeSquad(); unsubscribeSquad = null; }
       if (unsubscribeSquadCrawls) { unsubscribeSquadCrawls(); unsubscribeSquadCrawls = null; }
       squadMembers = []; sharedSquadCrawls = []; currentSquadCode = ''; squadCreatorName = ''; isSquadCreator = false; squadLocalMembers = [];
       localStorage.removeItem('barHopprSquadCode'); localStorage.removeItem('barHopprSquadCreator'); localStorage.removeItem('barHopprIsSquadCreator'); localStorage.removeItem('barHopprSquadMembers');
-      renderSquadPinsOnMap(); rebuildCrawlsList(); renderCrawlList(); renderSquadUI();
-      showToast('Left squad');
+      renderSquadPinsOnMap(); rebuildCrawlsList(); renderCrawlList(); renderSquadUI(); showToast('Left squad');
     }
 
     function createSquad() {
       const nickInput = document.getElementById('squadNicknameInput').value.trim();
       myNickname = nickInput || myNickname || 'Squad Leader';
       localStorage.setItem('barHopprNickname', myNickname);
-
-      currentSquadCode = generateSquadCode();
-      squadCreatorName = myNickname;
-      isSquadCreator = true;
+      currentSquadCode = generateSquadCode(); squadCreatorName = myNickname; isSquadCreator = true;
       squadLocalMembers = [{ id: currentUser ? currentUser.uid : 'local-me', nickname: myNickname, color: myColor, isCreator: true, status: activeCrawl ? `On ${activeCrawl.title}` : 'Online' }];
-
-      localStorage.setItem('barHopprSquadCode', currentSquadCode);
-      localStorage.setItem('barHopprSquadCreator', squadCreatorName);
-      localStorage.setItem('barHopprIsSquadCreator', 'true');
-      localStorage.setItem('barHopprSquadMembers', JSON.stringify(squadLocalMembers));
-
-      badgeCounters.squadCreated = true;
-      saveBadgeCounters();
+      localStorage.setItem('barHopprSquadCode', currentSquadCode); localStorage.setItem('barHopprSquadCreator', squadCreatorName); localStorage.setItem('barHopprIsSquadCreator', 'true'); localStorage.setItem('barHopprSquadMembers', JSON.stringify(squadLocalMembers));
+      badgeCounters.squadCreated = true; saveBadgeCounters();
       if (db && currentUser) subscribeToSquad(currentSquadCode);
-      startLocationTracking();
-      renderSquadUI();
-      showToast(`Created Squad ${currentSquadCode}! Tap Share Invite to send it 🎉`);
+      startLocationTracking(); renderSquadUI(); showToast(`Created Squad ${currentSquadCode}! 🎉`);
     }
 
-    function toggleWaterAccessFilter() { waterAccessOnly = !waterAccessOnly; renderCrawlList(); renderActiveCrawlDetails(); if (!viewActiveCrawl.classList.contains('hidden')) initOrUpdateMap(); }
+    function toggleWaterAccessFilter() { waterAccessOnly = !waterAccessOnly; updateFiltersUI(); renderCrawlList(); renderActiveCrawlDetails(); if (!viewActiveCrawl.classList.contains('hidden')) initOrUpdateMap(); }
     function toggleCardsAcceptedFilter() { cardsAcceptedOnly = !cardsAcceptedOnly; renderActiveCrawlDetails(); if (!viewActiveCrawl.classList.contains('hidden')) initOrUpdateMap(); }
 
     function calcDistanceMiles(lat1, lon1, lat2, lon2) {
       const R = 3958.8;
       const dLat = (lat2 - lat1) * Math.PI / 180;
       const dLon = (lon2 - lon1) * Math.PI / 180;
-      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    // Returns true, false, or null when the listed hours can't be read
     function isBarOpenNow(hoursStr, now = new Date()) {
       const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
       const toMin = (h, m, ap) => ((+h % 12) + (ap === 'PM' ? 12 : 0)) * 60 + +(m || 0);
@@ -1845,53 +1787,47 @@
       document.getElementById('recapModal').classList.remove('hidden');
     }
 
-    function updateFilterPills() {
-      const customBtn = document.getElementById('myCustomBtn');
-      if (customBtn) {
-        customBtn.className = currentFilter === 'custom'
-          ? 'px-3 py-2.5 rounded-xl bg-purple-500 text-white border border-purple-300 text-xs font-extrabold whitespace-nowrap active:scale-95 transition'
-          : 'px-3 py-2.5 rounded-xl bg-night-800 border border-purple-500/40 text-purple-300 text-xs font-extrabold whitespace-nowrap active:scale-95 transition';
-      }
-      const badge = document.getElementById('activeFilterBadge');
-      if (badge) {
-        const parts = [];
-        if (currentFilter === 'water') parts.push('Water');
-        if (currentFilter === 'custom') parts.push('Custom');
-        if (currentFilter === 'purchased') parts.push('Packs');
-        if (trainCrawlsOnly) parts.push('Train');
-        if (boatCrawlsOnly) parts.push('Boat');
-        if (homeVibeFilter) parts.push(homeVibeFilter);
-        badge.textContent = parts.length ? parts.join(' • ') : 'All';
-      }
-      document.querySelectorAll('.filter-pill').forEach(pill => {
+    function updateFiltersUI() {
+      document.querySelectorAll('.modal-filter-pill').forEach(pill => {
         const isAct = pill.getAttribute('data-filter') === currentFilter;
-        const isBonus = pill.getAttribute('data-filter') === 'purchased';
-        pill.className = isAct
-          ? `filter-pill px-3 py-2.5 rounded-xl text-xs font-black bg-hopper-green text-night-950 transition${isBonus ? ' col-span-2' : ''}`
-          : `filter-pill px-3 py-2.5 rounded-xl text-xs font-semibold bg-night-800/90 text-slate-300 border border-slate-700/80 transition${isBonus ? ' col-span-2' : ''}`;
+        pill.className = isAct ? 'modal-filter-pill py-2.5 px-3 rounded-xl text-xs font-extrabold bg-hopper-green text-night-950 transition' : 'modal-filter-pill py-2.5 px-3 rounded-xl text-xs font-bold bg-night-800 text-slate-300 border border-slate-700 transition';
       });
       document.querySelectorAll('.home-vibe-pill').forEach(pill => {
         const isAct = pill.getAttribute('data-home-vibe') === homeVibeFilter;
-        const isPricey = pill.getAttribute('data-home-vibe') === 'Pricey';
-        pill.className = isAct
-          ? `home-vibe-pill px-3 py-2 rounded-xl text-xs font-black bg-fuchsia-500 text-white transition${isPricey ? ' col-span-2' : ''}`
-          : `home-vibe-pill px-3 py-2 rounded-xl text-xs font-bold bg-night-800/90 text-slate-300 border border-slate-700 transition${isPricey ? ' col-span-2' : ''}`;
+        pill.className = isAct ? 'home-vibe-pill py-2 px-2 rounded-xl text-[11px] font-extrabold bg-fuchsia-500 text-white transition' : 'home-vibe-pill py-2 px-2 rounded-xl text-[11px] font-bold bg-night-800 text-slate-300 border border-slate-700 transition';
       });
+      const wb = document.getElementById('modalWaterToggleBtn');
+      if (wb) wb.className = waterAccessOnly ? 'py-2.5 px-3 rounded-xl text-xs font-black bg-cyan-400 text-night-950 border border-cyan-300 transition flex items-center justify-center gap-1.5' : 'py-2.5 px-3 rounded-xl text-xs font-bold bg-night-800 text-cyan-300 border border-cyan-500/40 transition flex items-center justify-center gap-1.5';
+      const tc = document.getElementById('modalTrainCheck');
+      if (tc) { tc.textContent = trainCrawlsOnly ? 'ON' : 'OFF'; tc.className = trainCrawlsOnly ? 'text-[10px] font-black text-sky-300' : 'text-[10px] font-black text-slate-500'; }
+      const bc = document.getElementById('modalBoatCheck');
+      if (bc) { bc.textContent = boatCrawlsOnly ? 'ON' : 'OFF'; bc.className = boatCrawlsOnly ? 'text-[10px] font-black text-cyan-300' : 'text-[10px] font-black text-slate-500'; }
+      const activeParts = [];
+      if (currentFilter !== 'all') activeParts.push(currentFilter === 'custom' ? 'My Custom' : 'Bonus Packs');
+      if (waterAccessOnly) activeParts.push('Water Access');
+      if (trainCrawlsOnly) activeParts.push('Train Crawls');
+      if (boatCrawlsOnly) activeParts.push('Boat Crawls');
+      if (homeVibeFilter) activeParts.push(homeVibeFilter);
+      const banner = document.getElementById('activeFiltersBanner');
+      const summary = document.getElementById('activeFiltersSummary');
+      if (banner && summary) {
+        banner.classList.toggle('hidden', activeParts.length === 0);
+        summary.textContent = `Filters: ${activeParts.join(' • ')}`;
+      }
     }
 
     function rebuildCrawlsList() {
       const seen = new Set();
       const combined = [...DEFAULT_CRAWLS, ...EXPANSION_PACKS.filter(p => purchasedPackIds.has(p.id)), ...customCrawls, ...sharedSquadCrawls];
-      crawls = combined.filter(c => {
-        if (!c || !c.id || seen.has(c.id)) return false;
-        seen.add(c.id);
-        return true;
-      });
+      crawls = combined.filter(c => { if (!c || !c.id || seen.has(c.id)) return false; seen.add(c.id); return true; });
     }
 
     function getNextFilteredStop(displayedStops) {
       for (let i = 0; i < displayedStops.length; i++) {
-        if (!visitedStops.has(displayedStops[i].originalIndex)) return { stop: displayedStops[i], displayIndex: i };
+        const orig = displayedStops[i].originalIndex;
+        if (!visitedStops.has(orig) && !skippedStops.has(orig)) {
+          return { stop: displayedStops[i], displayIndex: i };
+        }
       }
       return null;
     }
@@ -1907,9 +1843,7 @@
       document.querySelectorAll('#navAppOptions [data-nav-app]').forEach(btn => {
         const active = btn.getAttribute('data-nav-app') === preferredNavApp;
         btn.querySelector('.nav-check').classList.toggle('hidden', !active);
-        btn.className = active
-          ? 'p-3.5 rounded-2xl bg-sky-500/15 border border-sky-400 flex items-center justify-between transition'
-          : 'p-3.5 rounded-2xl bg-night-800 border border-slate-700 flex items-center justify-between transition';
+        btn.className = active ? 'p-3.5 rounded-2xl bg-sky-500/15 border border-sky-400 flex items-center justify-between transition' : 'p-3.5 rounded-2xl bg-night-800 border border-slate-700 flex items-center justify-between transition';
       });
       const lbl = document.getElementById('openMapsBtnLabel');
       if (lbl) lbl.textContent = `Open In ${getNavAppDisplayName().replace(' App', '')}`;
@@ -1942,35 +1876,27 @@
       activeCrawl = found;
       localStorage.setItem('barHopprActiveCrawl', found.id);
       visitedStops = new Set(crawlProgress[found.id] || []);
+      skippedStops = new Set(crawlSkipped[found.id] || []);
       switchTab('map');
     }
 
     function unlockExpansionPack(packId) {
       purchasedPackIds.add(packId);
       localStorage.setItem('barHopperUnlockedPacks', JSON.stringify([...purchasedPackIds]));
-      rebuildCrawlsList();
-      renderStorePacks();
-      renderCrawlList();
-      showToast('Pack unlocked! 🎉');
+      rebuildCrawlsList(); renderStorePacks(); renderCrawlList(); showToast('Pack unlocked! 🎉');
     }
 
     async function shareCustomCrawlWithSquad(crawl) {
+      if (!crawl) return;
       if (db && currentUser && currentSquadCode) {
         try {
           await setDoc(doc(db, 'artifacts', appId, 'public', 'data', `squad_${currentSquadCode}_crawls`, crawl.id), crawl);
           showToast(`Shared "${crawl.title}" with Squad ${currentSquadCode}! 🎉`);
           return;
-        } catch (err) {
-          console.error('Squad crawl share error:', err);
-        }
+        } catch (err) { console.error('Squad crawl share error:', err); }
       }
       const summary = `${crawl.title} (${crawl.stops.length} stops): ${crawl.stops.map((s, i) => `${i + 1}. ${s.name}`).join(' → ')}`;
-      const t = document.createElement('input');
-      t.value = summary;
-      document.body.appendChild(t);
-      t.select();
-      document.execCommand('copy');
-      document.body.removeChild(t);
+      const t = document.createElement('input'); t.value = summary; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t);
       showToast(`Copied "${crawl.title}" route to clipboard!`);
     }
 
@@ -1997,83 +1923,34 @@
         showToast('Could not submit right now — please try again');
       }
     }
-    window.submitCustomCrawlFeedback = submitCustomCrawlFeedback;
 
     async function deleteCustomCrawl(crawlId) {
       const target = customCrawls.find(c => c.id === crawlId);
-      const title = target ? target.title : 'this custom crawl';
-
+      if (!target) return;
       customCrawls = customCrawls.filter(c => c.id !== crawlId);
       localStorage.setItem('barHopprCustomCrawls', JSON.stringify(customCrawls));
-
+      delete crawlProgress[crawlId];
+      localStorage.setItem('barHopprProgress', JSON.stringify(crawlProgress));
+      delete crawlSkipped[crawlId];
+      localStorage.setItem('barHopprSkipped', JSON.stringify(crawlSkipped));
       if (db && currentUser && currentSquadCode) {
-        try {
-          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', `squad_${currentSquadCode}_crawls`, crawlId));
-        } catch (err) {
-          console.error('Error deleting squad crawl:', err);
-        }
+        try { await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', `squad_${currentSquadCode}_crawls`, crawlId)); } catch (e) {}
       }
-      sharedSquadCrawls = sharedSquadCrawls.filter(c => c.id !== crawlId);
-
-      if (crawlProgress[crawlId]) {
-        delete crawlProgress[crawlId];
-        localStorage.setItem('barHopprProgress', JSON.stringify(crawlProgress));
-      }
-
       rebuildCrawlsList();
       if (activeCrawl && activeCrawl.id === crawlId) {
         activeCrawl = crawls[0] || DEFAULT_CRAWLS[0];
         localStorage.setItem('barHopprActiveCrawl', activeCrawl.id);
         visitedStops = new Set(crawlProgress[activeCrawl.id] || []);
+        skippedStops = new Set(crawlSkipped[activeCrawl.id] || []);
       }
-
       renderCrawlList();
-      showToast(`Deleted "${title}"`);
+      showToast(`Deleted "${target.title}"`);
     }
+
+    window.selectCrawl = selectCrawl;
+    window.shareCustomCrawlWithSquad = shareCustomCrawlWithSquad;
+    window.submitCustomCrawlFeedback = submitCustomCrawlFeedback;
     window.deleteCustomCrawl = deleteCustomCrawl;
-
-    function buildOnDemandNearbyCrawl() {
-      const allStops = [];
-      const seen = new Set();
-      [...DEFAULT_CRAWLS, ...EXPANSION_PACKS].forEach(c => c.stops.forEach(s => {
-        if (!seen.has(s.name)) { seen.add(s.name); allStops.push(s); }
-      }));
-
-      const finish = (lat, lng) => {
-        const sorted = [...allStops].sort((a, b) => calcDistanceMiles(lat, lng, a.lat, a.lng) - calcDistanceMiles(lat, lng, b.lat, b.lng));
-        const picked = sorted.slice(0, 5);
-        const newCrawl = {
-          id: `custom-nearby-${Date.now()}`,
-          title: 'On-Demand Nearby Crawl',
-          primaryCounty: picked[0]?.county || 'Lake',
-          badge: '📍 Custom GPS Route',
-          description: 'Auto-generated from the 5 closest bars near your current location.',
-          estimatedTime: '2.5–3.5 hrs',
-          isCustom: true,
-          stops: picked
-        };
-        customCrawls.unshift(newCrawl);
-        localStorage.setItem('barHopprCustomCrawls', JSON.stringify(customCrawls));
-        badgeCounters.customCreated = true;
-        saveBadgeCounters();
-        currentFilter = 'custom';
-        rebuildCrawlsList();
-        updateFilterPills();
-        renderCrawlList();
-        showToast('Saved On-Demand Crawl to My Custom! 🎉');
-      };
-
-      if (navigator.geolocation) {
-        showToast('Finding nearest bars...');
-        navigator.geolocation.getCurrentPosition(
-          pos => finish(pos.coords.latitude, pos.coords.longitude),
-          () => finish(42.2589, -88.1394),
-          { enableHighAccuracy: true, timeout: 8000 }
-        );
-      } else {
-        finish(42.2589, -88.1394);
-      }
-    }
 
     function openCustomizeCrawlModal() {
       document.getElementById('customCrawlNameInput').value = `${activeCrawl.title} (Custom)`;
@@ -2086,14 +1963,17 @@
             <div class="text-[10px] text-slate-400 truncate">${s.address}</div>
           </div>
         </label>`).join('');
+      const addList = document.getElementById('nearbyBarsToAddList');
+      if (addList) { addList.classList.add('hidden'); addList.innerHTML = ''; }
+      nearbyCandidateBars = [];
       customizeCrawlModal.classList.remove('hidden');
     }
 
     function renderCrawlList() {
       const filtered = crawls.filter(c => {
-        if (currentFilter === 'water' && !c.stops.some(s => s.waterAccess)) return false;
         if (currentFilter === 'custom' && !c.isCustom) return false;
         if (currentFilter === 'purchased' && !c.isPurchasedPack) return false;
+        if (waterAccessOnly && !c.stops.some(s => s.waterAccess)) return false;
         const isTrainCrawl = c.category === 'train' || !!c.trainLine || (c.id && c.id.includes('metra-'));
         if (trainCrawlsOnly && !isTrainCrawl) return false;
         if (boatCrawlsOnly && !c.id.includes('boat') && !c.stops.every(s => s.waterAccess)) return false;
@@ -2106,37 +1986,31 @@
       crawlListContainer.innerHTML = filtered.length === 0
         ? `<div class="p-6 text-center text-xs text-slate-400 bg-night-800/60 rounded-2xl border border-slate-700/60">No crawls match this filter yet.</div>`
         : filtered.map(c => {
-            const isTrainCrawl = c.category === 'train' || !!c.trainLine || (c.id && c.id.includes('metra-'));
-            const badgeClass = isTrainCrawl
-              ? 'bg-sky-500/20 border-sky-400/40 text-sky-200'
-              : 'bg-emerald-500/15 border-emerald-400/30 text-emerald-300';
-            const badgeText = c.badge || (isTrainCrawl ? `🚆 Metra ${c.trainLine || 'Train'} Crawl` : 'Official Route');
-            return `
-              <div class="p-4 rounded-2xl bg-gradient-to-br from-slate-800/95 to-slate-900 border border-slate-700/80 shadow-lg space-y-2.5 cursor-pointer hover:border-emerald-400/60 transition" onclick="selectCrawl('${c.id}')">
-                <div class="flex items-start justify-between gap-2">
-                  <div class="space-y-1 min-w-0">
-                    <span class="inline-block px-2 py-0.5 rounded-full border text-[10px] font-bold ${badgeClass}">${badgeText}</span>
-                    <h3 class="text-xl font-black text-white leading-tight tracking-tight drop-shadow-sm">${c.title}</h3>
-                  </div>
-                  <span class="shrink-0 text-[11px] font-bold text-amber-300">${c.stops.length} Stops</span>
-                </div>
-                <p class="text-xs text-slate-300 leading-relaxed">${c.description || ''}</p>
-                <div class="flex items-center justify-between pt-1 gap-2">
-                  <span class="text-[11px] text-slate-400">Est. ${c.estimatedTime || '3–4 hrs'}</span>
-                  ${c.isCustom
-                    ? `<div class="flex items-center gap-1.5">
-                         <button type="button" onclick="event.stopPropagation(); submitCustomCrawlFeedback(crawls.find(x => x.id === '${c.id}'))" class="px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-400/40 text-[10px] font-bold text-sky-200">Submit</button>
-                         <button type="button" onclick="event.stopPropagation(); shareCustomCrawlWithSquad(crawls.find(x => x.id === '${c.id}'))" class="px-2.5 py-1 rounded-lg bg-purple-500/20 border border-purple-400/40 text-[10px] font-bold text-purple-200">Share w/ Squad</button>
-                         <button type="button" onclick="event.stopPropagation(); deleteCustomCrawl('${c.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-400/40 text-[10px] font-bold text-rose-200">Delete</button>
-                       </div>`
-                    : `<span class="text-xs font-extrabold text-hopper-neon">Open Route →</span>`}
-                </div>
-              </div>`;
-          }).join('');
+          const isTrainCrawl = c.category === 'train' || !!c.trainLine || (c.id && c.id.includes('metra-'));
+          const badgeClass = isTrainCrawl ? 'bg-sky-500/20 border-sky-400/40 text-sky-200' : 'bg-emerald-500/15 border-emerald-400/30 text-emerald-300';
+          const badgeText = c.badge || (isTrainCrawl ? `🚆 Metra ${c.trainLine || 'Train'} Crawl` : 'Official Route');
+          return `
+          <div class="p-4 rounded-2xl bg-gradient-to-br from-slate-800/95 to-slate-900 border border-slate-700/80 shadow-lg space-y-2.5 cursor-pointer hover:border-emerald-400/60 transition" onclick="selectCrawl('${c.id}')">
+            <div class="flex items-start justify-between gap-2">
+              <div class="space-y-1 min-w-0">
+                <span class="inline-block px-2 py-0.5 rounded-full border text-[10px] font-bold ${badgeClass}">${badgeText}</span>
+                <h3 class="text-xl font-black text-white leading-tight tracking-tight drop-shadow-sm">${c.title}</h3>
+              </div>
+              <span class="shrink-0 text-[11px] font-bold text-amber-300">${c.stops.length} Stops</span>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">${c.description || ''}</p>
+            <div class="flex items-center justify-between pt-1 gap-2 flex-wrap">
+              <span class="text-[11px] text-slate-400">Est. ${c.estimatedTime || '3–4 hrs'}</span>
+              ${c.isCustom ? `
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <button type="button" onclick="event.stopPropagation(); submitCustomCrawlFeedback(crawls.find(x => x.id === '${c.id}'))" class="px-2 py-1 rounded-lg bg-sky-500/20 border border-sky-400/40 text-[10px] font-bold text-sky-200">Submit</button>
+                  <button type="button" onclick="event.stopPropagation(); shareCustomCrawlWithSquad(crawls.find(x => x.id === '${c.id}'))" class="px-2 py-1 rounded-lg bg-purple-500/20 border border-purple-400/40 text-[10px] font-bold text-purple-200">Share w/ Squad</button>
+                  <button type="button" onclick="event.stopPropagation(); deleteCustomCrawl('${c.id}')" class="px-2 py-1 rounded-lg bg-rose-500/20 border border-rose-400/40 text-[10px] font-bold text-rose-200">Delete</button>
+                </div>` : `<span class="text-xs font-extrabold text-hopper-neon">Open Route →</span>`}
+            </div>
+          </div>`;
+        }).join('');
     }
-    window.selectCrawl = selectCrawl;
-    window.shareCustomCrawlWithSquad = shareCustomCrawlWithSquad;
-    if (typeof window.applyBarHopprLang === 'function') window.applyBarHopprLang();
 
     function renderActiveCrawlDetails() {
       if (!activeCrawl) return;
@@ -2164,16 +2038,17 @@
       const listEl = document.getElementById('stopsListContainer');
       listEl.innerHTML = displayed.map((s, i) => {
         const isVisited = visitedStops.has(s.originalIndex);
+        const isSkipped = skippedStops.has(s.originalIndex);
         const stats = getBarReviewStats(s.name);
         const openNow = isBarOpenNow(s.hours);
         return `
-          <div class="p-3.5 rounded-2xl border ${isVisited ? 'bg-slate-800/50 border-slate-700/60 opacity-75' : 'bg-night-800/90 border-slate-700/80'} space-y-2">
+          <div class="p-3.5 rounded-2xl border ${isVisited ? 'bg-slate-800/50 border-slate-700/60 opacity-75' : isSkipped ? 'bg-slate-900/60 border-slate-700/50 opacity-60' : 'bg-night-800/90 border-slate-700/80'} space-y-2">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0 cursor-pointer" onclick="focusStopOnMap(${i})">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-xs font-black ${isVisited ? 'text-slate-400' : 'text-hopper-neon'}">#${i + 1}</span>
-                  <h4 class="text-sm font-extrabold text-white truncate">${s.name}</h4>
-                  <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full ${openNow ? 'bg-emerald-500/20 text-emerald-300' : openNow === false ? 'bg-rose-500/20 text-rose-300' : 'bg-slate-600/40 text-slate-300'}">${openNow ? 'Open' : openNow === false ? 'Closed' : 'Check hours'}</span>
+                  <span class="text-xs font-black ${isVisited || isSkipped ? 'text-slate-400' : 'text-hopper-neon'}">#${i + 1}</span>
+                  <h4 class="text-sm font-extrabold ${isSkipped ? 'line-through text-slate-400' : 'text-white'} truncate">${s.name}</h4>
+                  ${isSkipped ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-slate-700 text-slate-300">Skipped</span>' : `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full ${openNow ? 'bg-emerald-500/20 text-emerald-300' : openNow === false ? 'bg-rose-500/20 text-rose-300' : 'bg-slate-600/40 text-slate-300'}">${openNow ? 'Open' : openNow === false ? 'Closed' : 'Check hours'}</span>`}
                 </div>
                 <p class="text-[11px] text-slate-400 truncate mt-0.5">${s.address}</p>
                 <p class="text-[10px] text-slate-400 mt-0.5">${s.hours || ''}</p>
@@ -2186,61 +2061,80 @@
               </div>
               <div class="flex flex-col gap-1.5 shrink-0">
                 <button type="button" onclick="toggleStopVisited(${s.originalIndex})" class="px-2.5 py-1.5 rounded-lg text-[10px] font-black ${isVisited ? 'bg-slate-700 text-slate-200' : 'bg-emerald-500 text-night-950'}">${isVisited ? 'Visited ✓' : 'Check In'}</button>
-                <button type="button" onclick='openRatingModal(${JSON.stringify(s).replace(/'/g, "&#39;")})' class="px-2.5 py-1 rounded-lg bg-night-900 border border-slate-700 text-[10px] font-bold text-amber-300">Rate</button>
+                <div class="flex gap-1">
+                  <button type="button" onclick="toggleStopSkipped(${s.originalIndex})" class="flex-1 px-2 py-1 rounded-lg bg-night-900 border border-slate-700 text-[10px] font-bold ${isSkipped ? 'text-sky-300' : 'text-slate-400'}">${isSkipped ? 'Unskip' : 'Skip'}</button>
+                  <button type="button" onclick='openRatingModal(${JSON.stringify(s).replace(/'/g, "&#39;")})' class="flex-1 px-2 py-1 rounded-lg bg-night-900 border border-slate-700 text-[10px] font-bold text-amber-300">Rate</button>
+                </div>
               </div>
             </div>
           </div>`;
       }).join('');
-      if (typeof window.applyBarHopprLang === 'function') window.applyBarHopprLang();
     }
     window.focusStopOnMap = focusStopOnMap;
     window.openRatingModal = openRatingModal;
+    window.toggleStopSkipped = function (origIdx) {
+      if (skippedStops.has(origIdx)) {
+        skippedStops.delete(origIdx);
+        showToast('Stop restored to route');
+      } else {
+        skippedStops.add(origIdx);
+        visitedStops.delete(origIdx);
+        showToast('Stop skipped ↷');
+      }
+      saveProgress();
+      renderActiveCrawlDetails();
+      initOrUpdateMap();
+    };
     window.toggleStopVisited = function (origIdx) {
       const stop = activeCrawl.stops[origIdx];
       if (!stop) return;
       if (visitedStops.has(origIdx)) {
         visitedStops.delete(origIdx);
       } else {
+        skippedStops.delete(origIdx);
         visitedStops.add(origIdx);
-        allTimeCheckIns.add(stop.name);
-        localStorage.setItem('barHopprAllTimeCheckIns', JSON.stringify([...allTimeCheckIns]));
+        allTimeCheckIns.add(stop.name); localStorage.setItem('barHopprAllTimeCheckIns', JSON.stringify([...allTimeCheckIns]));
         if (stop.waterAccess) { waterCheckIns.add(stop.name); localStorage.setItem('barHopprWaterCheckIns', JSON.stringify([...waterCheckIns])); }
         if (stop.payment === 'Cash Only') { cashOnlyCheckIns.add(stop.name); localStorage.setItem('barHopprCashCheckIns', JSON.stringify([...cashOnlyCheckIns])); }
         if (stop.county) { countyCheckIns.add(stop.county); localStorage.setItem('barHopprCountyCheckIns', JSON.stringify([...countyCheckIns])); }
         if (activeCrawl.category === 'train') { trainStopCheckIns.add(stop.name); localStorage.setItem('barHopprTrainCheckIns', JSON.stringify([...trainStopCheckIns])); }
         if (visitedStops.size === activeCrawl.stops.length) { completedCrawlIds.add(activeCrawl.id); localStorage.setItem('barHopprCompletedCrawls', JSON.stringify([...completedCrawlIds])); }
-        saveUserCloudProgress();
-        renderBadgesStats();
+        saveUserCloudProgress(); renderBadgesStats();
         if (visitedStops.size % 3 === 0) {
           document.getElementById('hydrationMessage').textContent = `You've checked in at ${visitedStops.size} stops! Grab a glass of water before your next drink so you can keep the crawl going strong.`;
           document.getElementById('hydrationModal').classList.remove('hidden');
         }
       }
       saveProgress();
-      localStorage.setItem('barHopprActiveCrawl', activeCrawl.id);
       renderActiveCrawlDetails();
       initOrUpdateMap();
     };
 
+    function showOfficialNoticeIfNeeded() {
+      const count = parseInt(localStorage.getItem('barHopprOfficialNoticeCount') || '0', 10);
+      if (count < 3 && officialNoticeModal) {
+        localStorage.setItem('barHopprOfficialNoticeCount', String(count + 1));
+        officialNoticeModal.classList.remove('hidden');
+      }
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
-      // Beta tester passcode gate (case-insensitive check)
       const BETA_PASSCODE = 'IDONTDRINK';
-      const maybeShowOfficialCrawlsPopup = () => {
-        const seenCount = parseInt(localStorage.getItem('barHopprOfficialNoticeCount') || '0', 10);
-        if (seenCount < 3) {
-          localStorage.setItem('barHopprOfficialNoticeCount', String(seenCount + 1));
-          officialCrawlsPopupModal.classList.remove('hidden');
-        }
-      };
+      const betaGateBox = document.getElementById('betaGateBox');
+      const betaCodeInput = document.getElementById('betaCodeInput');
+      const betaGateError = document.getElementById('betaGateError');
+
+      if (localStorage.getItem('barHopprBetaUnlocked') === 'true' && betaGateBox) {
+        betaGateBox.classList.add('hidden');
+      }
 
       enterAppBtn.addEventListener('click', () => {
         const alreadyUnlocked = localStorage.getItem('barHopprBetaUnlocked') === 'true';
         if (alreadyUnlocked) {
           splashScreen.classList.add('opacity-0', 'pointer-events-none');
-          maybeShowOfficialCrawlsPopup();
+          showOfficialNoticeIfNeeded();
           return;
         }
-
         const entered = (betaCodeInput?.value || '').trim().toUpperCase();
         if (entered === BETA_PASSCODE) {
           localStorage.setItem('barHopprBetaUnlocked', 'true');
@@ -2248,71 +2142,120 @@
           if (betaGateBox) betaGateBox.classList.add('hidden');
           splashScreen.classList.add('opacity-0', 'pointer-events-none');
           showToast('Welcome to the Bar Hoppr Beta! 🐸');
-          maybeShowOfficialCrawlsPopup();
+          showOfficialNoticeIfNeeded();
         } else {
           if (betaGateError) betaGateError.classList.remove('hidden');
           showToast('Enter a valid beta invite code');
         }
       });
 
-      document.getElementById('dismissOfficialCrawlsBtn').addEventListener('click', () => {
-        officialCrawlsPopupModal.classList.add('hidden');
-      });
+      document.getElementById('dismissOfficialNoticeBtn').addEventListener('click', () => officialNoticeModal.classList.add('hidden'));
+      document.getElementById('officialNoticeStoreBtn').addEventListener('click', () => { officialNoticeModal.classList.add('hidden'); openRouteStore(); });
 
       reopenSplashBtn.addEventListener('click', () => splashScreen.classList.remove('opacity-0', 'pointer-events-none'));
       navCrawlsBtn.addEventListener('click', () => switchTab('crawls'));
       navMapBtn.addEventListener('click', () => switchTab('map'));
       document.getElementById('backToCrawlsBtn').addEventListener('click', () => switchTab('crawls'));
 
-      // Top bar: My Custom | My Squad | Filters
-      document.getElementById('myCustomBtn').addEventListener('click', () => {
+      // Top Action Bar
+      document.getElementById('topCustomBtn').addEventListener('click', () => {
         currentFilter = currentFilter === 'custom' ? 'all' : 'custom';
-        updateFilterPills();
-        renderCrawlList();
+        updateFiltersUI(); renderCrawlList();
       });
-      document.getElementById('mySquadTopBtn').addEventListener('click', window.openSquadModal);
-      document.getElementById('onDemandCrawlBtn').addEventListener('click', buildOnDemandNearbyCrawl);
+      document.getElementById('topSquadBtn').addEventListener('click', window.openSquadModal);
+      document.getElementById('openFiltersModalBtn').addEventListener('click', () => { updateFiltersUI(); filtersModal.classList.remove('hidden'); });
+      document.getElementById('closeFiltersModalBtn').addEventListener('click', () => filtersModal.classList.add('hidden'));
+      document.getElementById('applyModalFiltersBtn').addEventListener('click', () => { filtersModal.classList.add('hidden'); renderCrawlList(); });
+      document.getElementById('resetModalFiltersBtn').addEventListener('click', () => {
+        currentFilter = 'all'; waterAccessOnly = false; trainCrawlsOnly = false; boatCrawlsOnly = false; homeVibeFilter = '';
+        updateFiltersUI(); renderCrawlList();
+      });
+      document.getElementById('clearAllFiltersBtn').addEventListener('click', () => {
+        currentFilter = 'all'; waterAccessOnly = false; trainCrawlsOnly = false; boatCrawlsOnly = false; homeVibeFilter = '';
+        updateFiltersUI(); renderCrawlList();
+      });
+      document.querySelectorAll('.modal-filter-pill').forEach(p => p.addEventListener('click', () => { currentFilter = p.getAttribute('data-filter'); updateFiltersUI(); renderCrawlList(); }));
+      document.querySelectorAll('.home-vibe-pill').forEach(p => p.addEventListener('click', () => { homeVibeFilter = p.getAttribute('data-home-vibe'); updateFiltersUI(); renderCrawlList(); }));
+      document.getElementById('modalWaterToggleBtn').addEventListener('click', toggleWaterAccessFilter);
+      document.getElementById('modalTrainToggleBtn').addEventListener('click', () => { trainCrawlsOnly = !trainCrawlsOnly; updateFiltersUI(); renderCrawlList(); });
+      document.getElementById('modalBoatToggleBtn').addEventListener('click', () => { boatCrawlsOnly = !boatCrawlsOnly; updateFiltersUI(); renderCrawlList(); });
 
-      document.getElementById('openFilterModalBtn').addEventListener('click', () => {
-        updateFilterPills();
-        crawlFilterModal.classList.remove('hidden');
+      // On-Demand Nearby Crawl (GPS)
+      document.getElementById('onDemandCrawlBtn').addEventListener('click', () => {
+        const buildFromCoords = (lat, lng, label) => {
+          const sorted = getAllUniqueBars()
+            .map(b => ({ ...b, dist: calcDistanceMiles(lat, lng, b.lat, b.lng) }))
+            .sort((a, b) => a.dist - b.dist)
+            .slice(0, 5);
+          const newCrawl = {
+            id: `custom-gps-${Date.now()}`,
+            title: `Nearby Crawl (${label})`,
+            primaryCounty: sorted[0]?.county || 'Lake',
+            isCustom: true,
+            badge: '📍 On-Demand GPS Crawl',
+            description: `Auto-built from the 5 closest bars near you.`,
+            estimatedTime: '2.5–3.5 hrs',
+            stops: sorted
+          };
+          customCrawls.unshift(newCrawl);
+          localStorage.setItem('barHopprCustomCrawls', JSON.stringify(customCrawls));
+          badgeCounters.customCreated = true; saveBadgeCounters();
+          rebuildCrawlsList(); renderCrawlList(); selectCrawl(newCrawl.id);
+          showToast('Created On-Demand Nearby Crawl! 📍');
+        };
+        if (navigator.geolocation) {
+          showToast('Finding closest bars near you...');
+          navigator.geolocation.getCurrentPosition(
+            pos => buildFromCoords(pos.coords.latitude, pos.coords.longitude, 'Your GPS'),
+            () => buildFromCoords(42.3292, -88.1662, 'Volo Area'),
+            { enableHighAccuracy: true, timeout: 8000 }
+          );
+        } else {
+          buildFromCoords(42.3292, -88.1662, 'Volo Area');
+        }
       });
-      document.getElementById('closeFilterModalBtn').addEventListener('click', () => crawlFilterModal.classList.add('hidden'));
-      document.getElementById('applyFiltersBtn').addEventListener('click', () => {
-        crawlFilterModal.classList.add('hidden');
-        updateFilterPills();
-        renderCrawlList();
+
+      // Search Nearby Bars (GPS) inside Customize Crawl Modal
+      document.getElementById('findNearbyBarsToAddBtn').addEventListener('click', () => {
+        const renderNearby = (lat, lng) => {
+          const existingNames = new Set(activeCrawl.stops.map(s => s.name.toLowerCase()));
+          nearbyCandidateBars = getAllUniqueBars()
+            .filter(b => !existingNames.has(b.name.toLowerCase()))
+            .map(b => ({ ...b, dist: calcDistanceMiles(lat, lng, b.lat, b.lng) }))
+            .sort((a, b) => a.dist - b.dist)
+            .slice(0, 12);
+          const listEl = document.getElementById('nearbyBarsToAddList');
+          listEl.classList.remove('hidden');
+          listEl.innerHTML = nearbyCandidateBars.map((b, i) => `
+            <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-cyan-950/30 border border-cyan-500/30 cursor-pointer">
+              <div class="flex items-center gap-2 min-w-0">
+                <input type="checkbox" data-add-nearby-idx="${i}" class="w-4 h-4 accent-cyan-400 rounded" />
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-white truncate">${b.name}</div>
+                  <div class="text-[10px] text-slate-400 truncate">${b.address}</div>
+                </div>
+              </div>
+              <span class="shrink-0 text-[10px] font-black text-cyan-300">${b.dist.toFixed(1)} mi</span>
+            </label>`).join('');
+        };
+        if (navigator.geolocation) {
+          showToast('Searching nearby bars...');
+          navigator.geolocation.getCurrentPosition(
+            pos => renderNearby(pos.coords.latitude, pos.coords.longitude),
+            () => renderNearby(activeCrawl.stops[0]?.lat || 42.3292, activeCrawl.stops[0]?.lng || -88.1662),
+            { enableHighAccuracy: true, timeout: 8000 }
+          );
+        } else {
+          renderNearby(activeCrawl.stops[0]?.lat || 42.3292, activeCrawl.stops[0]?.lng || -88.1662);
+        }
       });
-      document.getElementById('clearFiltersBtn').addEventListener('click', () => {
-        currentFilter = 'all';
-        trainCrawlsOnly = false;
-        boatCrawlsOnly = false;
-        homeVibeFilter = '';
-        document.getElementById('trainCrawlsToggle').checked = false;
-        document.getElementById('boatCrawlsToggle').checked = false;
-        updateFilterPills();
-        renderCrawlList();
-      });
-      document.querySelectorAll('.filter-pill').forEach(pill => pill.addEventListener('click', () => {
-        currentFilter = pill.getAttribute('data-filter');
-        updateFilterPills();
-      }));
-      document.querySelectorAll('.home-vibe-pill').forEach(pill => pill.addEventListener('click', () => {
-        const v = pill.getAttribute('data-home-vibe');
-        homeVibeFilter = homeVibeFilter === v ? '' : v;
-        updateFilterPills();
-      }));
-      document.getElementById('trainCrawlsToggle').addEventListener('change', (e) => { trainCrawlsOnly = e.target.checked; });
-      document.getElementById('boatCrawlsToggle').addEventListener('change', (e) => { boatCrawlsOnly = e.target.checked; });
 
       document.getElementById('activeWaterToggleBtn').addEventListener('click', toggleWaterAccessFilter);
       document.getElementById('activeCardToggleBtn').addEventListener('click', toggleCardsAcceptedFilter);
       document.getElementById('ddModeToggleBtn').addEventListener('click', () => {
         ddModeActive = !ddModeActive;
         const btn = document.getElementById('ddModeToggleBtn');
-        btn.className = ddModeActive
-          ? 'px-2.5 py-1 rounded-full text-[11px] font-black bg-emerald-400 text-night-950 border border-emerald-300 flex items-center gap-1 transition'
-          : 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-night-800 text-amber-300 border border-amber-500/30 flex items-center gap-1 transition';
+        btn.className = ddModeActive ? 'px-2.5 py-1 rounded-full text-[11px] font-black bg-emerald-400 text-night-950 border border-emerald-300 flex items-center gap-1 transition' : 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-night-800 text-amber-300 border border-amber-500/30 flex items-center gap-1 transition';
         renderActiveCrawlDetails();
         showToast(ddModeActive ? 'DD Mode ON — Thanks for driving safe! 🚗' : 'DD Mode OFF');
       });
@@ -2325,7 +2268,7 @@
 
       // Google, Apple, Email Sign-In & Sign-Out
       document.getElementById('googleSignInBtn').addEventListener('click', async () => {
-        if (!auth) { showToast('Add your Firebase keys to enable Google Sign-In'); return; }
+        if (!auth) { showToast('Firebase not connected'); return; }
         try {
           const provider = new GoogleAuthProvider();
           const res = (currentUser && currentUser.isAnonymous) ? await linkWithPopup(currentUser, provider) : await signInWithPopup(auth, provider);
@@ -2333,38 +2276,32 @@
           showToast(`Signed in with Google as ${currentUser.displayName || currentUser.email}!`);
         } catch (err) { showToast(err?.message || 'Google Sign-In failed'); }
       });
-
       document.getElementById('appleSignInBtn').addEventListener('click', async () => {
-        if (!auth) { showToast('Add your Firebase keys to enable Apple Sign-In'); return; }
+        if (!auth) { showToast('Firebase not connected'); return; }
         try {
           const provider = new OAuthProvider('apple.com');
           const res = (currentUser && currentUser.isAnonymous) ? await linkWithPopup(currentUser, provider) : await signInWithPopup(auth, provider);
-          currentUser = res.user; updateAccountUI(); loadUserCloudProgress();
-          showToast('Signed in with Apple!');
+          currentUser = res.user; updateAccountUI(); loadUserCloudProgress(); showToast('Signed in with Apple!');
         } catch (err) { showToast(err?.message || 'Apple Sign-In failed'); }
       });
-
       document.getElementById('emailSignInBtn').addEventListener('click', async () => {
         const email = document.getElementById('accountEmailInput').value.trim();
         const pass = document.getElementById('accountPasswordInput').value;
         if (!email || pass.length < 6) { showToast('Enter a valid email and 6+ character password'); return; }
-        if (!auth) { showToast('Add your Firebase keys to enable Email Sign-In'); return; }
+        if (!auth) { showToast('Firebase not connected'); return; }
         try { const res = await signInWithEmailAndPassword(auth, email, pass); currentUser = res.user; updateAccountUI(); loadUserCloudProgress(); showToast('Signed in!'); }
         catch (err) { showToast(err?.message || 'Sign-in failed'); }
       });
-
       document.getElementById('emailSignUpBtn').addEventListener('click', async () => {
         const email = document.getElementById('accountEmailInput').value.trim();
         const pass = document.getElementById('accountPasswordInput').value;
         if (!email || pass.length < 6) { showToast('Enter a valid email and 6+ character password'); return; }
-        if (!auth) { showToast('Add your Firebase keys to enable account creation'); return; }
+        if (!auth) { showToast('Firebase not connected'); return; }
         try { const res = await createUserWithEmailAndPassword(auth, email, pass); currentUser = res.user; updateAccountUI(); await saveUserCloudProgress(); showToast('Account created!'); }
         catch (err) { showToast(err?.message || 'Could not create account'); }
       });
-
       document.getElementById('accountSignOutBtn').addEventListener('click', async () => {
-        try { if (auth) await signOut(auth); currentUser = null; updateAccountUI(); showToast('Signed out'); }
-        catch (err) { showToast('Sign out failed'); }
+        try { if (auth) await signOut(auth); currentUser = null; updateAccountUI(); showToast('Signed out'); } catch (err) { showToast('Sign out failed'); }
       });
 
       // Drink Tally
@@ -2372,11 +2309,11 @@
       document.getElementById('drinkPlusBtn').addEventListener('click', () => { drinkCount += 1; localStorage.setItem('barHopprDrinkCount', String(drinkCount)); document.getElementById('drinkCountDisplay').textContent = drinkCount; });
       document.getElementById('drinkMinusBtn').addEventListener('click', () => { drinkCount = Math.max(0, drinkCount - 1); localStorage.setItem('barHopprDrinkCount', String(drinkCount)); document.getElementById('drinkCountDisplay').textContent = drinkCount; });
 
-      // Spin-the-Wheel Next Stop Picker
+      // Spin-the-Wheel Next Stop Picker (ignores skipped stops)
       document.getElementById('spinWheelBtn').addEventListener('click', () => {
         const displayed = getFilteredActiveStops();
-        const remaining = displayed.map((s, displayIdx) => ({ s, displayIdx })).filter(item => !visitedStops.has(item.s.originalIndex));
-        if (remaining.length === 0) { showToast('All stops visited! 🎉'); return; }
+        const remaining = displayed.map((s, displayIdx) => ({ s, displayIdx })).filter(item => !visitedStops.has(item.s.originalIndex) && !skippedStops.has(item.s.originalIndex));
+        if (remaining.length === 0) { showToast('All stops visited or skipped! 🎉'); return; }
         const pick = remaining[Math.floor(Math.random() * remaining.length)];
         focusStopOnMap(pick.displayIdx);
         showToast(`🎡 Next stop: ${pick.s.name}!`);
@@ -2393,376 +2330,183 @@
       document.getElementById('dismissHydrationBtn').addEventListener('click', () => document.getElementById('hydrationModal').classList.add('hidden'));
       document.getElementById('dismissBadgeModalBtn').addEventListener('click', () => { document.getElementById('badgeUnlockedModal').classList.add('hidden'); showNextBadgePopup(); });
 
-      // Munchies Finder Modal & Map Choice
+      // Munchies Finder Modal
       const updateMunchiesMapChoiceUI = () => {
         document.querySelectorAll('#munchiesMapChoice [data-munchies-app]').forEach(btn => {
           const active = btn.getAttribute('data-munchies-app') === (preferredNavApp === 'apple' ? 'apple' : 'google');
-          btn.className = active
-            ? 'py-2 px-3 rounded-xl bg-amber-400 text-night-950 font-black text-xs border border-amber-300 transition'
-            : 'py-2 px-3 rounded-xl bg-night-800 text-slate-300 font-bold text-xs border border-slate-700 transition';
+          btn.className = active ? 'py-2 px-3 rounded-xl bg-amber-400 text-night-950 font-black text-xs border border-amber-300 transition' : 'py-2 px-3 rounded-xl bg-night-800 text-slate-300 font-bold text-xs border border-slate-700 transition';
         });
       };
-      navFoodBtn.addEventListener('click', () => { updateMunchiesMapChoiceUI(); foodModal.classList.remove('hidden'); });
+      document.querySelectorAll('#munchiesMapChoice [data-munchies-app]').forEach(btn => btn.addEventListener('click', () => { preferredNavApp = btn.getAttribute('data-munchies-app'); localStorage.setItem('barHopprNavApp', preferredNavApp); updateMunchiesMapChoiceUI(); updateNavAppModalUI(); }));
+      document.getElementById('navFoodBtn').addEventListener('click', () => { updateMunchiesMapChoiceUI(); foodModal.classList.remove('hidden'); });
       document.getElementById('closeFoodModalBtn').addEventListener('click', () => foodModal.classList.add('hidden'));
-      document.querySelectorAll('#munchiesMapChoice [data-munchies-app]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          preferredNavApp = btn.getAttribute('data-munchies-app');
-          localStorage.setItem('barHopprNavApp', preferredNavApp);
-          updateMunchiesMapChoiceUI();
-          updateNavAppModalUI();
-          showToast(`Munchies will open in ${preferredNavApp === 'apple' ? 'Apple Maps' : 'Google Maps'}`);
-        });
-      });
-      document.querySelectorAll('#foodQuickButtons [data-food-query]').forEach(btn => {
-        btn.addEventListener('click', () => openFoodFinderUrl(btn.getAttribute('data-food-query')));
-      });
-      document.getElementById('customFoodSearchBtn').addEventListener('click', () => {
-        const q = document.getElementById('customFoodInput').value.trim();
-        if (!q) { showToast('Enter what you are craving first!'); return; }
-        openFoodFinderUrl(q);
-      });
+      document.querySelectorAll('#foodQuickButtons [data-food-query]').forEach(btn => btn.addEventListener('click', () => openFoodFinderUrl(btn.getAttribute('data-food-query'))));
+      document.getElementById('customFoodSearchBtn').addEventListener('click', () => { const q = document.getElementById('customFoodInput').value.trim(); if (q) openFoodFinderUrl(q); });
 
-      // Route Store & Rating Modal Open/Close
-      document.getElementById('openStoreModalBtn').addEventListener('click', openRouteStore);
-      document.getElementById('closeStoreModalBtn').addEventListener('click', () => storeModal.classList.add('hidden'));
-      document.getElementById('restorePurchasesBtn').addEventListener('click', () => {
-        purchasedPackIds = new Set(JSON.parse(localStorage.getItem('barHopperUnlockedPacks') || '[]'));
-        rebuildCrawlsList(); renderStorePacks(); renderCrawlList();
-        showToast('Purchases restored ✓');
-      });
-      document.getElementById('closeRatingModalBtn').addEventListener('click', () => ratingModal.classList.add('hidden'));
+      // Navigation App Modal
+      document.getElementById('openFullGoogleMapsBtn').addEventListener('click', () => { updateNavAppModalUI(); navAppModal.classList.remove('hidden'); });
+      document.getElementById('closeNavAppModalBtn').addEventListener('click', () => navAppModal.classList.add('hidden'));
+      document.querySelectorAll('#navAppOptions [data-nav-app]').forEach(btn => btn.addEventListener('click', () => { preferredNavApp = btn.getAttribute('data-nav-app'); localStorage.setItem('barHopprNavApp', preferredNavApp); updateNavAppModalUI(); }));
+      document.getElementById('launchSelectedNavBtn').addEventListener('click', () => { navAppModal.classList.add('hidden'); window.open(buildNavDirectionsUrl(getFilteredActiveStops(), preferredNavApp), '_blank', 'noopener,noreferrer'); });
 
-      // Rating Modal Stars, Food & Vibe Buttons
-      document.querySelectorAll('#bathroomStars .star-btn').forEach(btn => btn.addEventListener('click', () => { selectedBathroomScore = parseInt(btn.getAttribute('data-star'), 10); updateRatingButtonsUI(); }));
-      document.getElementById('foodAvailYesBtn').addEventListener('click', () => { selectedFoodAvailable = true; updateRatingButtonsUI(); });
-      document.getElementById('foodAvailNoBtn').addEventListener('click', () => { selectedFoodAvailable = false; selectedFoodScore = 0; updateRatingButtonsUI(); });
-      document.querySelectorAll('#foodStars .fstar-btn').forEach(btn => btn.addEventListener('click', () => { selectedFoodScore = parseInt(btn.getAttribute('data-star'), 10); updateRatingButtonsUI(); }));
-      document.querySelectorAll('#vibeButtons .vibe-btn').forEach(btn => btn.addEventListener('click', () => { const vibe = btn.getAttribute('data-vibe'); selectedVibe = selectedVibe === vibe ? '' : vibe; updateRatingButtonsUI(); }));
-
-      // Squad Modal "Get Home Safe" Inputs & Buttons
-      const safeHomeInput = document.getElementById('safeHomeAddressInput');
-      const safePhoneInput = document.getElementById('safeEmergencyPhoneInput');
-      if (safeHomeInput) safeHomeInput.value = savedHomeAddress;
-      if (safePhoneInput) safePhoneInput.value = savedEmergencyPhone;
-      document.getElementById('uberHomeBtn').addEventListener('click', () => {
-        const addr = safeHomeInput.value.trim();
-        if (!addr) { showToast('Enter your home address first'); return; }
-        savedHomeAddress = addr; localStorage.setItem('barHopprHomeAddress', addr);
-        window.open(`https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[formatted_address]=${encodeURIComponent(addr)}`, '_blank', 'noopener,noreferrer');
-      });
-      document.getElementById('textEmergencyBtn').addEventListener('click', () => {
-        const phone = safePhoneInput.value.trim();
-        savedEmergencyPhone = phone; localStorage.setItem('barHopprEmergencyPhone', phone);
-        const msg = `Hey! Checking in from Bar Hoppr${activeCrawl ? ` (${activeCrawl.title})` : ''}.${lastKnownCoords ? ` My GPS: https://maps.google.com/?q=${lastKnownCoords.lat},${lastKnownCoords.lng}` : ''}`;
-        const smsLink = document.createElement('a');
-        smsLink.href = phone ? `sms:${encodeURIComponent(phone)}?&body=${encodeURIComponent(msg)}` : `sms:?&body=${encodeURIComponent(msg)}`;
-        document.body.appendChild(smsLink); smsLink.click(); document.body.removeChild(smsLink);
-        showToast('Opening Messages for check-in!');
-      });
-
-      // Allow tapping dark backdrop outside any modal to close it
-      [officialCrawlsPopupModal, crawlFilterModal, langModal, badgesModal, accountModal, navAppModal, customizeCrawlModal, foodModal, squadModal, storeModal, ratingModal, suggestModal, feedbackModal, document.getElementById('tabSplitModal'), document.getElementById('recapModal')].forEach(modalEl => {
-        if (!modalEl) return;
-        modalEl.addEventListener('click', (e) => {
-          if (e.target === modalEl) {
-            if (modalEl === officialCrawlsPopupModal) localStorage.setItem('barHopprOfficialNoticeDismissed', 'true');
-            modalEl.classList.add('hidden');
-          }
-        });
-      });
-
-      document.getElementById('copyRecapBtn').addEventListener('click', () => {
-        const visitedNames = [...visitedStops].map(idx => activeCrawl.stops[idx]?.name).filter(Boolean);
-        const text = `Bar Hoppr Recap — ${activeCrawl.title}: ${visitedNames.length} stops (${visitedNames.join(' → ')}), ${drinkCount} drinks!`;
-        const t = document.createElement('input'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t);
-        showToast('Copied recap text! 📸');
-      });
-
-      // Map Street Tiles Toggle
+      // Map Controls
       document.getElementById('toggleMapTilesBtn').addEventListener('click', () => {
         streetTilesEnabled = !streetTilesEnabled;
         document.getElementById('mapTilesBtnLabel').textContent = streetTilesEnabled ? 'Radar Mode' : 'Street Map';
         initOrUpdateMap();
-        showToast(streetTilesEnabled ? 'Street map tiles enabled 🗺️' : 'Switched to GPS radar mode');
-      });
-
-      document.querySelectorAll('#activeVibeFilterBar .vibe-filter-pill').forEach(pill => pill.addEventListener('click', () => {
-        activeVibeFilter = pill.getAttribute('data-vibe-filter');
-        document.querySelectorAll('#activeVibeFilterBar .vibe-filter-pill').forEach(b => {
-          const act = b.getAttribute('data-vibe-filter') === activeVibeFilter;
-          b.className = act
-            ? 'vibe-filter-pill px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-fuchsia-500 text-white transition shrink-0'
-            : 'vibe-filter-pill px-2.5 py-1 rounded-full text-[10px] font-bold bg-night-800 text-slate-300 border border-slate-700 transition shrink-0';
-        });
-        renderActiveCrawlDetails();
-        if (!viewActiveCrawl.classList.contains('hidden')) initOrUpdateMap();
-      }));
-
-      document.getElementById('resetProgressBtn').addEventListener('click', () => {
-        visitedStops.clear(); saveProgress(); drinkCount = 0; localStorage.setItem('barHopprDrinkCount', '0'); document.getElementById('drinkCountDisplay').textContent = 0; renderActiveCrawlDetails(); initOrUpdateMap(); showToast('Progress & drink tally reset');
-      });
-
-      document.getElementById('openFullGoogleMapsBtn').addEventListener('click', () => { updateNavAppModalUI(); navAppModal.classList.remove('hidden'); });
-      document.getElementById('closeNavAppModalBtn').addEventListener('click', () => navAppModal.classList.add('hidden'));
-      document.querySelectorAll('#navAppOptions [data-nav-app]').forEach(btn => btn.addEventListener('click', () => {
-        preferredNavApp = btn.getAttribute('data-nav-app');
-        localStorage.setItem('barHopprNavApp', preferredNavApp);
-        updateNavAppModalUI();
-      }));
-      document.getElementById('launchSelectedNavBtn').addEventListener('click', () => {
-        const stops = getFilteredActiveStops();
-        window.open(buildNavDirectionsUrl(stops, preferredNavApp), '_blank', 'noopener,noreferrer');
-        navAppModal.classList.add('hidden');
       });
       document.getElementById('recenterMapBtn').addEventListener('click', fitRouteBounds);
-
-      document.getElementById('openCustomizeCrawlBtn').addEventListener('click', openCustomizeCrawlModal);
-      document.getElementById('closeCustomizeModalBtn').addEventListener('click', () => customizeCrawlModal.classList.add('hidden'));
-      document.getElementById('saveCustomCrawlBtn').addEventListener('click', async () => {
-        const checks = [...document.querySelectorAll('#customizeStopsChecklist input[type="checkbox"]:checked')];
-        if (checks.length < 2) { showToast('Select at least 2 bars!'); return; }
-        const customName = document.getElementById('customCrawlNameInput').value.trim() || `${activeCrawl.title} (Custom)`;
-        const selectedStops = checks.map(ch => activeCrawl.stops[parseInt(ch.getAttribute('data-stop-idx'), 10)]);
-        const newCrawl = {
-          id: `custom-${Date.now()}`, title: customName, primaryCounty: activeCrawl.primaryCounty,
-          badge: `✂️ Custom by ${myNickname || 'You'}`, description: `${selectedStops.length}-stop shortened route from ${activeCrawl.title}.`,
-          estimatedTime: `${Math.max(1, Math.round(selectedStops.length * 0.5))}–${Math.max(2, Math.round(selectedStops.length * 0.7))} hrs`,
-          isCustom: true, stops: selectedStops
-        };
-        customCrawls.unshift(newCrawl);
-        localStorage.setItem('barHopprCustomCrawls', JSON.stringify(customCrawls));
-        badgeCounters.customCreated = true;
-        saveBadgeCounters();
-        rebuildCrawlsList(); renderCrawlList();
-        if (document.getElementById('shareWithSquadCheckbox').checked && currentSquadCode) {
-          await shareCustomCrawlWithSquad(newCrawl);
-        } else { showToast(`Saved "${customName}"!`); }
-        customizeCrawlModal.classList.add('hidden');
-        selectCrawl(newCrawl.id);
+      document.getElementById('resetProgressBtn').addEventListener('click', () => {
+        visitedStops.clear();
+        skippedStops.clear();
+        saveProgress();
+        renderActiveCrawlDetails();
+        initOrUpdateMap();
+        showToast('Crawl progress reset');
       });
 
+      // Active Vibe Filter Pills
+      document.querySelectorAll('#activeVibeFilterBar .vibe-filter-pill').forEach(pill => pill.addEventListener('click', () => {
+        activeVibeFilter = pill.getAttribute('data-vibe-filter');
+        document.querySelectorAll('#activeVibeFilterBar .vibe-filter-pill').forEach(p => {
+          const isAct = p.getAttribute('data-vibe-filter') === activeVibeFilter;
+          p.className = isAct ? 'vibe-filter-pill px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-fuchsia-500 text-white transition shrink-0' : 'vibe-filter-pill px-2.5 py-1 rounded-full text-[10px] font-bold bg-night-800 text-slate-300 border border-slate-700 transition shrink-0';
+        });
+        renderActiveCrawlDetails(); initOrUpdateMap();
+      }));
+
+      // Copy Recap Text
+      document.getElementById('copyRecapBtn').addEventListener('click', () => {
+        const visitedNames = [...visitedStops].map(idx => activeCrawl.stops[idx]?.name).filter(Boolean);
+        const text = `🐸🍻 Bar Hoppr Recap — ${activeCrawl.title}\nStops Visited: ${visitedNames.length}\nDrinks: ${drinkCount}\nRoute: ${visitedNames.join(' → ')}`;
+        const t = document.createElement('input'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t);
+        showToast('Recap copied to clipboard! 📋');
+      });
+
+      // Customize Crawl Modal
+      document.getElementById('openCustomizeCrawlBtn').addEventListener('click', openCustomizeCrawlModal);
+      document.getElementById('closeCustomizeModalBtn').addEventListener('click', () => customizeCrawlModal.classList.add('hidden'));
+      document.getElementById('saveCustomCrawlBtn').addEventListener('click', () => {
+        const name = document.getElementById('customCrawlNameInput').value.trim() || `${activeCrawl.title} (Custom)`;
+        const kept = [...document.querySelectorAll('#customizeStopsChecklist input[type="checkbox"]:checked')].map(cb => activeCrawl.stops[parseInt(cb.getAttribute('data-stop-idx'), 10)]).filter(Boolean);
+        const addedNearby = [...document.querySelectorAll('#nearbyBarsToAddList input[type="checkbox"]:checked')].map(cb => nearbyCandidateBars[parseInt(cb.getAttribute('data-add-nearby-idx'), 10)]).filter(Boolean);
+        const stops = [...kept, ...addedNearby];
+        if (stops.length === 0) { showToast('Pick at least 1 bar to keep or add!'); return; }
+        const newCrawl = { id: `custom-${Date.now()}`, title: name, primaryCounty: activeCrawl.primaryCounty, isCustom: true, badge: '✂️ Custom Route', description: `Custom ${stops.length}-stop route based on ${activeCrawl.title}.`, estimatedTime: `${Math.max(1, Math.round(stops.length * 0.5))}–${Math.max(2, Math.round(stops.length * 0.75))} hrs`, stops };
+        customCrawls.unshift(newCrawl); localStorage.setItem('barHopprCustomCrawls', JSON.stringify(customCrawls));
+        badgeCounters.customCreated = true; saveBadgeCounters();
+        if (document.getElementById('shareWithSquadCheckbox').checked && currentSquadCode) shareCustomCrawlWithSquad(newCrawl);
+        rebuildCrawlsList(); customizeCrawlModal.classList.add('hidden'); selectCrawl(newCrawl.id);
+      });
+
+      // Store, Suggest, Squad, Rating Modals
+      document.getElementById('openStoreModalBtn').addEventListener('click', openRouteStore);
+      document.getElementById('closeStoreModalBtn').addEventListener('click', () => storeModal.classList.add('hidden'));
+      document.getElementById('restorePurchasesBtn').addEventListener('click', () => { rebuildCrawlsList(); renderStorePacks(); renderCrawlList(); showToast('Purchases restored!'); });
+      document.getElementById('navSquadBtn').addEventListener('click', window.openSquadModal);
+      document.getElementById('closeSquadModalBtn').addEventListener('click', () => squadModal.classList.add('hidden'));
+      document.getElementById('createSquadBtn').addEventListener('click', createSquad);
+      document.getElementById('createNewSquadFromActiveBtn').addEventListener('click', createSquad);
+      document.getElementById('leaveSquadBtn').addEventListener('click', leaveCurrentSquad);
+      document.getElementById('pingMyLocationBtn').addEventListener('click', () => { startLocationTracking(); showToast('Pinging GPS...'); });
+      document.getElementById('copySquadCodeBtn').addEventListener('click', () => { const t = document.createElement('input'); t.value = currentSquadCode; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); showToast(`Copied ${currentSquadCode}!`); });
+      document.getElementById('shareSquadInviteBtn').addEventListener('click', async () => {
+        const msg = `Join my Bar Hoppr Squad! 🐸🍻\nSquad Code: ${currentSquadCode}\nOpen the app: ${window.location.href}`;
+        if (navigator.share) { try { await navigator.share({ title: 'Bar Hoppr Squad Invite', text: msg }); return; } catch (e) {} }
+        const t = document.createElement('input'); t.value = msg; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t);
+        showToast('Invite copied! Paste in a text to friends.');
+      });
+      document.getElementById('joinSquadBtn').addEventListener('click', () => {
+        const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
+        if (!code || code.length < 4) { showToast('Enter a valid Squad Code'); return; }
+        myNickname = document.getElementById('squadNicknameInput').value.trim() || myNickname || 'Hopper';
+        localStorage.setItem('barHopprNickname', myNickname);
+        currentSquadCode = code; isSquadCreator = false;
+        squadLocalMembers = [{ id: currentUser ? currentUser.uid : 'local-me', nickname: myNickname, color: myColor, isCreator: false, status: activeCrawl ? `On ${activeCrawl.title}` : 'Online' }];
+        localStorage.setItem('barHopprSquadCode', code); localStorage.setItem('barHopprIsSquadCreator', 'false'); localStorage.setItem('barHopprSquadMembers', JSON.stringify(squadLocalMembers));
+        if (db && currentUser) subscribeToSquad(code);
+        startLocationTracking(); renderSquadUI(); showToast(`Joined Squad ${code}!`);
+      });
+
+      // Get Home Safe
+      document.getElementById('safeHomeAddressInput').value = savedHomeAddress;
+      document.getElementById('safeEmergencyPhoneInput').value = savedEmergencyPhone;
+      document.getElementById('safeHomeAddressInput').addEventListener('input', e => { savedHomeAddress = e.target.value; localStorage.setItem('barHopprHomeAddress', savedHomeAddress); });
+      document.getElementById('safeEmergencyPhoneInput').addEventListener('input', e => { savedEmergencyPhone = e.target.value; localStorage.setItem('barHopprEmergencyPhone', savedEmergencyPhone); });
+      document.getElementById('uberHomeBtn').addEventListener('click', () => { if (!savedHomeAddress) { showToast('Enter your Home Address first!'); return; } window.open(`https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[formatted_address]=${encodeURIComponent(savedHomeAddress)}`, '_blank', 'noopener,noreferrer'); });
+      document.getElementById('textEmergencyBtn').addEventListener('click', () => { const msg = `Heading home from ${activeCrawl.title}!`; window.location.href = `sms:${savedEmergencyPhone}?&body=${encodeURIComponent(msg)}`; });
+
+      // Ratings Modal
+      document.getElementById('closeRatingModalBtn').addEventListener('click', () => ratingModal.classList.add('hidden'));
+      document.querySelectorAll('#bathroomStars .star-btn').forEach(b => b.addEventListener('click', () => { selectedBathroomScore = parseInt(b.getAttribute('data-star'), 10); updateRatingButtonsUI(); }));
+      document.querySelectorAll('#foodStars .fstar-btn').forEach(b => b.addEventListener('click', () => { selectedFoodScore = parseInt(b.getAttribute('data-star'), 10); updateRatingButtonsUI(); }));
+      document.getElementById('foodAvailYesBtn').addEventListener('click', () => { selectedFoodAvailable = true; updateRatingButtonsUI(); });
+      document.getElementById('foodAvailNoBtn').addEventListener('click', () => { selectedFoodAvailable = false; updateRatingButtonsUI(); });
+      document.querySelectorAll('#vibeButtons .vibe-btn').forEach(b => b.addEventListener('click', () => { selectedVibe = b.getAttribute('data-vibe'); updateRatingButtonsUI(); }));
       document.getElementById('submitRatingBtn').addEventListener('click', async () => {
-        if (!activeRatingStop || selectedBathroomScore === 0) { showToast('Please pick a Bathroom star rating!'); return; }
-        const review = {
-          id: `rev-${Date.now()}`,
-          barName: activeRatingStop.name,
-          bathroomRating: selectedBathroomScore,
-          foodAvailable: selectedFoodAvailable,
-          foodRating: selectedFoodAvailable ? selectedFoodScore : 0,
-          vibe: selectedVibe,
-          note: document.getElementById('ratingNoteInput').value.trim(),
-          createdAt: Date.now()
-        };
-        barReviews.unshift(review);
-        localStorage.setItem('barHopprReviews', JSON.stringify(barReviews));
+        if (!activeRatingStop || selectedBathroomScore === 0) { showToast('Select a bathroom star rating first'); return; }
+        const review = { barName: activeRatingStop.name, crawlId: activeCrawl.id, bathroomRating: selectedBathroomScore, foodAvailable: selectedFoodAvailable, foodRating: selectedFoodScore, vibe: selectedVibe, note: document.getElementById('ratingNoteInput').value.trim(), createdAt: Date.now() };
+        barReviews.unshift(review); localStorage.setItem('barHopprReviews', JSON.stringify(barReviews));
         badgeCounters.reviews = (badgeCounters.reviews || 0) + 1;
         if (selectedVibe === 'Divey') badgeCounters.divey = (badgeCounters.divey || 0) + 1;
         if (selectedVibe === 'Bougie') badgeCounters.bougie = (badgeCounters.bougie || 0) + 1;
         saveBadgeCounters();
-        if (db && currentUser) {
-          try { await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'bar_reviews', review.id), review); } catch (e) {}
-        }
-        renderBarReviewsList(activeRatingStop.name);
-        renderActiveCrawlDetails();
-        showToast(`Rating saved for ${activeRatingStop.name}!`);
+        if (db && currentUser) { try { await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'bar_reviews', `${Date.now()}_${currentUser.uid}`), review); } catch (e) {} }
+        renderBarReviewsList(activeRatingStop.name); renderActiveCrawlDetails(); showToast('Rating saved! ⭐');
       });
 
-      navSuggestBtn.addEventListener('click', () => {
-        const sel = document.getElementById('suggestCrawlSelect');
-        sel.innerHTML = crawls.map(c => `<option value="${c.id}">${c.title}</option>`).join('');
-        renderSuggestionsList();
-        suggestModal.classList.remove('hidden');
+      // Suggest Modal
+      document.getElementById('navSuggestBtn').addEventListener('click', () => {
+        document.getElementById('suggestCrawlSelect').innerHTML = DEFAULT_CRAWLS.map(c => `<option value="${c.title}">${c.title}</option>`).join('');
+        renderSuggestionsList(); suggestModal.classList.remove('hidden');
       });
       document.getElementById('closeSuggestModalBtn').addEventListener('click', () => suggestModal.classList.add('hidden'));
       document.getElementById('submitSuggestionBtn').addEventListener('click', async () => {
         const barName = document.getElementById('suggestBarName').value.trim();
-        if (!barName) { showToast('Please enter a bar name'); return; }
-        const crawlId = document.getElementById('suggestCrawlSelect').value;
-        const crawl = crawls.find(c => c.id === crawlId);
-        const s = {
-          id: `sug-${Date.now()}`,
-          crawlId,
-          crawlTitle: crawl ? crawl.title : 'General',
-          barName,
-          address: document.getElementById('suggestBarAddress').value.trim(),
-          reason: document.getElementById('suggestBarReason').value.trim(),
-          createdAt: Date.now()
-        };
-        suggestedBars.unshift(s);
-        localStorage.setItem('barHopprSuggestions', JSON.stringify(suggestedBars));
-        badgeCounters.suggestions = (badgeCounters.suggestions || 0) + 1;
-        saveBadgeCounters();
-        if (db && currentUser) {
-          try { await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'bar_suggestions', s.id), s); } catch (e) {}
-        }
-        document.getElementById('suggestBarName').value = '';
-        document.getElementById('suggestBarAddress').value = '';
-        document.getElementById('suggestBarReason').value = '';
-        renderSuggestionsList();
-        showToast(`Suggested ${barName}! Thanks!`);
+        if (!barName) { showToast('Enter a bar name'); return; }
+        const s = { crawlTitle: document.getElementById('suggestCrawlSelect').value, barName, address: document.getElementById('suggestBarAddress').value.trim(), reason: document.getElementById('suggestBarReason').value.trim(), createdAt: Date.now() };
+        suggestedBars.unshift(s); localStorage.setItem('barHopprSuggestions', JSON.stringify(suggestedBars));
+        badgeCounters.suggestions = (badgeCounters.suggestions || 0) + 1; saveBadgeCounters();
+        if (db && currentUser) { try { await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'bar_suggestions', `${Date.now()}_${currentUser.uid}`), s); } catch (e) {} }
+        document.getElementById('suggestBarName').value = ''; document.getElementById('suggestBarAddress').value = ''; document.getElementById('suggestBarReason').value = '';
+        renderSuggestionsList(); showToast('Suggestion submitted! 🙌');
       });
 
-      // Feedback Modal Events
-      const updateFeedbackUI = () => {
-        document.querySelectorAll('#feedbackTypeButtons .fb-type-btn').forEach(btn => {
-          const active = btn.getAttribute('data-fb-type') === selectedFeedbackType;
-          btn.className = active
-            ? 'fb-type-btn py-2 px-2 rounded-xl bg-sky-500/20 border border-sky-400 text-sky-200 font-extrabold text-[11px] transition'
-            : 'fb-type-btn py-2 px-2 rounded-xl bg-night-950 border border-slate-700 text-slate-300 font-bold text-[11px] transition';
-        });
-        document.getElementById('feedbackRatingLabel').textContent = selectedFeedbackRating > 0 ? `${selectedFeedbackRating} / 5 Stars` : 'Optional';
-        document.querySelectorAll('#feedbackStars .fb-star-btn').forEach(btn => {
-          const val = parseInt(btn.getAttribute('data-fb-star'), 10);
-          btn.className = val <= selectedFeedbackRating
-            ? 'fb-star-btn flex-1 py-2 rounded-xl bg-amber-400 text-night-950 font-black text-sm'
-            : 'fb-star-btn flex-1 py-2 rounded-xl bg-night-950 border border-slate-700 text-slate-400 font-bold text-sm';
-        });
-      };
-
-      document.getElementById('openFeedbackModalBtn').addEventListener('click', () => {
-        updateFeedbackUI();
-        feedbackModal.classList.remove('hidden');
-      });
+      // Feedback Modal
+      document.getElementById('openFeedbackModalBtn').addEventListener('click', () => feedbackModal.classList.remove('hidden'));
       document.getElementById('closeFeedbackModalBtn').addEventListener('click', () => feedbackModal.classList.add('hidden'));
-      document.querySelectorAll('#feedbackTypeButtons .fb-type-btn').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.fb-type-btn').forEach(btn => btn.addEventListener('click', () => {
         selectedFeedbackType = btn.getAttribute('data-fb-type');
-        updateFeedbackUI();
+        document.querySelectorAll('.fb-type-btn').forEach(b => {
+          const act = b.getAttribute('data-fb-type') === selectedFeedbackType;
+          b.className = act ? 'fb-type-btn py-2 px-2 rounded-xl bg-sky-500/20 border border-sky-400 text-sky-200 font-extrabold text-[11px] transition' : 'fb-type-btn py-2 px-2 rounded-xl bg-night-950 border border-slate-700 text-slate-300 font-bold text-[11px] transition';
+        });
       }));
-      document.querySelectorAll('#feedbackStars .fb-star-btn').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.fb-star-btn').forEach(btn => btn.addEventListener('click', () => {
         selectedFeedbackRating = parseInt(btn.getAttribute('data-fb-star'), 10);
-        updateFeedbackUI();
+        document.getElementById('feedbackRatingLabel').textContent = `${selectedFeedbackRating} / 5 Stars`;
+        document.querySelectorAll('.fb-star-btn').forEach(b => {
+          const v = parseInt(b.getAttribute('data-fb-star'), 10);
+          b.className = v <= selectedFeedbackRating ? 'fb-star-btn flex-1 py-2 rounded-xl bg-amber-400 text-night-950 font-black text-sm' : 'fb-star-btn flex-1 py-2 rounded-xl bg-night-950 border border-slate-700 text-slate-400 font-bold text-sm';
+        });
       }));
       document.getElementById('submitFeedbackBtn').addEventListener('click', async () => {
-        const msg = document.getElementById('feedbackMessageInput').value.trim();
-        const contact = document.getElementById('feedbackContactInput').value.trim();
-        if (!msg) { showToast('Please write a quick message first!'); return; }
-        const btn = document.getElementById('submitFeedbackBtn');
-        btn.disabled = true;
-        btn.textContent = 'Sending...';
+        const message = document.getElementById('feedbackMessageInput').value.trim();
+        if (!message) { showToast('Please write a quick note first!'); return; }
+        const contact = document.getElementById('feedbackContactInput').value.trim() || 'Anonymous';
         try {
-          const response = await fetch('https://formsubmit.co/ajax/barhopprfeedback@gmail.com', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify({
-              _subject: `Bar Hoppr Feedback: ${selectedFeedbackType}`,
-              _template: 'table',
-              Type: selectedFeedbackType,
-              Rating: selectedFeedbackRating > 0 ? `${selectedFeedbackRating} / 5 Stars` : 'Not rated',
-              Message: msg,
-              From: contact || 'Anonymous Hopper'
-            })
+          const res = await fetch('https://formsubmit.co/ajax/barhopprfeedback@gmail.com', {
+            method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ _subject: `Bar Hoppr Feedback: ${selectedFeedbackType}`, Type: selectedFeedbackType, Rating: selectedFeedbackRating ? `${selectedFeedbackRating}/5` : 'Not rated', From: contact, Message: message })
           });
-          if (!response.ok) throw new Error('Network response was not ok');
-          document.getElementById('feedbackMessageInput').value = '';
-          document.getElementById('feedbackContactInput').value = '';
-          selectedFeedbackRating = 0;
-          updateFeedbackUI();
-          feedbackModal.classList.add('hidden');
-          showToast('Feedback sent to Bar Hoppr! Thank you 🙏');
-        } catch (err) {
-          showToast('Could not send right now — please try again');
-        } finally {
-          btn.disabled = false;
-          btn.textContent = 'Send Feedback';
-        }
+          if (!res.ok) throw new Error('Failed');
+          document.getElementById('feedbackMessageInput').value = ''; feedbackModal.classList.add('hidden');
+          showToast('Thanks! Your feedback was sent to Bar Hoppr 🙏');
+        } catch (e) { showToast('Could not send right now — please try again'); }
       });
 
-      navSquadBtn.addEventListener('click', () => { renderSquadUI(); squadModal.classList.remove('hidden'); });
-      document.getElementById('closeSquadModalBtn').addEventListener('click', () => squadModal.classList.add('hidden'));
-      document.getElementById('createSquadBtn').addEventListener('click', createSquad);
-      document.getElementById('createNewSquadFromActiveBtn').addEventListener('click', createSquad);
-      document.getElementById('joinSquadBtn').addEventListener('click', () => {
-        const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
-        if (code.length < 4) { showToast('Enter a valid Squad Code'); return; }
-        const nickInput = document.getElementById('squadNicknameInput').value.trim();
-        myNickname = nickInput || myNickname || 'Hopper';
-        localStorage.setItem('barHopprNickname', myNickname);
-
-        currentSquadCode = code;
-        isSquadCreator = false;
-        squadCreatorName = 'Squad Leader';
-        squadLocalMembers = [{ id: currentUser ? currentUser.uid : 'local-me', nickname: myNickname, color: myColor, isCreator: false, status: activeCrawl ? `On ${activeCrawl.title}` : 'Online' }];
-
-        localStorage.setItem('barHopprSquadCode', currentSquadCode);
-        localStorage.setItem('barHopprSquadCreator', squadCreatorName);
-        localStorage.setItem('barHopprIsSquadCreator', 'false');
-        localStorage.setItem('barHopprSquadMembers', JSON.stringify(squadLocalMembers));
-
-        if (db && currentUser) subscribeToSquad(currentSquadCode);
-        startLocationTracking();
-        renderSquadUI();
-        showToast(`Joined Squad ${code}! 🎉`);
-      });
-      document.getElementById('copySquadCodeBtn').addEventListener('click', () => {
-        const t = document.createElement('input'); t.value = currentSquadCode; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t);
-        showToast(`Copied Squad Code: ${currentSquadCode}`);
-      });
-      document.getElementById('shareSquadInviteBtn').addEventListener('click', async () => {
-        const inviteUrl = `${window.location.origin}${window.location.pathname}?squad=${encodeURIComponent(currentSquadCode)}`;
-        const shareText = `Join my Bar Hoppr Squad!\nSquad Code: ${currentSquadCode}\nOpen App: ${inviteUrl}`;
-        if (navigator.share) {
-          try {
-            await navigator.share({ title: `Join my Bar Hoppr Squad (${currentSquadCode})`, text: shareText, url: inviteUrl });
-            return;
-          } catch (err) {
-            if (err && err.name === 'AbortError') return;
-          }
-        }
-        const t = document.createElement('textarea'); t.value = shareText; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t);
-        showToast(`Invite copied! Paste it into a text to your friends 📲`);
-      });
-      document.getElementById('pingMyLocationBtn').addEventListener('click', () => {
-        if (!navigator.geolocation) { showToast('GPS not supported on this device'); return; }
-        showToast('Pinging your GPS location...');
-        navigator.geolocation.getCurrentPosition(
-          (pos) => {
-            lastKnownCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-            document.getElementById('gpsStatusTitle').textContent = 'GPS Live ✓';
-            syncMySquadPresence();
-            renderSquadPinsOnMap();
-            renderSquadUI();
-            showToast('Location pinged to squad! 📍');
-          },
-          () => showToast('Please allow location access to ping GPS'),
-          { enableHighAccuracy: true, timeout: 10000 }
-        );
-      });
-      document.getElementById('leaveSquadBtn').addEventListener('click', leaveCurrentSquad);
-
-      const urlSquadCode = new URLSearchParams(window.location.search).get('squad');
-      if (urlSquadCode) {
-        const cleanCode = urlSquadCode.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-        if (cleanCode.length >= 4) {
-          document.getElementById('joinCodeInput').value = cleanCode;
-          if (!currentSquadCode) {
-            splashScreen.classList.add('opacity-0', 'pointer-events-none');
-            renderSquadUI();
-            squadModal.classList.remove('hidden');
-            showToast(`Invite detected for Squad ${cleanCode}! Tap Join 🎉`);
-          }
-        }
-      }
-
-      if (currentSquadCode) startLocationTracking();
-
-      updateFilterPills();
-      rebuildCrawlsList();
-      renderCrawlList();
-      renderBadgesStats();
-      initFirebaseSquadBackend();
-    });
-  </script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
-  </script>
-  <script src="./lang.js"></script>
-  <script>
-    (function () {
-      const LANGS = window.BAR_HOPPR_LANGS || [
+      // Language Picker Modal
+      const LANGUAGES = [
         { code: 'en', name: 'English', flag: '🇺🇸' },
         { code: 'es', name: 'Español', flag: '🇪🇸' },
         { code: 'fr', name: 'Français', flag: '🇫🇷' },
@@ -2771,74 +2515,37 @@
         { code: 'pl', name: 'Polski', flag: '🇵🇱' },
         { code: 'pt', name: 'Português', flag: '🇧🇷' }
       ];
-      const DICT = window.BAR_HOPPR_LANG_DICT || {};
+      let currentLang = localStorage.getItem('barHopprLang') || 'en';
+      const setLangBadge = (code) => {
+        document.getElementById('headerLangCode').textContent = code.toUpperCase();
+        document.getElementById('splashLangCode').textContent = code.toUpperCase();
+      };
+      const renderLangOptions = () => {
+        document.getElementById('langOptionsGrid').innerHTML = LANGUAGES.map(l => `
+          <button type="button" data-lang-code="${l.code}" class="p-3 rounded-2xl border flex items-center gap-2.5 text-left transition ${l.code === currentLang ? 'bg-fuchsia-500/20 border-fuchsia-400 text-white' : 'bg-night-800 border-slate-700 text-slate-300'}">
+            <span class="text-xl">${l.flag}</span>
+            <div class="text-xs font-extrabold">${l.name}</div>
+          </button>`).join('');
+        document.querySelectorAll('#langOptionsGrid [data-lang-code]').forEach(btn => btn.addEventListener('click', () => {
+          currentLang = btn.getAttribute('data-lang-code');
+          localStorage.setItem('barHopprLang', currentLang);
+          setLangBadge(currentLang);
+          renderLangOptions();
+          langModal.classList.add('hidden');
+          showToast(`Language set to ${LANGUAGES.find(x => x.code === currentLang)?.name || currentLang}`);
+        }));
+      };
+      setLangBadge(currentLang);
+      document.getElementById('openLangModalBtn').addEventListener('click', () => { renderLangOptions(); langModal.classList.remove('hidden'); });
+      document.getElementById('splashLangModalBtn').addEventListener('click', () => { renderLangOptions(); langModal.classList.remove('hidden'); });
+      document.getElementById('closeLangModalBtn').addEventListener('click', () => langModal.classList.add('hidden'));
 
-      let activeLang = localStorage.getItem('barHopprLang') || 'en';
-      const origTextMap = new WeakMap();
-
-      function applyBarHopprLang() {
-        document.documentElement.lang = activeLang;
-        const codeEl = document.getElementById('headerLangCode');
-        if (codeEl) codeEl.textContent = activeLang.toUpperCase();
-        const splashCodeEl = document.getElementById('splashLangCode');
-        if (splashCodeEl) splashCodeEl.textContent = activeLang.toUpperCase();
-        const map = DICT[activeLang] || {};
-        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-        let node;
-        while ((node = walker.nextNode())) {
-          const parentTag = node.parentNode && node.parentNode.tagName;
-          if (parentTag === 'SCRIPT' || parentTag === 'STYLE') continue;
-          const raw = node.nodeValue;
-          const trimmed = raw.trim();
-          if (!trimmed) continue;
-          if (!origTextMap.has(node)) {
-            if (activeLang === 'en' || map[trimmed]) origTextMap.set(node, trimmed);
-          }
-          const base = origTextMap.get(node);
-          if (!base) continue;
-          const next = activeLang === 'en' ? base : (map[base] || base);
-          if (trimmed !== next) node.nodeValue = raw.replace(trimmed, next);
-        }
-      }
-      window.applyBarHopprLang = applyBarHopprLang;
-
-      function renderLangOptions() {
-        const grid = document.getElementById('langOptionsGrid');
-        if (!grid) return;
-        grid.innerHTML = LANGS.map(l => {
-          const selected = l.code === activeLang;
-          return `<button type="button" data-lang-pick="${l.code}" class="p-3 rounded-2xl border flex items-center gap-2.5 text-left transition ${selected ? 'bg-fuchsia-500/20 border-fuchsia-400 text-white' : 'bg-night-800 border-slate-700 text-slate-300'}"><span class="text-xl">${l.flag}</span><div><div class="text-xs font-extrabold">${l.name}</div><div class="text-[10px] uppercase text-slate-400">${l.code}</div></div></button>`;
-        }).join('');
-        grid.querySelectorAll('[data-lang-pick]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            activeLang = btn.getAttribute('data-lang-pick');
-            localStorage.setItem('barHopprLang', activeLang);
-            applyBarHopprLang();
-            renderLangOptions();
-            const lm = document.getElementById('langModal');
-            if (lm) lm.classList.add('hidden');
-          });
-        });
-      }
-
-      document.addEventListener('DOMContentLoaded', () => {
-        const openBtn = document.getElementById('openLangModalBtn');
-        const splashOpenBtn = document.getElementById('splashLangModalBtn');
-        const closeBtn = document.getElementById('closeLangModalBtn');
-        const modal = document.getElementById('langModal');
-        const openLangPicker = () => { renderLangOptions(); if (modal) modal.classList.remove('hidden'); };
-        if (openBtn) openBtn.addEventListener('click', openLangPicker);
-        if (splashOpenBtn) splashOpenBtn.addEventListener('click', openLangPicker);
-        if (closeBtn) closeBtn.addEventListener('click', () => { if (modal) modal.classList.add('hidden'); });
-        if (activeLang !== 'en') applyBarHopprLang();
-        else {
-          const codeEl = document.getElementById('headerLangCode');
-          if (codeEl) codeEl.textContent = 'EN';
-          const splashCodeEl = document.getElementById('splashLangCode');
-          if (splashCodeEl) splashCodeEl.textContent = 'EN';
-        }
-      });
-    })();
+      initFirebaseSquadBackend();
+      updateFiltersUI();
+      renderCrawlList();
+      renderBadgesStats();
+      updateNavAppModalUI();
+    });
   </script>
 </body>
 </html>
