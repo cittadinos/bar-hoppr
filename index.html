@@ -1886,8 +1886,9 @@
       rebuildCrawlsList(); renderStorePacks(); renderCrawlList(); showToast('Pack unlocked! 🎉');
     }
 
-    async function shareCustomCrawlWithSquad(crawl) {
-      if (!crawl) return;
+    async function shareCustomCrawlWithSquad(crawlOrId) {
+      const crawl = typeof crawlOrId === 'string' ? crawls.find(x => x.id === crawlOrId) : crawlOrId;
+      if (!crawl) { showToast('Could not find that custom crawl'); return; }
       if (db && currentUser && currentSquadCode) {
         try {
           await setDoc(doc(db, 'artifacts', appId, 'public', 'data', `squad_${currentSquadCode}_crawls`, crawl.id), crawl);
@@ -1900,8 +1901,9 @@
       showToast(`Copied "${crawl.title}" route to clipboard!`);
     }
 
-    async function submitCustomCrawlFeedback(crawl) {
-      if (!crawl) return;
+    async function submitCustomCrawlFeedback(crawlOrId) {
+      const crawl = typeof crawlOrId === 'string' ? crawls.find(x => x.id === crawlOrId) : crawlOrId;
+      if (!crawl) { showToast('Could not find that custom crawl'); return; }
       const stopLines = (crawl.stops || []).map((s, i) => `${i + 1}. ${s.name} (${s.address})`).join('\n');
       showToast(`Submitting "${crawl.title}"...`);
       try {
@@ -2003,8 +2005,8 @@
               <span class="text-[11px] text-slate-400">Est. ${c.estimatedTime || '3–4 hrs'}</span>
               ${c.isCustom ? `
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <button type="button" onclick="event.stopPropagation(); submitCustomCrawlFeedback(crawls.find(x => x.id === '${c.id}'))" class="px-2 py-1 rounded-lg bg-sky-500/20 border border-sky-400/40 text-[10px] font-bold text-sky-200">Submit</button>
-                  <button type="button" onclick="event.stopPropagation(); shareCustomCrawlWithSquad(crawls.find(x => x.id === '${c.id}'))" class="px-2 py-1 rounded-lg bg-purple-500/20 border border-purple-400/40 text-[10px] font-bold text-purple-200">Share w/ Squad</button>
+                  <button type="button" onclick="event.stopPropagation(); submitCustomCrawlFeedback('${c.id}')" class="px-2 py-1 rounded-lg bg-sky-500/20 border border-sky-400/40 text-[10px] font-bold text-sky-200">Submit</button>
+                  <button type="button" onclick="event.stopPropagation(); shareCustomCrawlWithSquad('${c.id}')" class="px-2 py-1 rounded-lg bg-purple-500/20 border border-purple-400/40 text-[10px] font-bold text-purple-200">Share w/ Squad</button>
                   <button type="button" onclick="event.stopPropagation(); deleteCustomCrawl('${c.id}')" class="px-2 py-1 rounded-lg bg-rose-500/20 border border-rose-400/40 text-[10px] font-bold text-rose-200">Delete</button>
                 </div>` : `<span class="text-xs font-extrabold text-hopper-neon">Open Route →</span>`}
             </div>
@@ -2128,9 +2130,15 @@
         betaGateBox.classList.add('hidden');
       }
 
+      // Skip the splash screen automatically if the user already entered the app in this session
+      if (sessionStorage.getItem('barHopprEntered') === 'true' || localStorage.getItem('barHopprBetaUnlocked') === 'true') {
+        splashScreen.classList.add('opacity-0', 'pointer-events-none');
+      }
+
       enterAppBtn.addEventListener('click', () => {
         const alreadyUnlocked = localStorage.getItem('barHopprBetaUnlocked') === 'true';
         if (alreadyUnlocked) {
+          sessionStorage.setItem('barHopprEntered', 'true');
           splashScreen.classList.add('opacity-0', 'pointer-events-none');
           showOfficialNoticeIfNeeded();
           return;
@@ -2138,6 +2146,7 @@
         const entered = (betaCodeInput?.value || '').trim().toUpperCase();
         if (entered === BETA_PASSCODE) {
           localStorage.setItem('barHopprBetaUnlocked', 'true');
+          sessionStorage.setItem('barHopprEntered', 'true');
           if (betaGateError) betaGateError.classList.add('hidden');
           if (betaGateBox) betaGateBox.classList.add('hidden');
           splashScreen.classList.add('opacity-0', 'pointer-events-none');
