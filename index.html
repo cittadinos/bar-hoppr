@@ -326,63 +326,78 @@
       </div>
 
       <!-- On-Demand Nearby Crawl (GPS) Builder -->
-      <button id="onDemandCrawlBtn" type="button" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-500/20 via-cyan-500/20 to-amber-500/20 hover:brightness-110 border border-emerald-400/40 text-xs font-extrabold text-white flex items-center justify-center gap-2 shadow transition active:scale-[0.98]">
-        <span>📍</span><span>Build On-Demand Nearby Crawl (GPS)</span>
-      </button>
-
-      <!-- Active Filter Summary Badge -->
-      <div id="activeFiltersBanner" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-night-900/90 border border-sky-500/30 text-[11px] text-sky-200">
-        <span id="activeFiltersSummary" class="truncate font-semibold">Filters active</span>
-        <button id="clearAllFiltersBtn" type="button" class="shrink-0 font-black text-rose-300 hover:text-rose-200">Clear</button>
+      <div class="grid grid-cols-1 gap-2">
+        <button id="openAdHocBuilderBtn" type="button" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-fuchsia-500/20 via-purple-500/20 to-emerald-500/20 hover:brightness-110 border border-fuchsia-400/40 text-xs font-extrabold text-white flex items-center justify-center gap-2 shadow transition active:scale-[0.98]">
+          <span>✨</span><span>Create Your Own Ad Hoc Crawl (GPS or Search)</span>
+        </button>
+        <button id="onDemandCrawlBtn" type="button" class="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500/15 via-cyan-500/15 to-amber-500/15 hover:brightness-110 border border-emerald-400/30 text-[11px] font-bold text-emerald-200 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+          <span>📍</span><span>Quick-Build 5 Closest Bars (GPS)</span>
+        </button>
       </div>
 
-      <div id="crawlListContainer" class="space-y-3.5"></div>
+      <!-- Active Filters Banner -->
+      <div id="activeFiltersBanner" class="hidden px-3 py-2 rounded-xl bg-sky-500/15 border border-sky-400/40 flex items-center justify-between gap-2">
+        <span id="activeFiltersSummary" class="text-[11px] font-bold text-sky-200 truncate">Filters active</span>
+        <button id="clearAllFiltersBtn" type="button" class="shrink-0 text-[10px] font-black text-rose-300 hover:text-rose-200">Clear</button>
+      </div>
 
-      <!-- 20 Badges Panel -->
-      <div id="badgesStatsPanel" class="rounded-2xl bg-gradient-to-br from-slate-800 via-slate-800/95 to-purple-900/40 border border-slate-600/70 p-4 space-y-3">
+      <!-- Crawls List Container -->
+      <div id="crawlListContainer" class="space-y-3 pb-4"></div>
+
+      <!-- Badges & Stats Summary Card -->
+      <div class="p-4 rounded-2xl bg-night-900/90 border border-amber-500/30 space-y-3">
         <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2"><span class="text-base">🏆</span><h3 class="text-xs font-extrabold uppercase tracking-wider text-white">Your Crawl Badges & Stats</h3></div>
-          <div class="flex items-center gap-1.5">
-            <span id="badgesUnlockedCount" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-[10px] font-extrabold text-amber-300">0/20 Badges</span>
-            <span id="totalCheckinsBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-extrabold text-emerald-300">0 Check-Ins</span>
+          <div class="flex items-center gap-2">
+            <span class="text-lg">🏆</span>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Your Crawl Badges &amp; Stats</h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="totalCheckinsBadge" class="text-[10px] font-bold text-emerald-300">0 Check-Ins</span>
+            <span id="badgesUnlockedCount" class="text-[10px] font-black text-amber-300">0/20 Badges</span>
           </div>
         </div>
         <div id="badgesGrid" class="grid grid-cols-2 gap-2"></div>
       </div>
     </main>
 
-    <!-- VIEW B: ACTIVE CRAWL MAP -->
+    <!-- VIEW B: ACTIVE CRAWL & MAP -->
     <section id="viewActiveCrawl" class="hidden flex-1 flex flex-col">
-      <div class="px-4 pt-3 pb-3 bg-slate-800/90 border-b border-slate-700/80 space-y-2.5">
+      <!-- Active Crawl Top Header -->
+      <div class="px-4 pt-3 pb-2 space-y-2 border-b border-slate-700/60">
         <div class="flex items-center justify-between gap-2">
-          <button id="backToCrawlsBtn" class="inline-flex items-center gap-1 text-xs font-semibold text-slate-400 hover:text-white transition"><i class="ph-bold ph-caret-left"></i><span>All Crawls</span></button>
-          <div class="flex items-center gap-1.5 flex-wrap justify-end">
-            <button id="activeWaterToggleBtn" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-night-800 text-cyan-300 border border-cyan-500/30 flex items-center gap-1 transition"><i class="ph-bold ph-waves"></i><span>Water Access</span></button>
-            <button id="activeCardToggleBtn" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-night-800 text-emerald-300 border border-emerald-500/30 flex items-center gap-1 transition"><i class="ph-bold ph-credit-card"></i><span>Cards OK</span></button>
-            <button id="ddModeToggleBtn" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-night-800 text-amber-300 border border-amber-500/30 flex items-center gap-1 transition" title="Designated Driver Mode"><span>🚗</span><span>DD</span></button>
-          </div>
-        </div>
-
-        <!-- Quick Tools Row -->
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
-          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-night-900 border border-slate-700 shrink-0">
-            <span class="text-[10px] font-bold text-slate-300">🍺 Drinks</span>
-            <button id="drinkMinusBtn" type="button" class="w-5 h-5 rounded-md bg-night-800 hover:bg-night-700 text-white font-black text-xs flex items-center justify-center">-</button>
-            <span id="drinkCountDisplay" class="text-xs font-black text-amber-300 min-w-[14px] text-center">0</span>
-            <button id="drinkPlusBtn" type="button" class="w-5 h-5 rounded-md bg-emerald-500 text-night-950 font-black text-xs flex items-center justify-center">+</button>
-          </div>
-          <button id="spinWheelBtn" type="button" class="px-2.5 py-1 rounded-xl bg-fuchsia-500/20 hover:bg-fuchsia-500/30 border border-fuchsia-400/40 text-[10px] font-extrabold text-fuchsia-200 flex items-center gap-1 shrink-0 transition">
-            <span>🎡</span><span>Spin Next</span>
+          <button id="backToCrawlsBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-night-800 border border-slate-700 text-xs font-bold text-slate-200 flex items-center gap-1 transition active:scale-95">
+            <i class="ph-bold ph-arrow-left"></i><span>Crawls</span>
           </button>
-          <button id="openTabSplitBtn" type="button" class="px-2.5 py-1 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-[10px] font-extrabold text-emerald-200 flex items-center gap-1 shrink-0 transition">
-            <span>💵</span><span>Split Tab</span>
-          </button>
-          <button id="openRecapBtn" type="button" class="px-2.5 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-[10px] font-extrabold text-amber-200 flex items-center gap-1 shrink-0 transition">
-            <span>📸</span><span>Recap</span>
+          <div class="min-w-0 text-center flex-1">
+            <h2 id="activeCrawlTitle" class="text-sm font-black text-white truncate">Crawl Title</h2>
+            <p id="activeCrawlMeta" class="text-[10px] text-emerald-300 truncate">0 stops</p>
+          </div>
+          <button id="openCustomizeCrawlBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-purple-500/20 border border-purple-400/40 text-xs font-bold text-purple-200 transition active:scale-95">
+            ✂️ Edit
           </button>
         </div>
 
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5" id="activeVibeFilterBar">
+        <!-- Progress Bar -->
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-[10px] font-bold">
+            <span class="text-slate-400">Progress</span>
+            <span id="crawlProgressText" class="text-emerald-300">0 of 0</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-night-950 overflow-hidden border border-slate-800">
+            <div id="crawlProgressBar" class="h-full bg-gradient-to-r from-emerald-400 to-amber-400 transition-all duration-300" style="width:0%"></div>
+          </div>
+        </div>
+
+        <!-- Quick Filter & Action Pills -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          <button id="activeWaterToggleBtn" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-night-800 text-cyan-300 border border-cyan-500/30 shrink-0 transition">🚤 Water</button>
+          <button id="activeCardToggleBtn" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-night-800 text-emerald-300 border border-emerald-500/30 shrink-0 transition">💳 Cards OK</button>
+          <button id="ddModeToggleBtn" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-night-800 text-amber-300 border border-amber-500/30 flex items-center gap-1 shrink-0 transition">🚗 DD Mode</button>
+          <button id="openFullGoogleMapsBtn" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-500/20 text-sky-200 border border-sky-400/40 shrink-0 transition">🗺️ <span id="openMapsBtnLabel">Open In Google Maps</span></button>
+        </div>
+
+        <!-- Vibe Filter Bar -->
+        <div id="activeVibeFilterBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           <button type="button" data-vibe-filter="" class="vibe-filter-pill px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-fuchsia-500 text-white transition shrink-0">All Vibes</button>
           <button type="button" data-vibe-filter="Divey" class="vibe-filter-pill px-2.5 py-1 rounded-full text-[10px] font-bold bg-night-800 text-slate-300 border border-slate-700 transition shrink-0">🍺 Divey</button>
           <button type="button" data-vibe-filter="Bougie" class="vibe-filter-pill px-2.5 py-1 rounded-full text-[10px] font-bold bg-night-800 text-slate-300 border border-slate-700 transition shrink-0">🥂 Bougie</button>
@@ -390,36 +405,31 @@
           <button type="button" data-vibe-filter="Dirty" class="vibe-filter-pill px-2.5 py-1 rounded-full text-[10px] font-bold bg-night-800 text-slate-300 border border-slate-700 transition shrink-0">🧼 Dirty</button>
           <button type="button" data-vibe-filter="Pricey" class="vibe-filter-pill px-2.5 py-1 rounded-full text-[10px] font-bold bg-night-800 text-slate-300 border border-slate-700 transition shrink-0">💰 Pricey</button>
         </div>
-
-        <div class="flex items-start justify-between gap-2">
-          <div>
-            <h2 id="activeCrawlTitle" class="text-2xl font-black text-white leading-tight tracking-tight drop-shadow-sm">Crawl Title</h2>
-            <p id="activeCrawlMeta" class="text-xs text-slate-400 mt-0.5">Stops • Est. Time</p>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <span id="crawlProgressText" class="text-xs font-bold text-hopper-neon">0 of 6</span>
-            <button id="openCustomizeCrawlBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/40 text-[11px] font-bold text-purple-200 flex items-center gap-1 transition"><i class="ph-bold ph-scissors"></i><span>Customize</span></button>
-            <button id="resetProgressBtn" class="px-2.5 py-1.5 rounded-lg bg-night-800 hover:bg-night-700 border border-slate-700 text-[11px] font-semibold text-slate-300 transition">Reset</button>
-          </div>
-        </div>
-
-        <div class="w-full h-2 rounded-full bg-night-800 overflow-hidden"><div id="crawlProgressBar" class="h-full bg-gradient-to-r from-hopper-green to-hopper-gold transition-all duration-300" style="width: 0%"></div></div>
       </div>
 
-      <div class="relative w-full h-64 sm:h-72 border-b border-slate-800 z-10 overflow-hidden">
-        <div id="crawlMap" class="w-full h-full"></div>
-        <div class="absolute top-3 left-3 z-[400] px-2.5 py-1 rounded-lg bg-night-900/90 backdrop-blur border border-slate-700/80 text-[10px] font-bold text-slate-300 flex items-center gap-1.5 pointer-events-none">
-          <span class="w-1.5 h-1.5 rounded-full bg-hopper-neon"></span><span>GPS Route Radar</span>
+      <!-- Interactive Map -->
+      <div class="relative mx-4 mt-3 rounded-2xl overflow-hidden border border-slate-700/80 shadow-lg">
+        <div id="crawlMap" class="w-full h-56 sm:h-64 z-10"></div>
+        <div class="absolute top-2 right-2 z-20 flex flex-col gap-1.5">
+          <button id="toggleMapTilesBtn" type="button" class="px-2.5 py-1 rounded-lg bg-night-900/90 border border-slate-600 text-[10px] font-bold text-white backdrop-blur-md">
+            <span id="mapTilesBtnLabel">Radar Mode</span>
+          </button>
+          <button id="recenterMapBtn" type="button" class="px-2.5 py-1 rounded-lg bg-night-900/90 border border-slate-600 text-[10px] font-bold text-emerald-300 backdrop-blur-md">
+            Fit Route
+          </button>
         </div>
-        <button id="toggleMapTilesBtn" type="button" class="absolute top-3 right-3 z-[400] px-2.5 py-1 rounded-lg bg-night-900/90 hover:bg-night-800 backdrop-blur border border-slate-700/80 text-[10px] font-bold text-cyan-300 flex items-center gap-1 shadow transition">
-          <i class="ph-bold ph-map-trifold"></i><span id="mapTilesBtnLabel">Radar Mode</span>
-        </button>
-        <button id="openFullGoogleMapsBtn" type="button" class="absolute bottom-3 left-3 z-[400] px-3 py-2 rounded-xl bg-night-900/90 hover:bg-night-800 backdrop-blur border border-slate-700 text-xs font-bold text-sky-300 shadow-lg flex items-center gap-1.5 active:scale-95 transition">
-          <i class="ph-bold ph-navigation-arrow"></i><span id="openMapsBtnLabel">Open In Map</span>
-        </button>
-        <button id="recenterMapBtn" class="absolute bottom-3 right-3 z-[400] px-3 py-2 rounded-xl bg-night-900/90 backdrop-blur border border-slate-700 text-xs font-bold text-white shadow-lg flex items-center gap-1.5 active:scale-95 transition">
-          <i class="ph-bold ph-crosshair text-hopper-neon"></i><span>Fit Route</span>
-        </button>
+      </div>
+
+      <!-- Active Crawl Utility Bar -->
+      <div class="mx-4 mt-3 grid grid-cols-4 gap-1.5">
+        <div class="flex items-center justify-between px-1.5 py-1.5 rounded-xl bg-night-800 border border-slate-700/80">
+          <button id="drinkMinusBtn" type="button" class="w-6 h-6 rounded-lg bg-night-950 text-slate-300 font-black text-xs">-</button>
+          <span id="drinkCountDisplay" class="text-xs font-black text-amber-300">0</span>
+          <button id="drinkPlusBtn" type="button" class="w-6 h-6 rounded-lg bg-emerald-500 text-night-950 font-black text-xs">+</button>
+        </div>
+        <button id="spinWheelBtn" type="button" class="py-2 rounded-xl bg-fuchsia-500/20 border border-fuchsia-400/40 text-[10px] font-extrabold text-fuchsia-200 transition active:scale-95">🎡 Spin Next</button>
+        <button id="openTabSplitBtn" type="button" class="py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-[10px] font-extrabold text-emerald-200 transition active:scale-95">💵 Split Tab</button>
+        <button id="openRecapBtn" type="button" class="py-2 rounded-xl bg-amber-500/20 border border-amber-400/40 text-[10px] font-extrabold text-amber-200 transition active:scale-95">📸 Recap</button>
       </div>
 
       <div id="nextStopBanner" class="mx-4 mt-4 p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/15 via-night-800 to-night-800 border border-hopper-amber/40 space-y-2.5">
@@ -443,7 +453,7 @@
       <div class="px-4 pt-4 pb-6 space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Crawl Stops & Ride Links</h3>
-          <span class="text-[11px] text-slate-500">Tap stop to focus map</span>
+          <button id="resetProgressBtn" type="button" class="text-[11px] font-bold text-rose-300 hover:text-rose-200">Reset</button>
         </div>
         <div id="stopsListContainer" class="space-y-3"></div>
       </div>
@@ -595,29 +605,68 @@
           <div class="flex-grow border-t border-slate-700"></div>
         </div>
         <input id="accountEmailInput" type="email" placeholder="Email address" class="w-full px-3.5 py-2.5 rounded-xl bg-night-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-400" />
-        <input id="accountPasswordInput" type="password" placeholder="Password (min 6 characters)" class="w-full px-3.5 py-2.5 rounded-xl bg-night-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-400" />
+        <input id="accountPasswordInput" type="password" placeholder="Password (6+ characters)" class="w-full px-3.5 py-2.5 rounded-xl bg-night-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-400" />
         <div class="grid grid-cols-2 gap-2">
           <button id="emailSignInBtn" type="button" class="py-2.5 rounded-xl bg-emerald-500 text-night-950 font-black text-xs">Sign In</button>
-          <button id="emailSignUpBtn" type="button" class="py-2.5 rounded-xl bg-night-800 border border-emerald-500/40 text-emerald-300 font-bold text-xs">Create Account</button>
+          <button id="emailSignUpBtn" type="button" class="py-2.5 rounded-xl bg-night-800 border border-slate-700 text-white font-bold text-xs">Create Account</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Navigation App Modal -->
+  <!-- Navigation App Picker Modal -->
   <div id="navAppModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
     <div class="w-full max-w-md bg-gradient-to-b from-night-900 to-night-950 border border-sky-500/40 rounded-3xl p-5 space-y-4">
       <div class="flex items-center justify-between">
-        <div><h3 class="font-extrabold text-base text-white">Choose Navigation App</h3><p class="text-[11px] text-sky-300 font-medium">Directions & munchies open in your pick</p></div>
-        <button id="closeNavAppModalBtn" class="p-1.5 rounded-lg bg-night-800 text-slate-400 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
+        <div>
+          <h3 class="font-extrabold text-base text-white">Choose Navigation App</h3>
+          <p class="text-[11px] text-sky-300 font-medium">Pick your default maps app for directions</p>
+        </div>
+        <button id="closeNavAppModalBtn" type="button" class="p-1.5 rounded-lg bg-night-800 text-slate-400 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
       </div>
-      <div class="grid grid-cols-1 gap-2.5" id="navAppOptions">
-        <button type="button" data-nav-app="google" class="p-3.5 rounded-2xl bg-night-800 border border-slate-700 flex items-center justify-between transition"><div class="flex items-center gap-3"><span class="text-xl">🗺️</span><div class="text-left"><div class="text-xs font-extrabold text-white">Google Maps</div><div class="text-[10px] text-slate-400">Multi-stop route & search</div></div></div><span class="nav-check hidden text-emerald-400 font-black text-xs">Active ✓</span></button>
-        <button type="button" data-nav-app="apple" class="p-3.5 rounded-2xl bg-night-800 border border-slate-700 flex items-center justify-between transition"><div class="flex items-center gap-3"><span class="text-xl">🍎</span><div class="text-left"><div class="text-xs font-extrabold text-white">Apple Maps</div><div class="text-[10px] text-slate-400">Best for iPhone / iPad</div></div></div><span class="nav-check hidden text-emerald-400 font-black text-xs">Active ✓</span></button>
-        <button type="button" data-nav-app="waze" class="p-3.5 rounded-2xl bg-night-800 border border-slate-700 flex items-center justify-between transition"><div class="flex items-center gap-3"><span class="text-xl">🚗</span><div class="text-left"><div class="text-xs font-extrabold text-white">Waze</div><div class="text-[10px] text-slate-400">Live traffic & alerts</div></div></div><span class="nav-check hidden text-emerald-400 font-black text-xs">Active ✓</span></button>
-        <button type="button" data-nav-app="default" class="p-3.5 rounded-2xl bg-night-800 border border-slate-700 flex items-center justify-between transition"><div class="flex items-center gap-3"><span class="text-xl">📍</span><div class="text-left"><div class="text-xs font-extrabold text-white">Device Default App</div><div class="text-[10px] text-slate-400">Let your phone choose</div></div></div><span class="nav-check hidden text-emerald-400 font-black text-xs">Active ✓</span></button>
+      <div id="navAppOptions" class="space-y-2">
+        <button type="button" data-nav-app="google" class="w-full p-3.5 rounded-2xl bg-sky-500/15 border border-sky-400 flex items-center justify-between transition">
+          <span class="text-xs font-extrabold text-white">🗺️ Google Maps</span>
+          <span class="nav-check text-xs font-black text-sky-300">✓</span>
+        </button>
+        <button type="button" data-nav-app="apple" class="w-full p-3.5 rounded-2xl bg-night-800 border border-slate-700 flex items-center justify-between transition">
+          <span class="text-xs font-extrabold text-white">🍎 Apple Maps</span>
+          <span class="nav-check hidden text-xs font-black text-sky-300">✓</span>
+        </button>
+        <button type="button" data-nav-app="waze" class="w-full p-3.5 rounded-2xl bg-night-800 border border-slate-700 flex items-center justify-between transition">
+          <span class="text-xs font-extrabold text-white">🚙 Waze</span>
+          <span class="nav-check hidden text-xs font-black text-sky-300">✓</span>
+        </button>
       </div>
       <button id="launchSelectedNavBtn" type="button" class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-400 to-blue-500 text-night-950 font-black text-sm">Open Directions Now</button>
+    </div>
+  </div>
+
+  <!-- Ad Hoc Crawl Builder Modal (GPS + Name Search) -->
+  <div id="adHocBuilderModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-md max-h-[88vh] flex flex-col bg-gradient-to-b from-night-900 to-night-950 border border-fuchsia-500/40 rounded-3xl p-5 space-y-3">
+      <div class="flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-extrabold text-base text-white">Build Ad Hoc Crawl</h3>
+          <p class="text-[11px] text-fuchsia-300">Search by name or load nearby bars via GPS</p>
+        </div>
+        <button id="closeAdHocBuilderBtn" type="button" class="p-1.5 rounded-lg bg-night-800 text-slate-400 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
+      </div>
+      <input id="adHocCrawlNameInput" type="text" placeholder="Name your crawl (e.g., Friday Night Loop)" class="w-full px-3.5 py-2.5 rounded-xl bg-night-950 border border-slate-700 text-xs text-white shrink-0 focus:outline-none focus:border-fuchsia-400" />
+      <div class="flex gap-2 shrink-0">
+        <input id="adHocSearchInput" type="text" placeholder="Search bar name or town..." class="flex-1 px-3 py-2 rounded-xl bg-night-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400" />
+        <button id="adHocGpsSortBtn" type="button" class="px-3 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-xs font-extrabold text-cyan-200 shrink-0 transition">📍 Near Me</button>
+      </div>
+      <div class="flex items-center justify-between text-[11px] shrink-0">
+        <span id="adHocSelectedCount" class="font-bold text-emerald-300">0 bars selected</span>
+        <button id="adHocClearSelectedBtn" type="button" class="text-rose-300 hover:text-rose-200 font-bold">Clear</button>
+      </div>
+      <div id="adHocBarsList" class="flex-1 overflow-y-auto space-y-1.5 pr-1"></div>
+      <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-purple-950/40 border border-purple-500/30 cursor-pointer shrink-0">
+        <input id="adHocShareSquadCheckbox" type="checkbox" checked class="w-4 h-4 accent-purple-500 rounded" />
+        <span class="text-xs font-semibold text-purple-200">Share with my active Squad (<span id="adHocSquadCodeLabel">None</span>)</span>
+      </label>
+      <button id="saveAdHocCrawlBtn" type="button" class="w-full py-3 rounded-xl bg-gradient-to-r from-fuchsia-500 to-purple-500 text-white font-black text-sm shrink-0">Save & Open My Crawl</button>
     </div>
   </div>
 
@@ -1142,8 +1191,8 @@
     let barReviews = JSON.parse(localStorage.getItem('barHopprReviews') || '[]'), suggestedBars = JSON.parse(localStorage.getItem('barHopprSuggestions') || '[]');
     let activeRatingStop = null, selectedBathroomScore = 0, selectedFoodAvailable = true, selectedFoodScore = 0, selectedVibe = '';
     let nearbyCandidateBars = [];
-
-    // 20 Badge Progress Trackers (permanently remembered)
+    let adHocSelectedKeys = new Set();
+    let adHocUserCoords = null;
     let allTimeCheckIns = new Set(JSON.parse(localStorage.getItem('barHopprAllTimeCheckIns') || '[]'));
     let waterCheckIns = new Set(JSON.parse(localStorage.getItem('barHopprWaterCheckIns') || '[]'));
     let cashOnlyCheckIns = new Set(JSON.parse(localStorage.getItem('barHopprCashCheckIns') || '[]'));
@@ -1177,6 +1226,7 @@
     const suggestModal = document.getElementById('suggestModal');
     const navAppModal = document.getElementById('navAppModal');
     const customizeCrawlModal = document.getElementById('customizeCrawlModal');
+    const adHocBuilderModal = document.getElementById('adHocBuilderModal');
     const feedbackModal = document.getElementById('feedbackModal');
     const badgesModal = document.getElementById('badgesModal');
     const accountModal = document.getElementById('accountModal');
@@ -1971,6 +2021,63 @@
       customizeCrawlModal.classList.remove('hidden');
     }
 
+    function renderAdHocBarsList() {
+      const listEl = document.getElementById('adHocBarsList');
+      const countEl = document.getElementById('adHocSelectedCount');
+      const query = (document.getElementById('adHocSearchInput')?.value || '').trim().toLowerCase();
+      if (!listEl) return;
+
+      let bars = getAllUniqueBars().map(b => {
+        const key = b.name.toLowerCase().trim();
+        const dist = adHocUserCoords ? calcDistanceMiles(adHocUserCoords.lat, adHocUserCoords.lng, b.lat, b.lng) : null;
+        return { ...b, key, dist };
+      });
+
+      if (query) {
+        bars = bars.filter(b => b.name.toLowerCase().includes(query) || (b.address || '').toLowerCase().includes(query));
+      }
+      if (adHocUserCoords) {
+        bars.sort((a, b) => (a.dist ?? 999) - (b.dist ?? 999));
+      } else {
+        bars.sort((a, b) => a.name.localeCompare(b.name));
+      }
+
+      if (countEl) countEl.textContent = `${adHocSelectedKeys.size} bar${adHocSelectedKeys.size === 1 ? '' : 's'} selected`;
+      listEl.innerHTML = bars.length === 0
+        ? `<div class="p-4 text-center text-xs text-slate-400">No bars match "${query}".</div>`
+        : bars.map(b => {
+            const checked = adHocSelectedKeys.has(b.key);
+            return `
+              <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border cursor-pointer transition ${checked ? 'bg-fuchsia-950/40 border-fuchsia-400/50' : 'bg-night-950 border-slate-800'}">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <input type="checkbox" ${checked ? 'checked' : ''} data-adhoc-key="${b.key.replace(/"/g, '&quot;')}" class="w-4 h-4 accent-fuchsia-500 rounded shrink-0" />
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold text-white truncate">${b.name}</div>
+                    <div class="text-[10px] text-slate-400 truncate">${b.address}</div>
+                  </div>
+                </div>
+                ${b.dist !== null ? `<span class="shrink-0 text-[10px] font-black text-cyan-300">${b.dist.toFixed(1)} mi</span>` : ''}
+              </label>`;
+          }).join('');
+
+      listEl.querySelectorAll('input[data-adhoc-key]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const k = cb.getAttribute('data-adhoc-key');
+          if (cb.checked) adHocSelectedKeys.add(k); else adHocSelectedKeys.delete(k);
+          renderAdHocBarsList();
+        });
+      });
+    }
+
+    function openAdHocBuilderModal() {
+      adHocSelectedKeys.clear();
+      document.getElementById('adHocCrawlNameInput').value = '';
+      document.getElementById('adHocSearchInput').value = '';
+      document.getElementById('adHocSquadCodeLabel').textContent = currentSquadCode || 'None';
+      renderAdHocBarsList();
+      adHocBuilderModal.classList.remove('hidden');
+    }
+
     function renderCrawlList() {
       const filtered = crawls.filter(c => {
         if (currentFilter === 'custom' && !c.isCustom) return false;
@@ -2190,6 +2297,49 @@
       document.getElementById('modalBoatToggleBtn').addEventListener('click', () => { boatCrawlsOnly = !boatCrawlsOnly; updateFiltersUI(); renderCrawlList(); });
 
       // On-Demand Nearby Crawl (GPS)
+      document.getElementById('openAdHocBuilderBtn').addEventListener('click', openAdHocBuilderModal);
+      document.getElementById('closeAdHocBuilderBtn').addEventListener('click', () => adHocBuilderModal.classList.add('hidden'));
+      document.getElementById('adHocSearchInput').addEventListener('input', renderAdHocBarsList);
+      document.getElementById('adHocClearSelectedBtn').addEventListener('click', () => { adHocSelectedKeys.clear(); renderAdHocBarsList(); });
+      document.getElementById('adHocGpsSortBtn').addEventListener('click', () => {
+        if (navigator.geolocation) {
+          showToast('Sorting bars by GPS distance...');
+          navigator.geolocation.getCurrentPosition(
+            pos => { adHocUserCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude }; renderAdHocBarsList(); showToast('Sorted nearest first! 📍'); },
+            () => { adHocUserCoords = { lat: 42.3292, lng: -88.1662 }; renderAdHocBarsList(); showToast('Using Volo area location'); },
+            { enableHighAccuracy: true, timeout: 8000 }
+          );
+        } else {
+          adHocUserCoords = { lat: 42.3292, lng: -88.1662 };
+          renderAdHocBarsList();
+        }
+      });
+      document.getElementById('saveAdHocCrawlBtn').addEventListener('click', () => {
+        if (adHocSelectedKeys.size === 0) { showToast('Pick at least 1 bar for your crawl!'); return; }
+        const allBars = getAllUniqueBars();
+        let stops = [...adHocSelectedKeys].map(k => allBars.find(b => b.name.toLowerCase().trim() === k)).filter(Boolean);
+        if (adHocUserCoords) {
+          stops.sort((a, b) => calcDistanceMiles(adHocUserCoords.lat, adHocUserCoords.lng, a.lat, a.lng) - calcDistanceMiles(adHocUserCoords.lat, adHocUserCoords.lng, b.lat, b.lng));
+        }
+        const name = document.getElementById('adHocCrawlNameInput').value.trim() || `My Ad Hoc Crawl (${stops.length} stops)`;
+        const newCrawl = {
+          id: `custom-adhoc-${Date.now()}`,
+          title: name,
+          primaryCounty: stops[0]?.county || 'Lake',
+          isCustom: true,
+          badge: '✨ Ad Hoc Crawl',
+          description: `Custom ${stops.length}-stop route built from scratch.`,
+          estimatedTime: `${Math.max(1, Math.round(stops.length * 0.5))}–${Math.max(2, Math.round(stops.length * 0.75))} hrs`,
+          stops
+        };
+        customCrawls.unshift(newCrawl);
+        localStorage.setItem('barHopprCustomCrawls', JSON.stringify(customCrawls));
+        badgeCounters.customCreated = true; saveBadgeCounters();
+        if (document.getElementById('adHocShareSquadCheckbox').checked && currentSquadCode) shareCustomCrawlWithSquad(newCrawl);
+        rebuildCrawlsList(); renderCrawlList(); adHocBuilderModal.classList.add('hidden'); selectCrawl(newCrawl.id);
+        showToast(`Created "${name}"! 🐸`);
+      });
+
       document.getElementById('onDemandCrawlBtn').addEventListener('click', () => {
         const buildFromCoords = (lat, lng, label) => {
           const sorted = getAllUniqueBars()
